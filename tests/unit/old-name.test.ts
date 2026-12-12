@@ -18,7 +18,7 @@ const OLD_JS = new RegExp(OLD.replaceAll('[:space:]', '\\s'), 'i');
 
 type Allowed = {
   /** The slice of the move that removes it (notes/PHASES.md), or why it stays. */
-  until: 'R6' | 'kept' | 'history';
+  until: 'kept' | 'history';
   why: string;
   path?: RegExp;
   line?: RegExp;
@@ -73,29 +73,23 @@ const ALLOWED: Allowed[] = [
     line: /or the older echoandaura/,
   },
 
-  // R6: what is left of the old domain.
+  // The old domain, kept until it expires on 2027-09-18 (ADR-092).
   {
-    until: 'R6',
-    why: "Search Console's record, and the redirect the check proves",
+    until: 'kept',
+    why: "Search Console's record, and the redirect the check proves, until 2027-09-18",
     path: /^scripts\/infra-check\.ts$/,
     line: /^const OLD_DOMAIN = /,
   },
   {
-    until: 'R6',
-    why: 'Cloudflare Terraform: the old zone',
+    until: 'kept',
+    why: 'Cloudflare Terraform: the old zone, until 2027-09-18',
     path: /^ops\/terraform\/cloudflare\/old_zone\.tf$/,
   },
   {
-    until: 'R6',
-    why: "the old zone's id",
+    until: 'kept',
+    why: "the old zone's id, until 2027-09-18",
     path: /^ops\/terraform\/cloudflare\/variables\.tf$/,
     line: /Zone id of the old domain/,
-  },
-  {
-    until: 'R6',
-    why: 'the old dashboard, behind Access while its record exists',
-    path: /^ops\/terraform\/cloudflare\/access\.tf$/,
-    line: /uri = "deploy\.echoandaura\.com"/,
   },
 ];
 

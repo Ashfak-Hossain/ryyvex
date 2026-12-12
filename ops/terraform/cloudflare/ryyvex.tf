@@ -231,3 +231,21 @@ resource "cloudflare_dns_record" "ryyvex_dmarc" {
     prevent_destroy = true
   }
 }
+
+# --- Search Console ----------------------------------------------------------
+
+# Google Search Console's proof that we own ryyvex.org (a Domain property).
+# Deleting it drops Search Console access. The old domain keeps its own
+# record (old_zone.tf) for the Change of Address.
+resource "cloudflare_dns_record" "ryyvex_google_site_verification" {
+  zone_id = local.ryyvex_zone_id
+  name    = local.ryyvex_zone
+  type    = "TXT"
+  content = "\"google-site-verification=HimM824SPYPhM-M4xb1Mmsx5v_bMLwQ-oiww-oABR0Q\""
+  ttl     = 3600
+  proxied = false
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
