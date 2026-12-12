@@ -195,10 +195,14 @@ flowchart LR
         Order creation`"]
         a096["`**ADR-096**
         RY- order references`"]
+        a097["`**ADR-097**
+        The client's logo`"]
         a089 -.-> a092
         a091 -.-> a092
         a092 -.-> a096
         a012 -.-> a096
+        a092 -.-> a097
+        a042 -.-> a097
     end
 
     subgraph access ["The dashboard's gate"]
@@ -368,6 +372,7 @@ flowchart LR
 | 055 | [Per-event option to hide how many tickets are left](055-hide-tickets-left.md)                                                                        | Accepted                                                                | 2026-10-04 |
 | 077 | [Cloudflare Web Analytics: our own nonce, an allowlist of pages, a full page load out of them](077-web-analytics.md)                                  | Partly superseded by [ADR-079](079-separate-root-for-measured-pages.md) | 2026-10-15 |
 | 079 | [The measured pages get a root layout of their own](079-separate-root-for-measured-pages.md)                                                          | Accepted                                                                | 2026-10-16 |
+| 097 | [The client's logo, as their PNG: a badge and a banner cut from it](097-client-logo-png.md)                                                           | Accepted                                                                | 2026-12-13 |
 
 ### Localisation
 

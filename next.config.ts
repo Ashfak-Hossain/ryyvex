@@ -44,6 +44,9 @@ const nextConfig: NextConfig = {
   // from the storage host (built from R2_PUBLIC_URL at build time).
   images: {
     ...covers,
+    // ADR-097: the only local images are the statically imported logo
+    // files. Without this, /_next/image would resize any local path.
+    localPatterns: [{ pathname: '/_next/static/media/**', search: '' }],
     // Every upload gets a new key (coverImageKey), so a URL's bytes never
     // change: a long cache can't serve a stale cover.
     minimumCacheTTL: 31 * 24 * 60 * 60,

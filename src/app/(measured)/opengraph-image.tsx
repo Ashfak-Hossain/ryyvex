@@ -1,13 +1,16 @@
 import { ImageResponse } from 'next/og';
-import { BRAND_DARK, BRAND_LIGHT, brandFonts, markElements } from '@/lib/brand/og';
-import { BRAND_COLORS, MARK } from '@/lib/brand/marks';
+import { BRAND_DARK, BRAND_LIGHT, brandFonts } from '@/lib/brand/og';
+import { BRAND_COLORS, EMBEDDED } from '@/lib/brand/marks';
+import { OG_BADGE } from '@/lib/brand/images.generated';
 import { SITE_NAME } from '@/lib/seo';
 
 // ADR-042: the share card for every page without an event cover (About,
 // FAQ, policies, the home page between events). Static: built once.
 // ADR-092: a ticket stub on a marigold ground, the one place BRAND.md lets
 // marigold be a ground. The main part holds the words; the stub, past the
-// perforation, holds the mark and the address.
+// perforation, holds the logo and the address.
+// ADR-097: the stub's logo is the client's badge, cut to its circle so no
+// black square shows on the charcoal ticket.
 export const dynamic = 'force-static';
 export const alt = `${SITE_NAME}: a ticket that reads "Don't miss the next one." Live music in Dhaka.`;
 export const size = { width: 1200, height: 630 };
@@ -20,13 +23,6 @@ const PERFORATION = 845;
 const NOTCH = 52;
 
 export default async function OpengraphImage() {
-  const [, , markW, markH] = MARK.viewBox.split(' ').map(Number) as [
-    number,
-    number,
-    number,
-    number,
-  ];
-  const markHeight = 200;
   return new ImageResponse(
     <div
       style={{
@@ -141,13 +137,13 @@ export default async function OpengraphImage() {
           gap: 36,
         }}
       >
-        <svg
-          width={Math.round((markHeight * markW) / markH)}
-          height={markHeight}
-          viewBox={MARK.viewBox}
-        >
-          {markElements(MARIGOLD)}
-        </svg>
+        <img
+          src={OG_BADGE}
+          width={EMBEDDED.ogBadgeSize}
+          height={EMBEDDED.ogBadgeSize}
+          alt=""
+          style={{ borderRadius: '50%' }}
+        />
         <div style={{ display: 'flex', fontSize: 24, fontWeight: 700, color: BRAND_LIGHT }}>
           ryyvex.org
         </div>

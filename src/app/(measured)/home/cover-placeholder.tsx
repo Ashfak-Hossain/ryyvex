@@ -23,7 +23,7 @@ export function CoverPlaceholder({ className }: { className?: string }) {
       data-testid="cover-placeholder"
       className={cn(bandCover, 'flex items-center justify-center', className)}
     >
-      <BrandMark className="size-20 text-[#fbfaf8]" />
+      <BrandMark className="size-32" height={128} />
     </div>
   );
 }

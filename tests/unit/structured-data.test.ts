@@ -162,7 +162,7 @@ describe('Organization + WebSite JSON-LD', () => {
   it('names the brand, links Facebook and the support contact', () => {
     const ld = buildHomeJsonLd({
       siteUrl: site,
-      logoUrl: `${site}/icon`,
+      logoUrl: `${site}/icon.png`,
       facebookPageUrl: 'https://facebook.com/ryyvex',
       supportEmail: 'support@ryyvex.org',
       supportPhone: '01712 345678',
@@ -172,7 +172,7 @@ describe('Organization + WebSite JSON-LD', () => {
       '@type': 'Organization',
       '@id': `${site}/#organization`,
       name: 'ryyvex',
-      logo: `${site}/icon`,
+      logo: `${site}/icon.png`,
       sameAs: ['https://facebook.com/ryyvex'],
       contactPoint: { email: 'support@ryyvex.org', telephone: '01712 345678' },
     });
@@ -185,7 +185,7 @@ describe('Organization + WebSite JSON-LD', () => {
   it('omits contact and social links that are not set', () => {
     const ld = buildHomeJsonLd({
       siteUrl: site,
-      logoUrl: `${site}/icon`,
+      logoUrl: `${site}/icon.png`,
       facebookPageUrl: null,
       supportEmail: null,
       supportPhone: null,

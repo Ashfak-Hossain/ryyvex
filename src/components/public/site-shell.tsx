@@ -83,13 +83,9 @@ export function SiteHeader({
   return (
     <HeaderFrame className="site-chrome group sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur data-[tone=dark]:border-[#33302a] data-[tone=dark]:bg-[#1c1a17] print:hidden">
       <div className="mx-auto flex h-15 max-w-360 items-center justify-between gap-4 px-4 lg:h-18 lg:px-16">
-        <Link
-          href="/"
-          aria-label={t('home')}
-          className="flex min-h-11 items-center text-foreground group-data-[tone=dark]:text-[#fbfaf8]"
-        >
-          {/* docs/BRAND.md: the lockup's ink follows the header tone. */}
-          <BrandLogo className="h-6 w-auto lg:h-7" />
+        <Link href="/" aria-label={t('home')} className="flex min-h-11 items-center">
+          {/* ADR-097: a black tile, the same on the light and dark headers. */}
+          <BrandLogo className="h-9 lg:h-10" height={40} />
         </Link>
 
         <nav aria-label={t('site')} className="hidden items-center gap-1 lg:flex">
@@ -161,8 +157,8 @@ export function SiteFooter({
       <div className="mx-auto flex max-w-360 flex-col gap-8 px-4 pt-12 pb-6 lg:gap-10 lg:px-16 lg:pt-16">
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,2fr)_minmax(0,2fr)_minmax(0,3fr)] lg:gap-x-10">
           <div className="col-span-2 flex flex-col gap-4 lg:col-span-1">
-            <span className="flex text-[#fbfaf8]">
-              <BrandLogo className="h-7 w-auto lg:h-8" title="ryyvex" />
+            <span className="flex">
+              <BrandLogo className="h-10 lg:h-12" height={48} title="Ryyvex" />
             </span>
             <p className="max-w-90 text-base leading-[1.6]">{t('blurb')}</p>
             <p className="text-sm text-[#a8a29a]">{t('trust')}</p>

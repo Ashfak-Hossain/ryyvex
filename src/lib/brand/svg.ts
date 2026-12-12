@@ -1,12 +1,4 @@
-import {
-  BRAND_COLORS,
-  LOCKUP,
-  MARK,
-  MARK_SMALL,
-  tileTransform,
-  WORDMARK,
-  type Mark,
-} from './marks';
+import { BRAND_COLORS, bannerWidth, DOCS_SITE, LOGO_SOURCE } from './marks';
 
 /**
  * Every brand file `pnpm brand:assets` writes as text says whose it is, so a
@@ -14,94 +6,56 @@ import {
  */
 export const BRAND_NOTICE = 'Ryyvex brand artwork. All rights reserved: see LICENSE.';
 
-/** The notice as the SVG root's first child; sharp and browsers ignore it. */
-function withNotice(svg: string): string {
-  const open = svg.indexOf('>', svg.indexOf('<svg')) + 1;
-  return `${svg.slice(0, open)}<!-- ${BRAND_NOTICE} -->${svg.slice(open)}`;
+/**
+ * Refuses a source the banner cut was not measured on: BANNER_CROP is in
+ * the source's pixels, so another size would crop the wrong part.
+ */
+export function assertSourceSize(width: number | undefined, height: number | undefined): void {
+  if (width !== LOGO_SOURCE.size || height !== LOGO_SOURCE.size) {
+    throw new Error(
+      `${LOGO_SOURCE.path} is ${width}x${height}; BANNER_CROP was measured on ` +
+        `${LOGO_SOURCE.size}x${LOGO_SOURCE.size}. Measure the new file first (docs/BRAND.md).`,
+    );
+  }
 }
 
-/** A mark's shapes as SVG markup, in one ink with the given dot colour. */
-export function markShapes(mark: Mark, ink: string, dot: string): string {
+/**
+ * The mask that cuts the banner from the badge: white (kept) out to
+ * `fadeFrom`, black (painted over) from `radius`, centred on the square.
+ * Multiplied over the source before the crop (BANNER_CROP).
+ */
+export function bannerMaskSvg(size: number, fadeFrom: number, radius: number): string {
+  const c = size / 2;
   return (
-    mark.strokes
-      .map(
-        (s) =>
-          `<path d="${s.d}" fill="none" stroke="${ink}" stroke-width="${s.width}" stroke-linecap="round" stroke-linejoin="round"/>`,
-      )
-      .join('') +
-    `<circle cx="${mark.dot.cx}" cy="${mark.dot.cy}" r="${mark.dot.r}" fill="${dot}"/>`
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">` +
+    `<defs><radialGradient id="m" cx="${c}" cy="${c}" r="${radius}" gradientUnits="userSpaceOnUse">` +
+    `<stop offset="${fadeFrom / radius}" stop-color="#fff"/><stop offset="1" stop-color="#000"/>` +
+    '</radialGradient></defs>' +
+    `<rect width="${size}" height="${size}" fill="url(#m)"/></svg>`
   );
 }
 
-/** How much of the favicon tile the small cut fills: big, for 16 px. */
-export const FAVICON_FILL = 74;
-
-/**
- * The favicon tile (docs/BRAND.md): the small cut, all marigold, centred on a
- * rounded charcoal square. `pnpm brand:assets` renders it into favicon.ico
- * and copies it to the docs site as its icon.
- */
-export function faviconSvg(): string {
-  return withNotice(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
-      `<rect width="100" height="100" rx="22" fill="${BRAND_COLORS.ink}"/>` +
-      `<g transform="${tileTransform(MARK_SMALL, FAVICON_FILL)}">${markShapes(MARK_SMALL, BRAND_COLORS.marigold, BRAND_COLORS.marigold)}</g>` +
-      '</svg>',
-  );
-}
-
-/**
- * The lockup as a standalone SVG: charcoal ink and the marigold dot,
- * on `background` when given (the emailed PNG sits on the white email card).
- * `ink` swaps the charcoal for a dark background (the README's dark logo).
- */
-export function lockupSvg({
-  width,
-  height,
-  background,
-  ink = BRAND_COLORS.ink,
-}: {
-  width: number;
-  height: number;
-  background?: string;
-  ink?: string;
-}): string {
-  const [x, y, w, h] = LOCKUP.viewBox.split(' ');
+/** The embedded copies (marks.ts EMBEDDED) as a TypeScript module. */
+export function embeddedImagesModule(pdfBanner: Buffer, ogBadge: Buffer): string {
+  const uri = (png: Buffer) => `'data:image/png;base64,${png.toString('base64')}'`;
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${LOCKUP.viewBox}" preserveAspectRatio="xMidYMid meet">` +
-    (background
-      ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${background}"/>`
-      : '') +
-    `<g transform="${LOCKUP.markTransform}">${markShapes(MARK, ink, BRAND_COLORS.marigold)}</g>` +
-    `<g transform="${LOCKUP.wordmarkTransform}"><path d="${WORDMARK.d}" fill="${ink}"/>` +
-    '</g></svg>'
-  );
-}
-
-/**
- * The README's logo: the lockup with no background, in charcoal for GitHub's
- * light theme and in paper for its dark theme (a `<picture>` picks one).
- */
-export const README_LOGOS = {
-  light: { path: '.github/assets/logo-light.svg', ink: BRAND_COLORS.ink },
-  dark: { path: '.github/assets/logo-dark.svg', ink: BRAND_COLORS.paper },
-} as const;
-
-export function readmeLogoSvg(theme: keyof typeof README_LOGOS): string {
-  const [, , w, h] = LOCKUP.viewBox.split(' ').map(Number) as [number, number, number, number];
-  const height = 64;
-  return withNotice(
-    lockupSvg({ width: Math.round((height * w) / h), height, ink: README_LOGOS[theme].ink }),
+    '// Generated by `pnpm brand:assets` from src/lib/brand/marks.ts. Do not edit.\n' +
+    `// ${BRAND_NOTICE}\n\n` +
+    '/** The banner for the ticket PDF, 4x of its 26 pt height. */\n' +
+    `export const PDF_BANNER = ${uri(pdfBanner)};\n\n` +
+    '/** The badge for the share card, at the 200 px it is shown. */\n' +
+    `export const OG_BADGE = ${uri(ogBadge)};\n`
   );
 }
 
 /**
  * The docs site is its own package and cannot import from `src/`, so
- * `pnpm brand:assets` writes it a copy of the brand data. A unit test fails
- * when the copy drifts from this source.
+ * `pnpm brand:assets` writes it a copy of the brand data it needs. A unit
+ * test fails when the copy drifts from this source.
  */
 export function docsBrandModule(): string {
-  const data = { BRAND_COLORS, MARK, LOCKUP, WORDMARK };
+  const { height, url } = DOCS_SITE.banner;
+  const data = { BRAND_COLORS, BANNER: { src: url, width: bannerWidth(height), height } };
   return (
     '// Generated by `pnpm brand:assets` from src/lib/brand/marks.ts. Do not edit.\n' +
     `// ${BRAND_NOTICE}\n` +

@@ -1,10 +1,9 @@
 import { accessSync, constants } from 'node:fs';
 import path from 'node:path';
 import {
-  Circle,
   Document,
   Font,
-  G,
+  Image,
   Page,
   Path,
   StyleSheet,
@@ -13,7 +12,8 @@ import {
   View,
   renderToBuffer,
 } from '@react-pdf/renderer';
-import { LOCKUP, MARK, WORDMARK } from '@/lib/brand/marks';
+import { bannerWidth } from '@/lib/brand/marks';
+import { PDF_BANNER } from '@/lib/brand/images.generated';
 import { formatDhakaLong, formatDhakaShort } from '@/lib/time';
 
 /**
@@ -151,34 +151,13 @@ const s = StyleSheet.create({
 });
 
 /**
- * The lockup in one ink (docs/BRAND.md): the ticket is black on white so it
- * prints the same on any printer. Vector paths from the brand data, so it
- * needs no font and stays sharp at any zoom.
+ * The client's banner (docs/BRAND.md, ADR-097), embedded as a data URI so
+ * neither the web image nor the worker reads a file for it. A black tile in
+ * colour; on a black-and-white printer the word still prints light on dark.
  */
 function TicketLogo({ height }: { height: number }) {
-  const [, , w, h] = LOCKUP.viewBox.split(' ').map(Number) as [number, number, number, number];
-  const stroke = (part: { d: string; width: number }) => (
-    <Path
-      key={part.d}
-      d={part.d}
-      fill="none"
-      stroke="#000"
-      strokeWidth={part.width}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  );
-  return (
-    <Svg viewBox={LOCKUP.viewBox} style={{ width: (height * w) / h, height }}>
-      <G transform={LOCKUP.markTransform}>
-        {MARK.strokes.map(stroke)}
-        <Circle cx={MARK.dot.cx} cy={MARK.dot.cy} r={MARK.dot.r} fill="#000" />
-      </G>
-      <G transform={LOCKUP.wordmarkTransform}>
-        <Path d={WORDMARK.d} fill="#000" />
-      </G>
-    </Svg>
-  );
+  // eslint-disable-next-line jsx-a11y/alt-text -- react-pdf's <Image> takes no alt; the logo is decorative.
+  return <Image src={PDF_BANNER} style={{ width: bannerWidth(height), height, flexShrink: 0 }} />;
 }
 
 export function TicketPdf({ input }: { input: TicketPdfInput }) {
@@ -190,13 +169,14 @@ export function TicketPdf({ input }: { input: TicketPdfInput }) {
           <Page key={t.code} size="A4" style={s.page}>
             {cancelled ? <Text style={s.stamp}>CANCELLED</Text> : null}
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <View>
+              {/* A long title wraps beside the logo instead of squeezing it. */}
+              <View style={{ flex: 1, paddingRight: 12 }}>
                 <Text style={s.eyebrow}>Admit one</Text>
                 <Text style={[s.title, { fontFamily: fontFor(input.eventTitle) }]}>
                   {input.eventTitle}
                 </Text>
               </View>
-              <TicketLogo height={18} />
+              <TicketLogo height={26} />
             </View>
 
             <View style={s.grid}>

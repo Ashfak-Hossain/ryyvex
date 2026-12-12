@@ -38,7 +38,7 @@ describe('public languages (ADR-061)', () => {
       expect(localisedPath(href, 'bn')).toBe(href);
     }
     expect(localisedPath('//evil.test/x', 'bn')).toBe('//evil.test/x');
-    expect(isEnglishOnly('/icon')).toBe(true);
+    expect(isEnglishOnly('/icon.png')).toBe(true);
   });
 
   it('the proxy step: /bn is rewritten when on, a 404 when off', () => {

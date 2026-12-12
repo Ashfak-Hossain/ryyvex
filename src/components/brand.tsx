@@ -1,66 +1,45 @@
-import { BRAND_COLORS, LOCKUP, MARK, MARK_SMALL, WORDMARK, type Mark } from '@/lib/brand/marks';
+import Image from 'next/image';
+import { bannerWidth } from '@/lib/brand/marks';
+import { cn } from '@/lib/utils';
+import badge from '@/lib/brand/images/badge.png';
+import banner from '@/lib/brand/images/banner.png';
 
 /**
- * The brand on the web (docs/BRAND.md). Ink follows `currentColor`, so the
- * same component works on paper and on charcoal; the dot stays marigold
- * unless `mono`. Decorative by default: the surrounding link or heading names
- * it. Pass `title` where the logo is the only label.
+ * The brand on the web (docs/BRAND.md, ADR-097): the client's PNG, a black
+ * tile on any background. Decorative by default: the surrounding link or
+ * heading names it. Pass `title` where the logo is the only label.
  */
 interface Props {
   className?: string;
-  /** One colour throughout (prints, single-ink uses). */
-  mono?: boolean;
+  /** The tallest it is shown, in CSS px: sizes the srcset, not the box. */
+  height: number;
   title?: string;
 }
 
-function MarkShapes({ mark, accent }: { mark: Mark; accent: string }) {
+/** The banner, the word and its swoosh, for every horizontal place. */
+export function BrandLogo({ className, height, title }: Props) {
   return (
-    <>
-      {mark.strokes.map((s) => (
-        <path
-          key={s.d}
-          d={s.d}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={s.width}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      ))}
-      <circle cx={mark.dot.cx} cy={mark.dot.cy} r={mark.dot.r} fill={accent} />
-    </>
+    <Image
+      src={banner}
+      alt={title ?? ''}
+      width={bannerWidth(height)}
+      height={height}
+      // Small, and in the header above the fold on most pages it is on.
+      loading="eager"
+      className={cn('w-auto rounded-md', className)}
+    />
   );
 }
 
-function a11y(title: string | undefined) {
-  return title ? { role: 'img', 'aria-label': title } : { 'aria-hidden': true };
-}
-
-/** The mark alone. `small` is the cut for anything under 32 px. */
-export function BrandMark({
-  small = false,
-  mono = false,
-  className,
-  title,
-}: Props & { small?: boolean }) {
-  const mark = small ? MARK_SMALL : MARK;
+/** The badge, cut to its ring, for square places (a missing cover). */
+export function BrandMark({ className, height, title }: Props) {
   return (
-    <svg viewBox={mark.viewBox} className={className} {...a11y(title)}>
-      <MarkShapes mark={mark} accent={mono ? 'currentColor' : BRAND_COLORS.marigold} />
-    </svg>
-  );
-}
-
-/** The horizontal lockup: mark + "ryyvex". Size it by height; width follows. */
-export function BrandLogo({ mono = false, className, title }: Props) {
-  return (
-    <svg viewBox={LOCKUP.viewBox} className={className} {...a11y(title)}>
-      <g transform={LOCKUP.markTransform}>
-        <MarkShapes mark={MARK} accent={mono ? 'currentColor' : BRAND_COLORS.marigold} />
-      </g>
-      <g transform={LOCKUP.wordmarkTransform}>
-        <path d={WORDMARK.d} fill="currentColor" />
-      </g>
-    </svg>
+    <Image
+      src={badge}
+      alt={title ?? ''}
+      width={height}
+      height={height}
+      className={cn('rounded-full', className)}
+    />
   );
 }

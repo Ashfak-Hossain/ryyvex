@@ -3,6 +3,7 @@ import { getLocale } from 'next-intl/server';
 import { publicVenue } from '@/server/lib/venue';
 import { SupportedBy } from '@/components/public/sponsors/supported-by';
 import { getSiteSettings } from '@/lib/settings';
+import { APP_ICONS } from '@/lib/brand/marks';
 import { buildHomeMetadata, siteUrl } from '@/lib/seo';
 import { buildHomeJsonLd } from '@/lib/structured-data';
 import { JsonLd } from '@/components/json-ld';
@@ -57,7 +58,7 @@ export default async function HomePage() {
       <JsonLd
         data={buildHomeJsonLd({
           siteUrl: siteUrl(),
-          logoUrl: `${siteUrl()}/icon`,
+          logoUrl: `${siteUrl()}${APP_ICONS.any.url}`,
           facebookPageUrl: settings.facebookPageUrl,
           supportEmail: settings.supportEmail,
           supportPhone: settings.supportPhone,

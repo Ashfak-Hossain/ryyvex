@@ -205,8 +205,12 @@ describe('Hero (N7)', () => {
 
   it('no cover: the brand placeholder takes its place', () => {
     const out = hero(featured({ coverUrl: null }));
-    expect(out).not.toContain('<img');
     expect(out).toContain('data-testid="cover-placeholder"');
+    // The only image is the decorative brand badge (ADR-097), never a cover.
+    const images = out.match(/<img[^>]*>/g) ?? [];
+    expect(images).toHaveLength(1);
+    expect(images[0]).toContain('badge.png');
+    expect(images[0]).toContain('alt=""');
   });
 });
 
