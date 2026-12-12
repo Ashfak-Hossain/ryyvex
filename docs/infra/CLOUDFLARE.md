@@ -1,8 +1,8 @@
 # Cloudflare
 
-Status: ACTIVE · Owner: Evan · Last updated: 2026-12-12
+Status: ACTIVE · Owner: Evan · Last updated: 2026-12-13
 
-> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** ryyvex.org has been live since 2026-12-11. R6 (2026-12-12) left the old domain only its redirect and records saying it sends no mail (`old_zone.tf`). Still to come: ryyvex.org's own Search Console entry.
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** ryyvex.org has been live since 2026-12-11. R6 (2026-12-12) left the old domain only its redirect and records saying it sends no mail (`old_zone.tf`). ryyvex.org's Search Console property was verified on 2026-12-13; the old domain's is deleted.
 
 Cloudflare holds the **domain** (registrar + authoritative DNS), receives
 mail for `support@` (**Email Routing**), holds event cover images
@@ -54,7 +54,7 @@ Traefik through Cloudflare, on a path Access leaves open
 | CNAME | `lapedzlayhtf2suupvhyc75utgu3boee._domainkey` | `lapedzlayhtf2suupvhyc75utgu3boee.dkim.amazonses.com`                  | DNS only | **TF**. SES Easy DKIM (2 of 3)                                                                                                                                                                                                                                         |
 | CNAME | `6dvymudmqi7wkcznefi5vdey7wbjtn42._domainkey` | `6dvymudmqi7wkcznefi5vdey7wbjtn42.dkim.amazonses.com`                  | DNS only | **TF**. SES Easy DKIM (3 of 3)                                                                                                                                                                                                                                         |
 | TXT   | `@`                                           | `v=spf1 include:_spf.mx.cloudflare.net ~all`                           | —        | SPF for the root domain, made by Email Routing. SES isn't in it: it sends from `mail`. **One SPF record only**, never add a second                                                                                                                                     |
-| TXT   | `@`                                           | `google-site-verification=PImb7vXQritXvVeGO2YKfqwi69b5K2tOUp-UbE-xWic` | —        | **TF**. Google Search Console owns the domain property (ADR-042); the token is the one the property shows (it is per Google account); Verify after the apply, then Bing imports from it. **Deleting it drops Search Console access**                                   |
+| TXT   | `@`                                           | `google-site-verification=PImb7vXQritXvVeGO2YKfqwi69b5K2tOUp-UbE-xWic` | —        | **TF**. Google Search Console owns the domain property (ADR-042); the token is the one the property shows (it is per Google account) (verified 2026-12-13; Bing imports from it). **Deleting it drops Search Console access**                                          |
 | TXT   | `_dmarc`                                      | `v=DMARC1; p=none; rua=mailto:support@ryyvex.org`                      | —        | **TF**. DMARC policy; reports to `support@`. Tighten to `p=quarantine` after a clean week (see runbook)                                                                                                                                                                |
 | MX    | `@`                                           | `route1.mx.cloudflare.net` (4), `route2…` (92), `route3…` (29)         | —        | Cloudflare Email Routing — inbound mail                                                                                                                                                                                                                                |
 | MX    | `mail`                                        | `feedback-smtp.ap-south-1.amazonses.com` (10)                          | —        | **TF**. SES custom MAIL FROM — bounces return to SES                                                                                                                                                                                                                   |
@@ -638,13 +638,15 @@ The app serves `robots.txt`, `sitemap.xml` and structured data itself
   Cloudflare adds its content-signals comments to ours. Check that
   `https://ryyvex.org/robots.txt` shows the app's `Disallow` lines
   and the `Sitemap:` line.
-- **Google Search Console** (done 2026-09-29 for the old domain; R6 does
-  it for this one): a Domain property for `ryyvex.org`, verified by the `google-site-verification` TXT on
-  `@` (record table above). The sitemap `https://ryyvex.org/sitemap.xml`
-  was submitted, with status Success.
-- **Bing Webmaster Tools** (the same): imported from Search
-  Console, verification and sitemap included. Bing's index also feeds
-  Copilot and DuckDuckGo.
+- **Google Search Console** (2026-12-13): a Domain property for
+  `ryyvex.org`, verified by the `google-site-verification` TXT on `@`
+  (record table above). The token belongs to the Google account that added
+  the property. The sitemap `https://ryyvex.org/sitemap.xml` was submitted.
+  The old domain's property was deleted on 2026-12-13 without a Change of
+  Address: the 301s carry the move instead.
+- **Bing Webmaster Tools** (2026-12-13): imported from Search Console,
+  verification and sitemap included. Bing's index also feeds Copilot and
+  DuckDuckGo.
 - **When an event is published:** it joins the sitemap on its own. For
   faster indexing, use Search Console → URL Inspection → Request
   indexing. Check it with the Rich Results Test
@@ -702,3 +704,5 @@ The app serves `robots.txt`, `sitemap.xml` and structured data itself
 | 2026-12-12 | R6, code: ryyvex.org's own Search Console TXT (`ryyvex_google_site_verification`, a Domain property). The apply follows the merge; then Verify, the sitemap and Change of Address from the old property                                                                                                                                                                                                                                                                            |
 | 2026-12-12 | R6 applied (see TERRAFORM.md history): the old domain is its redirect and no-mail records only. The Pages project `echoandaura-docs` and the old Web Analytics site are gone. Checked from outside: `echoandaura.com`, `www.` and `docs.` answer 301 with path and query kept; null MX `0 .`, SPF `-all`, DMARC `reject`; `deploy.` and `mail.` gone                                                                                                                               |
 | 2026-12-12 | Search Console refused to verify ryyvex.org: Google's resolver returned our TXT, but the property asked for a different token (`PImb7…`) from the one the code held (`HimM8…`, never verified). The record now carries the property's token; an in-place change. The apply follows the merge                                                                                                                                                                                       |
+| 2026-12-13 | Search Console: ryyvex.org verified once the record carried the property's token, sitemap submitted; Bing imported from it. The old domain's property was deleted by the owner, so no Change of Address: the 301s carry the move                                                                                                                                                                                                                                                   |
+| 2026-12-13 | Code: the old domain's Search Console TXT removed from `old_zone.tf` (its property is gone), with its `infra:check` row. The apply follows the merge                                                                                                                                                                                                                                                                                                                               |

@@ -21,7 +21,7 @@ const REGION = 'ap-south-1';
 /** The site, our mail's DNS zone and SES identity, and the dashboard. */
 const DOMAIN = 'ryyvex.org';
 /** It only redirects to ryyvex.org now (ADR-092), until it expires on
- * 2027-09-18. Its Search Console property stays for the Change of Address. */
+ * 2027-09-18. Its Search Console property was deleted on 2026-12-13. */
 const OLD_DOMAIN = 'echoandaura.com';
 /** Bounce + complaint notifications for the domain identity (AWS.md § SES). */
 const SES_FEEDBACK_TOPIC = `arn:aws:sns:${REGION}:${ACCOUNT}:ses-feedback`;
@@ -428,16 +428,11 @@ const checks: Check[] = [
       return 'missing include:_spf.mx.cloudflare.net';
     return null;
   }),
-  // ADR-042: each domain's Search Console property hangs on its own record.
+  // ADR-042: the Search Console property hangs on this record.
   dnsCheck('Search Console TXT (ryyvex.org)', 'TXT', DOMAIN, (l) =>
     l.some((x) => x.includes('google-site-verification='))
       ? null
       : 'missing: Search Console loses ryyvex.org',
-  ),
-  dnsCheck('Search Console TXT (old domain)', 'TXT', OLD_DOMAIN, (l) =>
-    l.some((x) => x.includes('google-site-verification='))
-      ? null
-      : 'missing: the Change of Address loses its source property',
   ),
   // The old domain sends and receives no mail (R6), and says so, so that
   // nobody can forge mail in its name.
