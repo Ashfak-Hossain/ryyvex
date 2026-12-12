@@ -250,7 +250,7 @@ aws sesv2 put-account-suppression-attributes --region ap-south-1 \
 | Suppression list   | account-level, BOUNCE + COMPLAINT (default). Auto Validation **off** (see Budgets and cost)                                                                                                                                                       |
 | Feedback           | Identity `ryyvex.org` → Bounce and Complaint → SNS topic `ses-feedback` (original headers included); Delivery → none; email feedback forwarding **off**. Topic has one email subscription, the developer's Gmail. See below                       |
 | Mail type          | Transactional                                                                                                                                                                                                                                     |
-| Production access  | **Denied 2026-09-21**, **reopened 2026-09-28** on the same case (case id in Bitwarden `AWS ash-admin`). Sandbox until re-granted — 200 msgs/day, 1/s, verified recipients only. Reopen after the domain is live: see the runbook below            |
+| Production access  | **Requested again 2026-12-12** for ryyvex.org (a new case; the 2026-09 one is closed and can't be reopened). Case ids in Bitwarden `AWS ash-admin`. Sandbox until granted — 200 msgs/day, 1/s, verified recipients only. See the runbook below    |
 | Sending in the app | `MAILER=ses`, `EMAIL_FROM="ryyvex <tickets@ryyvex.org>"`, `EMAIL_REPLY_TO=support@ryyvex.org` — see [../ENVIRONMENT.md](../ENVIRONMENT.md)                                                                                                        |
 
 **Terraform** (`ses.tf`): the domain identity (Easy DKIM), MAIL FROM,
@@ -379,6 +379,19 @@ the console URL above. Never share `ash-admin`.
 
 ### Production access denied or stalled
 
+**Status 2026-12-12: requested again** for ryyvex.org. The September case
+was closed on 2026-09-30, and a closed case can't be reopened (the reply box
+says so), so the request went in again from **SES → Account dashboard →
+Request production access**, which opens a new case and sets the account's
+website to `https://ryyvex.org`. The account showed `DENIED` within minutes:
+that was the automated first pass asking for more detail (website, email
+type, volume, recipient source, bounce handling, a sample email), not a
+refusal. Answered the same day on the case, with the plain-text renders of
+C1 and C2 from `pnpm email:render`. The account's review status reads
+`DENIED` until a person decides.
+
+History, oldest first:
+
 **Status 2026-09-28: reopened** on the original support case, with conditions 1–3 below met (the
 account was 8 days old; condition 4's "couple of weeks" is our own guess,
 not an AWS rule, and was waived). **2026-09-21: denied** with AWS's generic "unable to approve a
@@ -405,7 +418,9 @@ the account's standing. Reopen once all of these are true:
    the verified Gmail has sent a few real messages (a little history).
 
 Then **Reopen case** on the original case (Support Center → Your support
-cases → _SES: Production Access_), not a new one, with:
+cases → _SES: Production Access_), not a new one, while it is still open.
+Once AWS resolves a case it can't be reopened: request again from the SES
+console instead. Either way, send:
 
 - the live URL and a screenshot of the registration page;
 - one real example each of C1 (payment instructions) and C2 (tickets)
@@ -483,3 +498,5 @@ pnpm email:test <verified address>                            # "SES accepted th
 | 2026-12-10 | R4: `ryyvex-offsite-backups-dokploy` has a new access key and the old one is deleted: one active key. First backup in `ryyvex-offsite-backups`: encrypted (SSE-S3), expires after 35 days                                                                                                                                                                                |
 | 2026-12-10 | The old bucket `echoandaura-offsite-backups` emptied (all versions) and deleted by hand, earlier than R6: nothing used it, and its backups held only old data. Checked: gone, and the state bucket is still there                                                                                                                                                        |
 | 2026-12-11 | R4: `ryyvex-worker` has a new access key and the old one is deleted: one active key on each user. Leftover description tags of deleted keys removed from both users. SES identity `ryyvex.org`: verification, DKIM and MAIL FROM all `SUCCESS`                                                                                                                           |
+| 2026-12-12 | R6: production access requested again for ryyvex.org from the SES console (the September case was closed). The automated first pass asked for details; answered on the case the same day. Account website now `https://ryyvex.org`, additional contact `support@ryyvex.org`                                                                                              |
+| 2026-12-12 | R6: the old SES identity `echoandaura.com` deleted by hand (it left Terraform in R2). Checked: identities are `ryyvex.org` and the two Gmail addresses; `ryyvex.org` still sends bounces and complaints to `ses-feedback`                                                                                                                                                |

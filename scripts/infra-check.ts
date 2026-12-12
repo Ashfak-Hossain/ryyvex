@@ -20,8 +20,8 @@ const ACCOUNT = process.env.AWS_ACCOUNT_ID?.trim() ?? '';
 const REGION = 'ap-south-1';
 /** The site, our mail's DNS zone and SES identity, and the dashboard. */
 const DOMAIN = 'ryyvex.org';
-/** It only redirects to ryyvex.org now (ADR-092). Until R6 gives ryyvex.org
- * its own, it also holds Search Console's verification record. */
+/** It only redirects to ryyvex.org now (ADR-092), until it expires on
+ * 2027-09-18. Its Search Console property stays for the Change of Address. */
 const OLD_DOMAIN = 'echoandaura.com';
 /** Bounce + complaint notifications for the domain identity (AWS.md § SES). */
 const SES_FEEDBACK_TOPIC = `arn:aws:sns:${REGION}:${ACCOUNT}:ses-feedback`;
@@ -428,11 +428,38 @@ const checks: Check[] = [
       return 'missing include:_spf.mx.cloudflare.net';
     return null;
   }),
-  // ADR-042: Search Console's domain property hangs on this record.
-  dnsCheck('Google Search Console verification TXT', 'TXT', OLD_DOMAIN, (l) =>
+  // ADR-042: each domain's Search Console property hangs on its own record.
+  dnsCheck('Search Console TXT (ryyvex.org)', 'TXT', DOMAIN, (l) =>
     l.some((x) => x.includes('google-site-verification='))
       ? null
-      : 'missing: Search Console loses the domain',
+      : 'missing: Search Console loses ryyvex.org',
+  ),
+  dnsCheck('Search Console TXT (old domain)', 'TXT', OLD_DOMAIN, (l) =>
+    l.some((x) => x.includes('google-site-verification='))
+      ? null
+      : 'missing: the Change of Address loses its source property',
+  ),
+  // The old domain sends and receives no mail (R6), and says so, so that
+  // nobody can forge mail in its name.
+  dnsCheck('old domain: null MX', 'MX', OLD_DOMAIN, (l) =>
+    l.length === 1 && /^0 \.$/.test(l[0]!) ? null : 'expected only "0 ." (RFC 7505)',
+  ),
+  dnsCheck('old domain: SPF -all', 'TXT', OLD_DOMAIN, (l) => {
+    const spf = l.filter((x) => x.includes('v=spf1'));
+    return spf.length === 1 && spf[0] === '"v=spf1 -all"' ? null : 'expected one "v=spf1 -all"';
+  }),
+  dnsCheck('old domain: DMARC reject', 'TXT', `_dmarc.${OLD_DOMAIN}`, (l) =>
+    l.length === 1 && /^"v=DMARC1;\s*p=reject\b/.test(l[0]!)
+      ? null
+      : 'expected one DMARC with p=reject',
+  ),
+  // What R6 removed stays removed: Access no longer guards the old dashboard
+  // address, and nothing sends from the old MAIL FROM.
+  dnsCheck('old domain: dashboard address gone', 'A', `deploy.${OLD_DOMAIN}`, (l) =>
+    l.length === 0 ? null : 'still resolves, and Access no longer guards it',
+  ),
+  dnsCheck('old domain: MAIL FROM gone', 'TXT', `mail.${OLD_DOMAIN}`, (l) =>
+    l.length === 0 ? null : 'an SES leftover on mail.',
   ),
   dnsCheck('DMARC: one record', 'TXT', `_dmarc.${DOMAIN}`, (l) => {
     const dmarc = l.filter((x) => x.includes('v=DMARC1'));

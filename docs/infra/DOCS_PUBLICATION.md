@@ -2,7 +2,7 @@
 
 Status: PRODUCTION AND PR PREVIEW VERIFIED · Owner: Evan · Last updated: 2026-12-12
 
-> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** `docs.ryyvex.org` has been live on the Pages project `ryyvex-docs` since 2026-12-11. A Pages project can't be renamed, so the old one and its hostname stay in `old_zone.tf` until R6; that hostname redirects here. The stages below are how that first one went live in October.
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** `docs.ryyvex.org` has been live on the Pages project `ryyvex-docs` since 2026-12-11. A Pages project can't be renamed, so the old one stayed until R6 deleted it and its hostname on 2026-12-12; the old docs hostname only redirects here now. The stages below are how that first one went live in October. The variable they use, `docs_custom_domain_enabled`, went with it.
 
 D3A production hosting went live on the old domain in October. The owner applied
 both reviewed Terraform stages and confirmed `No changes` afterwards. The

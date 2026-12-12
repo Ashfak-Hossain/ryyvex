@@ -167,13 +167,13 @@ The app, in Dokploy → the compose app → **Environment**:
    run's commit as a rollback tag.
 2. Check that the tag still names what the Deploy workflow built, for both
    images ([below](#checking-where-an-image-came-from)). For a version,
-   the digests must also match the ones in its GitHub Release. Images built
-   before ADR-075, v1.0.0's included, were never signed and fail this
-   check; rolling back to one of them trusts the tag alone.
-3. Check that the tag is from after the rename to Ryyvex (ADR-092): older
-   tags, `v1.0.0` included, exist only under the old image names.
+   the digests must also match the ones in its GitHub Release.
+3. Check that the tag is from after the rename to Ryyvex (ADR-092). Older
+   images, every v1 release included, were built under the old names, and
+   those packages were deleted on 2026-12-12: v2.0.0 is the oldest version
+   left to roll back to.
 4. Set `IMAGE_TAG=sha-abc1234` and click **Deploy**. Dokploy pulls that
-   exact version. A released version works too: `IMAGE_TAG=v1.1.0`
+   exact version. A released version works too: `IMAGE_TAG=v2.0.0`
    (DEVELOPMENT.md → Releases).
 5. Fix forward on a branch as usual. Once the fix is on `main`, set
    `IMAGE_TAG` back to `main` (or delete it) and deploy.
@@ -383,7 +383,7 @@ the Release and add `--bundle`:
 
 ```sh
 SIGNER=https://github.com/Ashfak-Hossain/ryyvex/.github/workflows/deploy.yml@refs/heads/main
-gh attestation verify oci://ghcr.io/ashfak-hossain/ryyvex-web@<digest> --bundle ryyvex-web-v1.1.0.intoto.jsonl \
+gh attestation verify oci://ghcr.io/ashfak-hossain/ryyvex-web@<digest> --bundle ryyvex-web-v2.0.0.intoto.jsonl \
   --repo Ashfak-Hossain/ryyvex --cert-identity "$SIGNER" --deny-self-hosted-runners
 ```
 

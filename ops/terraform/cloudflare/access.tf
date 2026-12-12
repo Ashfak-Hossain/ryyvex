@@ -100,8 +100,6 @@ resource "cloudflare_zero_trust_access_application" "dokploy" {
   domain     = local.ryyvex_deploy_host
   destinations = [
     { type = "public", uri = local.ryyvex_deploy_host },
-    # The old address stays gated too, until R6 removes its DNS record.
-    { type = "public", uri = "deploy.echoandaura.com" },
   ]
   policies = [
     { id = cloudflare_zero_trust_access_policy.developer.id, precedence = 1 },

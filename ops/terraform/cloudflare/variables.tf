@@ -6,16 +6,8 @@ variable "cloudflare_account_id" {
 }
 
 variable "cloudflare_zone_id" {
-  description = "Zone id of the old domain, echoandaura.com, until R6 (dashboard → the domain → Overview, right column)."
+  description = "Zone id of the old domain, echoandaura.com, which only redirects now (dashboard → the domain → Overview, right column)."
   type        = string
-}
-
-# The old docs host only, until R6 removes it. Keep it true: prevent_destroy
-# refuses to remove the hostname.
-variable "docs_custom_domain_enabled" {
-  description = "Keep the old docs hostname attached (old_zone.tf)."
-  type        = bool
-  default     = false
 }
 
 # Who may pass Cloudflare Access (ADR-050). Real addresses: kept out of the

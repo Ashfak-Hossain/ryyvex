@@ -2,7 +2,7 @@
 
 Status: ACTIVE · Owner: Evan · Last updated: 2026-12-11
 
-> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** R4 built this server (2026-12-10 and 11) and R5 put ryyvex.org live on it (2026-12-11). Still to come: R6, the clean-up, with `SENTRY_DSN` (section 11).
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** R4 built this server (2026-12-10 and 11) and R5 put ryyvex.org live on it (2026-12-11). R6 (2026-12-12) cleaned up after it and added `SENTRY_DSN` (section 11).
 
 The one VPS that runs ryyvex.org: what it is, how to get in, every
 change made to it since the reinstall, and how to check or rebuild each
@@ -530,28 +530,28 @@ Dokploy project `ryyvex` → `production` → Compose app
 
 **Environment tab** (values in Bitwarden; this is the list of names):
 
-| Variable                                                               | From Bitwarden                                                                 |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `DATABASE_URL`                                                         | `Database: Postgres app role` (§ 19)                                           |
-| `MIGRATE_DATABASE_URL`                                                 | `Database: Postgres owner`, for the `migrate` service only (§ 19)              |
-| `REDIS_URL`                                                            | `Database: Redis`                                                              |
-| `SITE_URL`, `BETTER_AUTH_URL`                                          | `https://ryyvex.org` (not secret)                                              |
-| `BETTER_AUTH_SECRET`                                                   | `App: BETTER_AUTH_SECRET` (`openssl rand -base64 32`)                          |
-| `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`              | `Cloudflare R2 token`                                                          |
-| `R2_BUCKET`, `R2_PUBLIC_URL`                                           | `ryyvex-media`, `https://media.ryyvex.org`                                     |
-| `AWS_SES_REGION`, `AWS_SES_ACCESS_KEY_ID`, `AWS_SES_SECRET_ACCESS_KEY` | `AWS worker key (SES)` (region `ap-south-1`)                                   |
-| `EMAIL_FROM`, `EMAIL_REPLY_TO`                                         | `"ryyvex <tickets@ryyvex.org>"` (quoted: it has a space), `support@ryyvex.org` |
-| `MAILER`                                                               | `cloudflare` (not secret; `ses` is the rollback, ADR-057)                      |
-| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_EMAIL_API_TOKEN`                  | `Cloudflare Email token`                                                       |
-| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`                           | `Cloudflare Turnstile`                                                         |
-| `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`                               | `Cloudflare Access` (not secret)                                               |
-| `RELAY_URL`, `RELAY_SECRET`                                            | `https://relay.ryyvex.org` (not secret), `Gate relay secret`                   |
-| `CF_WEB_ANALYTICS_TOKEN`                                               | `pnpm tf:cloudflare output -raw web_analytics_token` (not secret)              |
+| Variable                                                               | From Bitwarden                                                                                                                         |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                                         | `Database: Postgres app role` (§ 19)                                                                                                   |
+| `MIGRATE_DATABASE_URL`                                                 | `Database: Postgres owner`, for the `migrate` service only (§ 19)                                                                      |
+| `REDIS_URL`                                                            | `Database: Redis`                                                                                                                      |
+| `SITE_URL`, `BETTER_AUTH_URL`                                          | `https://ryyvex.org` (not secret)                                                                                                      |
+| `BETTER_AUTH_SECRET`                                                   | `App: BETTER_AUTH_SECRET` (`openssl rand -base64 32`)                                                                                  |
+| `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`              | `Cloudflare R2 token`                                                                                                                  |
+| `R2_BUCKET`, `R2_PUBLIC_URL`                                           | `ryyvex-media`, `https://media.ryyvex.org`                                                                                             |
+| `AWS_SES_REGION`, `AWS_SES_ACCESS_KEY_ID`, `AWS_SES_SECRET_ACCESS_KEY` | `AWS worker key (SES)` (region `ap-south-1`)                                                                                           |
+| `EMAIL_FROM`, `EMAIL_REPLY_TO`                                         | `"ryyvex <tickets@ryyvex.org>"` (quoted: it has a space), `support@ryyvex.org`                                                         |
+| `MAILER`                                                               | `cloudflare` (not secret; `ses` is the rollback, ADR-057)                                                                              |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_EMAIL_API_TOKEN`                  | `Cloudflare Email token`                                                                                                               |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`                           | `Cloudflare Turnstile`                                                                                                                 |
+| `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`                               | `Cloudflare Access` (not secret)                                                                                                       |
+| `RELAY_URL`, `RELAY_SECRET`                                            | `https://relay.ryyvex.org` (not secret), `Gate relay secret`                                                                           |
+| `CF_WEB_ANALYTICS_TOKEN`                                               | `pnpm tf:cloudflare output -raw web_analytics_token` (not secret)                                                                      |
+| `SENTRY_DSN`                                                           | `Sentry DSN` (the same DSN as the GitHub variable `NEXT_PUBLIC_SENTRY_DSN`; web and worker, [ERROR-TRACKING.md](../ERROR-TRACKING.md)) |
 
 Left out on purpose: the bKash number, phone and Facebook fallbacks (the
 live values are set at `/admin/settings`), and `IMAGE_TAG` (defaults to
-`main`; set only to roll back, see [../DEPLOY.md](../DEPLOY.md)). Left out
-until R6 of the Ryyvex move: `SENTRY_DSN`.
+`main`; set only to roll back, see [../DEPLOY.md](../DEPLOY.md)).
 `docker-compose.prod.yml` decides which service gets which variable; the
 SES keys reach the worker only.
 
@@ -1455,3 +1455,7 @@ Dashed: by hand. In order:
 | 2026-12-11 | Admin account for Raj, with two-factor sign-in (§ 14), and Admin → Settings saved, both reported by the owner. First real email from this server: a password reset, which arrived; the worker log says `account email sent`                                                                                                                                                                                                                                            |
 | 2026-12-12 | Header test repeated (§ 13) with a throwaway `whoami` container, removed afterwards. Through Cloudflare the app reads the visitor's address and ignores a faked one. Sent straight to the server, the request never connects (§ 20), so Traefik's own replacement was not tested again. `/prod-check` all green                                                                                                                                                        |
 | 2026-12-12 | Test data removed before the first real event: the archived event `Upload test` (R5's cover-upload check) and its ticket type, in one transaction that would roll back unless exactly that event went and both tables ended empty. Checked: `events` and `ticket_types` 0; no orders, tickets or other event data existed. Its cover deleted from the media bucket by the owner (`events/<id>/`)                                                                       |
+| 2026-12-12 | R6: Better Stack monitors moved to the new names (§ 18), reported by the owner. The old `echoandaura health` had been paused since the old server died (16 days with no outside check), and `echoandaura deploy dashboard` stayed "up" only because Access answers at the edge for the parked host. Both deleted; `https://ryyvex.org/api/health` and `https://deploy.ryyvex.org/` are watched and green                                                               |
+| 2026-12-12 | R6: public status page at `https://status.ryyvex.org` (also `ryyvex.betteruptime.com`), Better Stack free plan, reported green by the owner. It shows one resource, `Ticket sales` (the `ryyvex health` monitor); the deploy dashboard stays off it. Subscriptions off, so no buyer emails go to Better Stack. Its DNS record was made in the dashboard (CLOUDFLARE.md)                                                                                                |
+| 2026-12-12 | R6: Sentry renamed by the owner: organization `echoandaura` → `ryyvex` (display name Ryyvex), project `echoandaura-production` → `ryyvex-production`, team → `ryyvex`; Allowed Domains `ryyvex.org`. The repository variables `SENTRY_ORG` and `SENTRY_PROJECT` changed with them (checked with `gh variable list`). The DSN is unchanged: it uses numeric IDs. The next deploy proves the source-map upload                                                           |
+| 2026-12-12 | R6: `SENTRY_DSN` added to the compose app's Environment (§ 11) and saved in Bitwarden `Sentry DSN`, reported by the owner. Not deployed by itself: the next deploy writes it, and then the web and worker report errors too, not only the browser                                                                                                                                                                                                                      |
