@@ -9,6 +9,13 @@ detailed history.
 
 ## [Unreleased]
 
+### For buyers
+
+- The client's own Ryyvex logo, the purple "RYYVEX" with a swoosh, replaces
+  the "r" logo on the site, the browser tab and app icons, the share image,
+  the ticket emails and the ticket PDF. It shows larger in the header so
+  the name can be read. The site's colours stay the same.
+
 ## [2.0.0] - 2026-12-12
 
 The site becomes Ryyvex, at a new address and on a new server.

@@ -10,9 +10,10 @@ forking on GitHub that GitHub's Terms of Service allow.
 
 This includes the names and the brand. "Ryyvex", "ryyvex", "Echo & Aura",
 "echo&aura" and "echoandaura" name the organizer and the product, and no copy
-may use them or suggest that the organizer runs or endorses it. The mark and the wordmark (the artwork in
-src/lib/brand/marks.ts and the files rendered from it) and the brand guide
-(docs/BRAND.md) are covered like the code. Event titles, descriptions,
+may use them or suggest that the organizer runs or endorses it. The logo
+(src/lib/brand/source/ and the files cut from it, listed in
+src/lib/brand/marks.ts) and the brand guide (docs/BRAND.md) are covered like
+the code. Event titles, descriptions,
 line-ups, cover photos and sponsor logos belong to the organizer and the
 people who made them; they live in production, not in this repository.
 

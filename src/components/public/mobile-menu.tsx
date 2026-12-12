@@ -95,7 +95,7 @@ export function MobileMenu({
               aria-label={shell('home')}
               className="flex min-h-11 items-center text-foreground"
             >
-              <BrandLogo className="h-6 w-auto" />
+              <BrandLogo className="h-9" height={36} />
             </Link>
             <Dialog.Close aria-label={t('close')} className={cn(button, 'hover:bg-secondary')}>
               <CloseIcon />

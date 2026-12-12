@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
-import { BRAND_COLORS, LOCKUP, MARK, WORDMARK } from '@/lib/brand.generated';
+import { BRAND_COLORS } from '@/lib/brand.generated';
 
 /**
- * The share image (1200x630), rendered once at build: the lockup in paper
- * and marigold on charcoal, then the page's label, title and description.
+ * The share image (1200x630), rendered once at build: the app's banner logo
+ * on charcoal, then the page's label, title and description.
  * Noto Sans from the app's ticket-PDF fonts (OFL), read from the repository
  * at build time, so the build fetches nothing.
  */
@@ -22,29 +22,24 @@ const FONTS = [
   style: 'normal' as const,
 }));
 
+/**
+ * The app's banner (ADR-097), read from the repository at build time like
+ * the fonts. Its full-size file, so next/og scales it down, never up.
+ */
+const BANNER = readFileSync(join(process.cwd(), '../src/lib/brand/images/banner.png'));
+const BANNER_SRC = `data:image/png;base64,${BANNER.toString('base64')}`;
+const BANNER_RATIO = BANNER.readUInt32BE(16) / BANNER.readUInt32BE(20);
+
 function Logo({ height }: { height: number }) {
-  const [, , w, h] = LOCKUP.viewBox.split(' ').map(Number) as [number, number, number, number];
-  const ink = BRAND_COLORS.paper;
   return (
-    <svg width={Math.round((height * w) / h)} height={height} viewBox={LOCKUP.viewBox}>
-      <g transform={LOCKUP.markTransform}>
-        {MARK.strokes.map((part) => (
-          <path
-            key={part.d}
-            d={part.d}
-            fill="none"
-            stroke={ink}
-            strokeWidth={part.width}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        ))}
-        <circle cx={MARK.dot.cx} cy={MARK.dot.cy} r={MARK.dot.r} fill={BRAND_COLORS.marigold} />
-      </g>
-      <g transform={LOCKUP.wordmarkTransform}>
-        <path d={WORDMARK.d} fill={ink} />
-      </g>
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element -- next/og draws plain <img> only.
+    <img
+      src={BANNER_SRC}
+      width={Math.round(height * BANNER_RATIO)}
+      height={height}
+      alt=""
+      style={{ borderRadius: 8 }}
+    />
   );
 }
 

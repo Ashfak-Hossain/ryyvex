@@ -74,7 +74,7 @@ export default async function AboutPage() {
             aria-label="ryyvex"
             className="flex h-55 items-center justify-center border-y border-border bg-foreground lg:h-120"
           >
-            <BrandMark className="size-20 text-[#fbfaf8]" />
+            <BrandMark className="size-32" height={128} />
           </div>
         )}
         {withCover ? (

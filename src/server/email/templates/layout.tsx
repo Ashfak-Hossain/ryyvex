@@ -18,8 +18,9 @@ import type { EmailSender } from './view';
  * Canvas 4: 600 px, single column, system fonts only (Archivo does not
  * survive Gmail — weight carries the hierarchy). Tables and inline styles
  * come from @react-email/components. Black-on-white with one marigold
- * accent; no background images. The logo is a hosted PNG (mail clients
- * drop SVG); with images blocked, its alt text reads as the old text brand.
+ * accent; no background images. The logo is the client's banner, a black
+ * tile, as a hosted PNG (ADR-097); with images blocked, its alt text reads
+ * as the name.
  */
 export const FONT = "-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif";
 
@@ -36,6 +37,8 @@ export const styles = {
     display: 'block',
     margin: '0 0 18px',
     border: 0,
+    // ADR-097: the banner is a black tile; clients that drop this keep square corners.
+    borderRadius: '6px',
     fontSize: '18px',
     fontWeight: 700,
     color: '#1c1a17',
@@ -111,7 +114,7 @@ export function EmailLayout({ preview, sender, children, footerNote }: LayoutPro
               src={`${siteUrl}${EMAIL_LOGO.path}`}
               width={EMAIL_LOGO.width}
               height={EMAIL_LOGO.height}
-              alt="ryyvex"
+              alt="Ryyvex"
               style={styles.brand}
             />
             {children}

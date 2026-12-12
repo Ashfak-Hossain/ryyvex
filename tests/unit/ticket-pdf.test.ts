@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { bannerWidth, EMBEDDED } from '@/lib/brand/marks';
 import { ticketQrSvg } from '@/server/lib/qr';
 import {
   type TicketPdfInput,
@@ -60,6 +61,17 @@ describe('renderTicketPdf', () => {
     const pages = buf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? [];
     expect(pages).toHaveLength(2);
     expect(buf.byteLength).toBeGreaterThan(5_000);
+  });
+
+  // ADR-097: the banner comes from a data URI, with no file to read. react-pdf
+  // drops an image it cannot decode without an error, so look for it.
+  it('embeds the client banner once, at the size it was cut', async () => {
+    const base = await input();
+    const buf = await renderTicketPdf({ ...base, tickets: [base.tickets[0]!] });
+    const text = buf.toString('latin1');
+    expect(text.match(/\/Subtype\s*\/Image/g)).toHaveLength(1);
+    expect(text).toMatch(new RegExp(`/Width ${bannerWidth(EMBEDDED.pdfBannerHeight)}\\b`));
+    expect(text).toMatch(new RegExp(`/Height ${EMBEDDED.pdfBannerHeight}\\b`));
   });
 
   // A Dhaka audience: names, titles and venues are often Bengali. The

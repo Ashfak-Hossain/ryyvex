@@ -100,7 +100,7 @@ Borrow the application's warm accent for navigation without copying its
 ticket-buying layout. Both light and dark themes are first-class.
 
 The shell carries the application's brand ([BRAND.md](../BRAND.md)): the
-ryyvex lockup in the nav and on the share images, the favicon tile,
+client's banner logo in the nav and on the share images, its badge as the icon,
 Archivo for headings and Geist Mono for code. Body text stays on the system
 font stack, as in the application.
 

@@ -34,11 +34,7 @@ export function publicLocales(value: string | undefined): Locale[] {
  * (robots.txt, sitemap.xml, the icons and manifest) have one form for all.
  */
 export function isEnglishOnly(path: string): boolean {
-  return (
-    /^\/(admin|door|api|_next)(\/|$)/.test(path) ||
-    /\.[a-z0-9]+$/i.test(path) ||
-    /^\/(icon|apple-icon|manifest)(\/|$)/.test(path)
-  );
+  return /^\/(admin|door|api|_next)(\/|$)/.test(path) || /\.[a-z0-9]+$/i.test(path);
 }
 
 /** `/bn/events/x` → Bangla, `/events/x`; anything else is English as it stands. */

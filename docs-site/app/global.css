@@ -36,8 +36,9 @@ h4 {
 }
 .wordmark-logo {
   display: block;
-  height: 22px;
+  height: 32px;
   width: auto;
+  border-radius: 4px;
 }
 .wordmark small {
   display: block;
