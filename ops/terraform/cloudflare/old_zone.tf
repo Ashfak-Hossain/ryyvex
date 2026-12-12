@@ -3,8 +3,8 @@
 # dashboard address, the docs project, SES, Email Routing and the site's rules.
 #
 # prevent_destroy on the redirect, its root and www records, the three no-mail
-# records, the Search Console record and DNSSEC, so that each is removed on
-# purpose and never by a slip.
+# records and DNSSEC, so that each is removed on purpose and never by a
+# slip.
 
 locals {
   zone = "echoandaura.com"
@@ -110,23 +110,6 @@ resource "cloudflare_dns_record" "txt_dmarc" {
   type    = "TXT"
   content = "\"v=DMARC1; p=reject;\""
   ttl     = 1
-  proxied = false
-
-  lifecycle {
-    prevent_destroy = true
-  }
-}
-
-# --- Search engines (ADR-042) -------------------------------------------
-
-# Google Search Console's proof of ownership; Bing imported from it.
-# Deleting it drops Search Console access.
-resource "cloudflare_dns_record" "txt_google_site_verification" {
-  zone_id = var.cloudflare_zone_id
-  name    = local.zone
-  type    = "TXT"
-  content = "\"google-site-verification=S3DYisjK96_Pj68G62eYa0CZZ3q8k8pM1_e4FaRmDWU\""
-  ttl     = 3600
   proxied = false
 
   lifecycle {

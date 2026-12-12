@@ -76,7 +76,7 @@ const ALLOWED: Allowed[] = [
   // The old domain, kept until it expires on 2027-09-18 (ADR-092).
   {
     until: 'kept',
-    why: "Search Console's record, and the redirect the check proves, until 2027-09-18",
+    why: 'the redirect and no-mail records the check proves, until 2027-09-18',
     path: /^scripts\/infra-check\.ts$/,
     line: /^const OLD_DOMAIN = /,
   },
