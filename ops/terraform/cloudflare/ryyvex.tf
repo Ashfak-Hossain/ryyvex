@@ -241,7 +241,7 @@ resource "cloudflare_dns_record" "ryyvex_google_site_verification" {
   zone_id = local.ryyvex_zone_id
   name    = local.ryyvex_zone
   type    = "TXT"
-  content = "\"google-site-verification=HimM824SPYPhM-M4xb1Mmsx5v_bMLwQ-oiww-oABR0Q\""
+  content = "\"google-site-verification=PImb7vXQritXvVeGO2YKfqwi69b5K2tOUp-UbE-xWic\""
   ttl     = 3600
   proxied = false
 
