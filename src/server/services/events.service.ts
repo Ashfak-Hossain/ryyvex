@@ -6,11 +6,13 @@ import {
 } from '@/server/lib/cover-image';
 import {
   CoverImageNotUploadedError,
+  EventListingChangeError,
   EventNotFoundError,
   EventNotPublishableError,
   EventStatusConflictError,
 } from '@/server/lib/errors';
 import { descriptionToHtml } from '@/server/lib/description';
+import { type EventListing, eventListing, isListed } from '@/server/lib/event-listing';
 import { type EventStatus, assertEventTransition } from '@/server/lib/event-status';
 import { type OfferSummary, offerSummary } from '@/server/lib/event-offer';
 import { type EventPhase, eventPhase } from '@/server/lib/event-phase';
@@ -27,7 +29,12 @@ import type {
   EventPatch,
   EventRecord,
   EventsRepository,
+  ListingSnapshot,
 } from '@/server/repositories/events.repository';
+import type {
+  ListedTicketTypeRecord,
+  ListedTicketTypesRepository,
+} from '@/server/repositories/listed-ticket-types.repository';
 import type {
   TicketTypeRecord,
   TicketTypesRepository,
@@ -45,6 +52,12 @@ import { forPublic } from '@/server/lib/venue';
  * readiness check decides whether publishing is allowed, and the repository
  * applies the change with a conditional UPDATE.
  */
+
+/** What the read models need of listed ticket types (ADR-098). */
+export type ListedTicketTypesReader = Pick<
+  ListedTicketTypesRepository,
+  'listByEvent' | 'listByEvents'
+>;
 
 export interface EventsServiceOptions {
   /** Injectable clock for the readiness check. */
@@ -75,6 +88,11 @@ export interface CreateEventInput {
    * an active one, so hiding a sponsor never needs every event edited.
    */
   presentingSponsorId?: string | null;
+  /**
+   * ADR-098: set for a listed-only event (tickets sold on this https page).
+   * Such an event stores no registration window: it never opens one here.
+   */
+  externalTicketUrl?: string | null;
 }
 
 export type UpdateEventInput = CreateEventInput;
@@ -92,6 +110,8 @@ export interface HomeEvent {
   /** Tickets still available across every type (the hero's "112 tickets left"). */
   availableTotal: number;
   coverUrl: string | null;
+  /** Set for a listed-only event: cards say "Tickets on <host>" instead of selling (ADR-098). */
+  listing: EventListing | null;
 }
 
 /** One past event as the archive lists it. */
@@ -103,6 +123,7 @@ export interface ArchiveEvent {
 export function createEventsService(
   repo: EventsRepository,
   ticketTypes: TicketTypesRepository,
+  listedTicketTypes: ListedTicketTypesReader,
   storage: ObjectStorage,
   { now = () => new Date(), warn = console.warn }: EventsServiceOptions = {},
 ) {
@@ -134,13 +155,23 @@ export function createEventsService(
      * alive. Drafts are invisible — the same not-found as an unknown slug.
      * @throws EventNotFoundError
      */
-    async getPublicEvent(
-      slug: string,
-    ): Promise<{ event: EventRecord; ticketTypes: TicketTypeRecord[] }> {
+    async getPublicEvent(slug: string): Promise<{
+      event: EventRecord;
+      ticketTypes: TicketTypeRecord[];
+      /** A listed-only event's prices, shown only (ADR-098); empty otherwise. */
+      listedTicketTypes: ListedTicketTypeRecord[];
+    }> {
       const event = await repo.findBySlug(slug);
       if (!event || event.status === 'draft') throw new EventNotFoundError(slug);
+      const listed = isListed(event);
       // Public read model: a private venue never leaves the server (ADR-029).
-      return { event: forPublic(event), ticketTypes: await ticketTypes.listByEvent(event.id) };
+      return {
+        event: forPublic(event),
+        // A listed event has no ticket types (the repositories refuse them);
+        // not even reading them keeps the page from ever offering one.
+        ticketTypes: listed ? [] : await ticketTypes.listByEvent(event.id),
+        listedTicketTypes: listed ? await listedTicketTypes.listByEvent(event.id) : [],
+      };
     },
 
     /**
@@ -201,7 +232,8 @@ export function createEventsService(
      *   when the presenting sponsor no longer exists (both from the repository).
      */
     createEvent(input: CreateEventInput): Promise<EventRecord> {
-      const defaults = defaultRegistrationWindow(input.startsAt);
+      // A new event is a draft with no ticket types of either kind, so it
+      // may start out listed without the guard `updateEvent` needs.
       return repo.insert({
         title: input.title,
         slug: input.slug ?? slugify(input.title),
@@ -210,8 +242,7 @@ export function createEventsService(
         hideAvailability: input.hideAvailability ?? false,
         startsAt: input.startsAt,
         endsAt: input.endsAt ?? null,
-        registrationOpensAt: input.registrationOpensAt ?? defaults.registrationOpensAt,
-        registrationClosesAt: input.registrationClosesAt ?? defaults.registrationClosesAt,
+        ...listingFields(input),
         presentingSponsorId: input.presentingSponsorId ?? null,
       });
     },
@@ -223,7 +254,7 @@ export function createEventsService(
      * @throws EventNotFoundError, EventSlugTakenError, SponsorNotFoundError
      */
     async updateEvent(id: string, input: UpdateEventInput): Promise<EventRecord> {
-      const defaults = defaultRegistrationWindow(input.startsAt);
+      const listing = listingFields(input);
       const patch: EventPatch = {
         title: input.title,
         slug: input.slug ?? slugify(input.title),
@@ -232,11 +263,16 @@ export function createEventsService(
         hideAvailability: input.hideAvailability ?? false,
         startsAt: input.startsAt,
         endsAt: input.endsAt ?? null,
-        registrationOpensAt: input.registrationOpensAt ?? defaults.registrationOpensAt,
-        registrationClosesAt: input.registrationClosesAt ?? defaults.registrationClosesAt,
+        ...listing,
         presentingSponsorId: input.presentingSponsorId ?? null,
       };
-      const updated = await repo.update(id, patch);
+      // From the full-form fields, which always carry the link (or null).
+      const wantListed = isListed(listing);
+      // Checked under the event's row lock (see the repository), so a
+      // ticket type added at the same moment can't slip past it.
+      const updated = await repo.update(id, patch, (current) =>
+        assertListingChangeAllowed(id, current, wantListed),
+      );
       if (!updated) throw new EventNotFoundError(id);
       return updated;
     },
@@ -262,8 +298,11 @@ export function createEventsService(
         }
       }
 
-      // Conditional on the status we validated against; null means it moved.
-      const updated = await repo.transitionStatus(id, event.status, to);
+      // Conditional on the status, and the kind (ADR-098), we validated
+      // against; null means one of them moved.
+      const updated = await repo.transitionStatus(id, event.status, to, {
+        listed: isListed(event),
+      });
       if (!updated) throw new EventStatusConflictError(id);
       return updated;
     },
@@ -334,12 +373,14 @@ export function createEventsService(
   ): Promise<(event: EventRecord) => HomeEvent> {
     // Ordered by created_at like `listByEvent`, so offerSummary breaks a
     // price tie the same way here as on the event page.
-    const typesByEvent = new Map<string, TicketTypeRecord[]>();
-    for (const t of await ticketTypes.listByEvents(events.map((e) => e.id))) {
-      const list = typesByEvent.get(t.eventId);
-      if (list) list.push(t);
-      else typesByEvent.set(t.eventId, [t]);
-    }
+    const sellingIds = events.filter((e) => !isListed(e)).map((e) => e.id);
+    const listedIds = events.filter(isListed).map((e) => e.id);
+    const [sellable, listedRows] = await Promise.all([
+      ticketTypes.listByEvents(sellingIds),
+      listedTicketTypes.listByEvents(listedIds),
+    ]);
+    const typesByEvent = groupByEvent(sellable);
+    const listedByEvent = groupByEvent(listedRows);
     return (event) => {
       const types = typesByEvent.get(event.id) ?? [];
       // Same sum as the event page: stock left across every type, whether
@@ -354,6 +395,7 @@ export function createEventsService(
         offer: offerSummary(types, event, at),
         availableTotal,
         coverUrl: event.imageKey ? storage.publicUrl(event.imageKey) : null,
+        listing: eventListing(event, listedByEvent.get(event.id) ?? []),
       };
     };
   }
@@ -376,6 +418,55 @@ export function createEventsService(
 }
 
 export type EventsService = ReturnType<typeof createEventsService>;
+
+/**
+ * ADR-098: a listed-only event keeps no registration window (it never opens
+ * one here); any other event gets the 20/5-day default for a missing bound.
+ */
+function listingFields(input: CreateEventInput) {
+  const externalTicketUrl = input.externalTicketUrl ?? null;
+  if (externalTicketUrl !== null) {
+    return { externalTicketUrl, registrationOpensAt: null, registrationClosesAt: null };
+  }
+  const defaults = defaultRegistrationWindow(input.startsAt);
+  return {
+    externalTicketUrl,
+    registrationOpensAt: input.registrationOpensAt ?? defaults.registrationOpensAt,
+    registrationClosesAt: input.registrationClosesAt ?? defaults.registrationClosesAt,
+  };
+}
+
+/**
+ * ADR-098: "tickets sold elsewhere" may change only on a draft, and only
+ * once the other kind of ticket type is gone. A public event therefore
+ * never switches between selling here and not selling here, and a listed
+ * event can never end up with a ticket type Ryyvex would sell.
+ * @throws EventListingChangeError
+ */
+function assertListingChangeAllowed(
+  id: string,
+  current: ListingSnapshot,
+  wantListed: boolean,
+): void {
+  if (isListed(current) === wantListed) return;
+  if (current.status !== 'draft') throw new EventListingChangeError(id, 'not_draft');
+  if (wantListed && current.ticketTypeCount > 0) {
+    throw new EventListingChangeError(id, 'has_ticket_types');
+  }
+  if (!wantListed && current.listedTicketTypeCount > 0) {
+    throw new EventListingChangeError(id, 'has_listed_ticket_types');
+  }
+}
+
+function groupByEvent<T extends { eventId: string }>(rows: readonly T[]): Map<string, T[]> {
+  const map = new Map<string, T[]>();
+  for (const row of rows) {
+    const list = map.get(row.eventId);
+    if (list) list.push(row);
+    else map.set(row.eventId, [row]);
+  }
+  return map;
+}
 
 /** The area only means something while the venue is private; a public venue stores none. */
 function venueFields(input: CreateEventInput) {

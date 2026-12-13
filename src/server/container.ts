@@ -10,6 +10,7 @@
 import { db } from '@/db/client';
 import { eventsRepository } from '@/server/repositories/events.repository';
 import { inventoryRepository } from '@/server/repositories/inventory.repository';
+import { listedTicketTypesRepository } from '@/server/repositories/listed-ticket-types.repository';
 import { ordersRepository } from '@/server/repositories/orders.repository';
 import { promoCodesRepository } from '@/server/repositories/promo-codes.repository';
 import { reportsRepository } from '@/server/repositories/reports.repository';
@@ -22,6 +23,7 @@ import { enqueueEmail, enqueueRelayAnnounce } from '@/server/queue/producer';
 import { logger } from '@/server/lib/logger';
 import { createFulfilmentService } from '@/server/services/fulfilment.service';
 import { createInventoryService } from '@/server/services/inventory.service';
+import { createListedTicketTypesService } from '@/server/services/listed-ticket-types.service';
 import { createOrdersService } from '@/server/services/orders.service';
 import { createPromoCodesService } from '@/server/services/promo-codes.service';
 import { createReportsService } from '@/server/services/reports.service';
@@ -59,7 +61,13 @@ export const storage: ObjectStorage = {
   publicUrl: (key) => lazyStorage().publicUrl(key),
 };
 
-export const eventsService = createEventsService(eventsRepository, ticketTypesRepository, storage);
+export const eventsService = createEventsService(
+  eventsRepository,
+  ticketTypesRepository,
+  listedTicketTypesRepository,
+  storage,
+);
+export const listedTicketTypesService = createListedTicketTypesService(listedTicketTypesRepository);
 export const ticketTypesService = createTicketTypesService(ticketTypesRepository);
 export const settingsService = createSettingsService(settingsRepository);
 export const inventoryService = createInventoryService(inventoryRepository);

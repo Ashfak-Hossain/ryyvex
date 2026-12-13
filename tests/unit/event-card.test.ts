@@ -32,6 +32,7 @@ const item = (over: Partial<HomeEvent> = {}): HomeEvent => ({
   offer: offer(),
   availableTotal: 112,
   coverUrl: 'https://cdn.test/events/ev-1/cover-x.png',
+  listing: null,
   ...over,
 });
 

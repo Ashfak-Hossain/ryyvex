@@ -22,6 +22,9 @@ export interface EventFormValues {
   registrationClosesAt: string;
   /** '' is "None". */
   presentingSponsorId: string;
+  /** ADR-098: "Tickets sold elsewhere" — a listed-only event. */
+  ticketsElsewhere: boolean;
+  externalTicketUrl: string;
 }
 
 /** A sponsor the "Presenting sponsor" select offers — hidden ones included, marked. */
@@ -44,6 +47,8 @@ const empty: EventFormValues = {
   registrationOpensAt: '',
   registrationClosesAt: '',
   presentingSponsorId: '',
+  ticketsElsewhere: false,
+  externalTicketUrl: '',
 };
 
 interface Props {
@@ -55,6 +60,11 @@ interface Props {
   saved?: boolean;
   /** Shown under the slug field once the event exists. */
   publicUrl?: string;
+  /**
+   * ADR-098: "Tickets sold elsewhere" can change only on a draft. Set when
+   * the event is published or archived; the link itself stays editable.
+   */
+  listingLocked?: boolean;
 }
 
 // B5 Details tab. Presentation only; all logic lives in ./actions.ts.
@@ -65,6 +75,7 @@ export function EventForm({
   submitLabel,
   saved,
   publicUrl,
+  listingLocked = false,
 }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
   // After an action React resets uncontrolled inputs to their defaultValue;
@@ -76,7 +87,10 @@ export function EventForm({
   return (
     <form action={formAction}>
       <Card className="gap-0 py-0">
-        <CardContent className="flex flex-col gap-6 px-6 py-6">
+        {/* group/listing: "Tickets sold elsewhere" shows the link field and
+            hides what only applies to selling here, in CSS like the venue
+            checkbox, so the inputs stay uncontrolled. */}
+        <CardContent className="group/listing flex flex-col gap-6 px-6 py-6">
           {bannerError ? <FormAlert>{bannerError}</FormAlert> : null}
           {saved && !state.error ? <FormSuccess>Event saved</FormSuccess> : null}
 
@@ -144,7 +158,7 @@ export function EventForm({
             </div>
           </div>
 
-          <label className="flex items-start gap-2.5 text-[15px]">
+          <label className="flex items-start gap-2.5 text-[15px] group-has-[#ticketsElsewhere:checked]/listing:hidden">
             <input
               type="checkbox"
               id="hideAvailability"
@@ -204,7 +218,52 @@ export function EventForm({
             </Field>
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-2">
+          <div className="flex flex-col gap-3 rounded-lg border border-border p-4">
+            <label className="flex items-start gap-2.5 text-[15px]">
+              <input
+                type="checkbox"
+                id="ticketsElsewhere"
+                // A disabled box submits nothing, so a locked one is sent by
+                // the hidden input below instead.
+                name={listingLocked ? undefined : 'ticketsElsewhere'}
+                defaultChecked={values.ticketsElsewhere}
+                disabled={listingLocked}
+                aria-describedby="ticketsElsewhere-hint"
+                className="mt-1 size-4 shrink-0 accent-foreground disabled:opacity-60"
+              />
+              <span>
+                <span className="font-medium">Tickets sold elsewhere</span> — show this event and
+                its prices, but sell nothing here. No registration, bKash, check-in or reports.
+              </span>
+            </label>
+            {listingLocked && values.ticketsElsewhere ? (
+              <input type="hidden" name="ticketsElsewhere" value="on" />
+            ) : null}
+            <p id="ticketsElsewhere-hint" className="pl-6.5 text-sm text-muted-foreground">
+              {listingLocked
+                ? 'Can only change while the event is a draft. Unpublish it first.'
+                : 'Turn it on before adding ticket types; it refuses while the event has any.'}
+            </p>
+            <div className="hidden pl-6.5 group-has-[#ticketsElsewhere:checked]/listing:block">
+              <Field
+                label="Ticket page link"
+                htmlFor="externalTicketUrl"
+                hint="The full https:// address where buyers get tickets. The event page names its site: “Get tickets on quicket.com”."
+              >
+                <Input
+                  id="externalTicketUrl"
+                  name="externalTicketUrl"
+                  type="url"
+                  inputMode="url"
+                  placeholder="https://"
+                  defaultValue={values.externalTicketUrl}
+                  className="font-mono"
+                />
+              </Field>
+            </div>
+          </div>
+
+          <div className="grid gap-6 group-has-[#ticketsElsewhere:checked]/listing:hidden sm:grid-cols-2">
             <Field
               label="Registration opens (optional — default 20 days before)"
               htmlFor="registrationOpensAt"

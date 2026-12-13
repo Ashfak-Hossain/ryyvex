@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   CoverImageInvalidError,
   CoverImageNotUploadedError,
+  EventListingChangeError,
   EventNotFoundError,
   EventNotPublishableError,
   EventSlugTakenError,
@@ -19,14 +20,29 @@ import type {
   TicketTypeRecord,
   TicketTypesRepository,
 } from '@/server/repositories/ticket-types.repository';
-import { createEventsService } from '@/server/services/events.service';
+import {
+  type ListedTicketTypesReader,
+  createEventsService,
+} from '@/server/services/events.service';
 import type { ObjectStorage, StoredObjectInfo } from '@/server/storage/object-storage';
+
+/** Most tests have no listed-only events (ADR-098): no listed rows anywhere. */
+const noListed: ListedTicketTypesReader = {
+  listByEvent: async () => [],
+  listByEvents: async () => [],
+};
 
 /**
  * In-memory repository honouring the same contract as the real one: the slug
  * is unique, and a duplicate surfaces as EventSlugTakenError.
  */
-function fakeRepo(seed: EventRecord[] = []) {
+/** How many ticket types of each kind an event has, as the listing guard sees them. */
+interface FakeCounts {
+  ticketTypes?: Record<string, number>;
+  listed?: Record<string, number>;
+}
+
+function fakeRepo(seed: EventRecord[] = [], counts: FakeCounts = {}) {
   const rows = new Map<string, EventRecord>(seed.map((r) => [r.id, r]));
   let counter = 0;
 
@@ -46,6 +62,7 @@ function fakeRepo(seed: EventRecord[] = []) {
     status: values.status ?? 'draft',
     imageKey: values.imageKey ?? null,
     presentingSponsorId: values.presentingSponsorId ?? null,
+    externalTicketUrl: values.externalTicketUrl ?? null,
     createdAt: new Date('2026-01-01T00:00:00Z'),
     updatedAt: new Date('2026-01-01T00:00:00Z'),
   });
@@ -72,9 +89,16 @@ function fakeRepo(seed: EventRecord[] = []) {
       rows.set(row.id, row);
       return row;
     },
-    async update(id, patch: EventPatch) {
+    async update(id, patch: EventPatch, guard) {
       const existing = rows.get(id);
       if (!existing) return null;
+      // The real repository calls the guard under the row lock, before writing.
+      guard?.({
+        status: existing.status,
+        externalTicketUrl: existing.externalTicketUrl,
+        ticketTypeCount: counts.ticketTypes?.[id] ?? 0,
+        listedTicketTypeCount: counts.listed?.[id] ?? 0,
+      });
       if (patch.slug && slugTaken(patch.slug, id)) throw new EventSlugTakenError(patch.slug);
       const row = { ...existing, ...patch, updatedAt: new Date() };
       rows.set(id, row);
@@ -87,10 +111,11 @@ function fakeRepo(seed: EventRecord[] = []) {
       rows.set(id, row);
       return row;
     },
-    // Conditional like the real UPDATE ... WHERE status = from.
-    async transitionStatus(id, from, to) {
+    // Conditional like the real UPDATE ... WHERE status = from (and kind).
+    async transitionStatus(id, from, to, expect) {
       const existing = rows.get(id);
       if (!existing || existing.status !== from) return null;
+      if (expect && (existing.externalTicketUrl !== null) !== expect.listed) return null;
       const row = { ...existing, status: to, updatedAt: new Date() };
       rows.set(id, row);
       return row;
@@ -155,7 +180,13 @@ const startsAt = new Date('2026-10-01T13:00:00Z');
 describe('eventsService.createEvent', () => {
   it('derives the slug from the title and fills the default registration window', async () => {
     const { repo } = fakeRepo();
-    const svc = createEventsService(repo, fakeTicketTypes(), fakeStorage().storage, clock);
+    const svc = createEventsService(
+      repo,
+      fakeTicketTypes(),
+      noListed,
+      fakeStorage().storage,
+      clock,
+    );
 
     const event = await svc.createEvent({
       title: 'Launch Night 2026',
@@ -172,6 +203,7 @@ describe('eventsService.createEvent', () => {
     const svc = createEventsService(
       fakeRepo().repo,
       fakeTicketTypes(),
+      noListed,
       fakeStorage().storage,
       clock,
     );
@@ -195,6 +227,7 @@ describe('eventsService.createEvent', () => {
     const svc = createEventsService(
       fakeRepo().repo,
       fakeTicketTypes(),
+      noListed,
       fakeStorage().storage,
       clock,
     );
@@ -216,6 +249,7 @@ describe('eventsService.createEvent', () => {
     const svc = createEventsService(
       fakeRepo().repo,
       fakeTicketTypes(),
+      noListed,
       fakeStorage().storage,
       clock,
     );
@@ -231,6 +265,7 @@ describe('eventsService.createEvent', () => {
     const svc = createEventsService(
       fakeRepo().repo,
       fakeTicketTypes(),
+      noListed,
       fakeStorage().storage,
       clock,
     );
@@ -262,6 +297,7 @@ describe('eventsService.updateEvent / getEvent', () => {
     const svc = createEventsService(
       fakeRepo().repo,
       fakeTicketTypes(),
+      noListed,
       fakeStorage().storage,
       clock,
     );
@@ -273,7 +309,13 @@ describe('eventsService.updateEvent / getEvent', () => {
 
   it('replaces the editable fields and re-derives blanks', async () => {
     const { repo, rows } = fakeRepo();
-    const svc = createEventsService(repo, fakeTicketTypes(), fakeStorage().storage, clock);
+    const svc = createEventsService(
+      repo,
+      fakeTicketTypes(),
+      noListed,
+      fakeStorage().storage,
+      clock,
+    );
     const created = await svc.createEvent({
       title: 'Old',
       venue: 'Dhaka',
@@ -299,6 +341,7 @@ describe('eventsService.updateEvent / getEvent', () => {
     const svc = createEventsService(
       fakeRepo().repo,
       fakeTicketTypes(),
+      noListed,
       fakeStorage().storage,
       clock,
     );
@@ -319,7 +362,13 @@ describe('eventsService — presenting sponsor', () => {
 
   it('stores the presenter on create; none is null', async () => {
     const { repo, rows } = fakeRepo();
-    const svc = createEventsService(repo, fakeTicketTypes(), fakeStorage().storage, clock);
+    const svc = createEventsService(
+      repo,
+      fakeTicketTypes(),
+      noListed,
+      fakeStorage().storage,
+      clock,
+    );
 
     const presented = await svc.createEvent({ title: 'A', startsAt, presentingSponsorId: KOLOROB });
     expect(presented.presentingSponsorId).toBe(KOLOROB);
@@ -332,7 +381,13 @@ describe('eventsService — presenting sponsor', () => {
 
   it('update replaces it: another sponsor, then None clears it', async () => {
     const { repo } = fakeRepo();
-    const svc = createEventsService(repo, fakeTicketTypes(), fakeStorage().storage, clock);
+    const svc = createEventsService(
+      repo,
+      fakeTicketTypes(),
+      noListed,
+      fakeStorage().storage,
+      clock,
+    );
     const created = await svc.createEvent({ title: 'A', startsAt, presentingSponsorId: KOLOROB });
 
     const swapped = await svc.updateEvent(created.id, {
@@ -362,7 +417,13 @@ describe('eventsService — presenting sponsor', () => {
           ? Promise.reject(new SponsorNotFoundError(patch.presentingSponsorId))
           : repo.update(id, patch),
     };
-    const svc = createEventsService(refusing, fakeTicketTypes(), fakeStorage().storage, clock);
+    const svc = createEventsService(
+      refusing,
+      fakeTicketTypes(),
+      noListed,
+      fakeStorage().storage,
+      clock,
+    );
 
     await expect(
       svc.createEvent({ title: 'A', startsAt, presentingSponsorId: KOLOROB }),
@@ -380,6 +441,7 @@ describe('eventsService.changeEventStatus', () => {
     const svc = createEventsService(
       repo,
       fakeTicketTypes({ 'id-1': ticketTypeCount }),
+      noListed,
       fakeStorage().storage,
       clock,
     );
@@ -408,9 +470,15 @@ describe('eventsService.changeEventStatus', () => {
 
   it('refuses to publish an event that has already started', async () => {
     const { repo } = fakeRepo();
-    const svc = createEventsService(repo, fakeTicketTypes({ 'id-1': 1 }), fakeStorage().storage, {
-      now: () => new Date('2030-01-01T00:00:00Z'),
-    });
+    const svc = createEventsService(
+      repo,
+      fakeTicketTypes({ 'id-1': 1 }),
+      noListed,
+      fakeStorage().storage,
+      {
+        now: () => new Date('2030-01-01T00:00:00Z'),
+      },
+    );
     const created = await svc.createEvent({ title: 'Past', startsAt });
     const event = (await repo.setImageKey(created.id, 'events/id-1/cover-abcdefghijkl.jpg'))!;
     await expect(svc.changeEventStatus(event.id, 'published')).rejects.toBeInstanceOf(
@@ -458,6 +526,7 @@ describe('eventsService.changeEventStatus', () => {
     const svc = createEventsService(
       fakeRepo().repo,
       fakeTicketTypes(),
+      noListed,
       fakeStorage().storage,
       clock,
     );
@@ -471,7 +540,13 @@ describe('eventsService.changeEventStatus', () => {
 describe('eventsService.publishReadinessFor', () => {
   it('reports the same problems the publish gate uses', async () => {
     const { repo } = fakeRepo();
-    const svc = createEventsService(repo, fakeTicketTypes(), fakeStorage().storage, clock);
+    const svc = createEventsService(
+      repo,
+      fakeTicketTypes(),
+      noListed,
+      fakeStorage().storage,
+      clock,
+    );
     const event = await svc.createEvent({ title: 'X', startsAt });
     const problems = await svc.publishReadinessFor(event.id);
     expect(problems.map((p) => p.code)).toEqual(['no_ticket_types', 'no_cover_image']);
@@ -485,7 +560,7 @@ describe('eventsService cover image', () => {
     const { repo, rows } = fakeRepo();
     const fs = fakeStorage(objects);
     const warnings: string[] = [];
-    const svc = createEventsService(repo, fakeTicketTypes(), fs.storage, {
+    const svc = createEventsService(repo, fakeTicketTypes(), noListed, fs.storage, {
       ...clock,
       warn: (m) => warnings.push(m),
     });
@@ -577,6 +652,7 @@ describe('eventsService.getPublicEvent', () => {
     const svc = createEventsService(
       repo,
       fakeTicketTypes({ 'id-1': 2 }),
+      noListed,
       fakeStorage().storage,
       clock,
     );
@@ -661,7 +737,7 @@ describe('eventsService.getHomePage', () => {
       tt('later', { pricePaisa: 60_000, quantityTotal: 50, quantitySold: 50 }),
       tt('draft', { pricePaisa: 1 }),
     ]);
-    const svc = createEventsService(repo, types, fakeStorage().storage, clock);
+    const svc = createEventsService(repo, types, noListed, fakeStorage().storage, clock);
 
     const home = await svc.getHomePage();
 
@@ -704,7 +780,7 @@ describe('eventsService.getHomePage', () => {
         salesEndsAt: new Date('2026-09-25T18:00:00Z'),
       }),
     ]);
-    const svc = createEventsService(repo, types, fakeStorage().storage, clock);
+    const svc = createEventsService(repo, types, noListed, fakeStorage().storage, clock);
 
     const { featured } = await svc.getHomePage();
 
@@ -728,6 +804,7 @@ describe('eventsService.getHomePage', () => {
     const svc = createEventsService(
       repo,
       ticketTypesOf([tt('closed'), tt('open')]),
+      noListed,
       fakeStorage().storage,
       clock,
     );
@@ -742,7 +819,13 @@ describe('eventsService.getHomePage', () => {
 
   it('returns the dormant state when nothing is published and upcoming', async () => {
     const { repo } = fakeRepo([seed('gone', 'archived', new Date('2026-03-01T13:00:00Z'))]);
-    const svc = createEventsService(repo, ticketTypesOf([]), fakeStorage().storage, clock);
+    const svc = createEventsService(
+      repo,
+      ticketTypesOf([]),
+      noListed,
+      fakeStorage().storage,
+      clock,
+    );
     const home = await svc.getHomePage();
     expect(home.featured).toBeNull();
     expect(home.alsoUpcoming).toEqual([]);
@@ -761,7 +844,7 @@ describe('eventsService.getHomePage', () => {
       seed('draft', 'draft', new Date('2026-10-20T13:00:00Z')),
     ]);
     const types = ticketTypesOf([tt('u7', { pricePaisa: 50_000 }), tt('gone')]);
-    const svc = createEventsService(repo, types, fakeStorage().storage, clock);
+    const svc = createEventsService(repo, types, noListed, fakeStorage().storage, clock);
 
     const page = await svc.getUpcomingPage();
 
@@ -787,7 +870,7 @@ describe('eventsService.getHomePage', () => {
       seed('draft-old', 'draft', new Date('2025-01-01T13:00:00Z')),
     ]);
     const types = ticketTypesOf([]);
-    const svc = createEventsService(repo, types, fakeStorage().storage, clock);
+    const svc = createEventsService(repo, types, noListed, fakeStorage().storage, clock);
 
     const archive = await svc.getArchivePage();
 
@@ -827,7 +910,7 @@ describe('eventsService — private venue', () => {
       privateEvent('gone', new Date('2026-03-01T13:00:00Z')),
     ]);
     const tt: TicketTypesRepository = { ...fakeTicketTypes(), listByEvents: async () => [] };
-    const svc = createEventsService(repo, tt, fakeStorage().storage, clock);
+    const svc = createEventsService(repo, tt, noListed, fakeStorage().storage, clock);
 
     const pub = await svc.getPublicEvent('soon');
     const home = await svc.getHomePage();
@@ -851,7 +934,13 @@ describe('eventsService — private venue', () => {
 
   it('stores the area only while the venue is private', async () => {
     const { repo } = fakeRepo();
-    const svc = createEventsService(repo, fakeTicketTypes(), fakeStorage().storage, clock);
+    const svc = createEventsService(
+      repo,
+      fakeTicketTypes(),
+      noListed,
+      fakeStorage().storage,
+      clock,
+    );
     const hidden = await svc.createEvent({
       title: 'Hidden',
       startsAt,
@@ -878,7 +967,13 @@ describe('eventsService — hide availability', () => {
   it('create writes the flag to the repository; left out, it is written as false', async () => {
     const { repo } = fakeRepo();
     const insert = vi.spyOn(repo, 'insert');
-    const svc = createEventsService(repo, fakeTicketTypes(), fakeStorage().storage, clock);
+    const svc = createEventsService(
+      repo,
+      fakeTicketTypes(),
+      noListed,
+      fakeStorage().storage,
+      clock,
+    );
 
     const hidden = await svc.createEvent({ title: 'Hidden', startsAt, hideAvailability: true });
     expect(hidden.hideAvailability).toBe(true);
@@ -893,7 +988,13 @@ describe('eventsService — hide availability', () => {
   it('update replaces it: on, then a save without the box turns it off', async () => {
     const { repo, rows } = fakeRepo();
     const update = vi.spyOn(repo, 'update');
-    const svc = createEventsService(repo, fakeTicketTypes(), fakeStorage().storage, clock);
+    const svc = createEventsService(
+      repo,
+      fakeTicketTypes(),
+      noListed,
+      fakeStorage().storage,
+      clock,
+    );
     const created = await svc.createEvent({ title: 'Show', startsAt });
 
     const on = await svc.updateEvent(created.id, {
@@ -929,6 +1030,7 @@ describe('eventsService.getSitemapEvents (ADR-042)', () => {
     status,
     imageKey: null,
     presentingSponsorId: null,
+    externalTicketUrl: null,
     createdAt: new Date('2026-01-01T00:00:00Z'),
     updatedAt: new Date(updatedAt),
   });
@@ -939,11 +1041,297 @@ describe('eventsService.getSitemapEvents (ADR-042)', () => {
       row('last-year', 'archived', '2026-01-05T00:00:00Z'),
       row('secret-plan', 'draft', '2026-09-21T00:00:00Z'),
     ]);
-    const svc = createEventsService(repo, fakeTicketTypes(), fakeStorage().storage, clock);
+    const svc = createEventsService(
+      repo,
+      fakeTicketTypes(),
+      noListed,
+      fakeStorage().storage,
+      clock,
+    );
     const entries = await svc.getSitemapEvents();
     expect(entries.map((e) => e.slug).sort()).toEqual(['last-year', 'live']);
     expect(entries.find((e) => e.slug === 'live')?.updatedAt).toEqual(
       new Date('2026-09-20T00:00:00Z'),
     );
+  });
+});
+
+describe('eventsService — listed-only events (ADR-098)', () => {
+  const QUICKET = 'https://www.quicket.com.bd/events/khar-14';
+
+  it('creates a listed event with no registration window', async () => {
+    const { repo } = fakeRepo();
+    const svc = createEventsService(
+      repo,
+      fakeTicketTypes(),
+      noListed,
+      fakeStorage().storage,
+      clock,
+    );
+    const event = await svc.createEvent({ title: 'Khar 14', startsAt, externalTicketUrl: QUICKET });
+    expect(event.externalTicketUrl).toBe(QUICKET);
+    expect(event.registrationOpensAt).toBeNull();
+    expect(event.registrationClosesAt).toBeNull();
+  });
+
+  it('turning listing on drops the registration window; turning it off restores the default', async () => {
+    const { repo } = fakeRepo();
+    const svc = createEventsService(
+      repo,
+      fakeTicketTypes(),
+      noListed,
+      fakeStorage().storage,
+      clock,
+    );
+    const created = await svc.createEvent({ title: 'Khar 14', startsAt });
+    expect(created.registrationOpensAt).not.toBeNull();
+
+    const listed = await svc.updateEvent(created.id, {
+      title: 'Khar 14',
+      startsAt,
+      externalTicketUrl: QUICKET,
+    });
+    expect(listed.externalTicketUrl).toBe(QUICKET);
+    expect(listed.registrationOpensAt).toBeNull();
+
+    const selling = await svc.updateEvent(created.id, { title: 'Khar 14', startsAt });
+    expect(selling.externalTicketUrl).toBeNull();
+    expect(selling.registrationOpensAt).toEqual(created.registrationOpensAt);
+  });
+
+  it('refuses to list a draft that has ticket types for sale', async () => {
+    const { repo, rows } = fakeRepo([], { ticketTypes: { 'id-1': 2 } });
+    const svc = createEventsService(
+      repo,
+      fakeTicketTypes(),
+      noListed,
+      fakeStorage().storage,
+      clock,
+    );
+    const created = await svc.createEvent({ title: 'Khar 14', startsAt });
+
+    const err = await svc
+      .updateEvent(created.id, { title: 'Khar 14', startsAt, externalTicketUrl: QUICKET })
+      .catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(EventListingChangeError);
+    expect((err as EventListingChangeError).reason).toBe('has_ticket_types');
+    expect(rows.get(created.id)?.externalTicketUrl).toBeNull();
+  });
+
+  it('refuses to start selling on a draft that still lists prices', async () => {
+    const { repo } = fakeRepo([], { listed: { 'id-1': 3 } });
+    const svc = createEventsService(
+      repo,
+      fakeTicketTypes(),
+      noListed,
+      fakeStorage().storage,
+      clock,
+    );
+    const created = await svc.createEvent({
+      title: 'Khar 14',
+      startsAt,
+      externalTicketUrl: QUICKET,
+    });
+
+    const err = await svc
+      .updateEvent(created.id, { title: 'Khar 14', startsAt })
+      .catch((e: unknown) => e);
+    expect((err as EventListingChangeError).reason).toBe('has_listed_ticket_types');
+  });
+
+  it('refuses any listing change once published, either way', async () => {
+    const { repo } = fakeRepo();
+    const svc = createEventsService(
+      repo,
+      fakeTicketTypes(),
+      noListed,
+      fakeStorage().storage,
+      clock,
+    );
+    const selling = await svc.createEvent({ title: 'Selling', startsAt });
+    await repo.transitionStatus(selling.id, 'draft', 'published');
+    const listed = await svc.createEvent({ title: 'Listed', startsAt, externalTicketUrl: QUICKET });
+    await repo.transitionStatus(listed.id, 'draft', 'published');
+
+    for (const attempt of [
+      svc.updateEvent(selling.id, { title: 'Selling', startsAt, externalTicketUrl: QUICKET }),
+      svc.updateEvent(listed.id, { title: 'Listed', startsAt }),
+    ]) {
+      const err = await attempt.catch((e: unknown) => e);
+      expect(err).toBeInstanceOf(EventListingChangeError);
+      expect((err as EventListingChangeError).reason).toBe('not_draft');
+    }
+  });
+
+  it('lets a published listed event change its link and details', async () => {
+    const { repo } = fakeRepo();
+    const svc = createEventsService(
+      repo,
+      fakeTicketTypes(),
+      noListed,
+      fakeStorage().storage,
+      clock,
+    );
+    const listed = await svc.createEvent({ title: 'Listed', startsAt, externalTicketUrl: QUICKET });
+    await repo.transitionStatus(listed.id, 'draft', 'published');
+
+    const moved = 'https://quicket.com.bd/e/khar-14-new';
+    const updated = await svc.updateEvent(listed.id, {
+      title: 'Khar 14',
+      startsAt,
+      externalTicketUrl: moved,
+    });
+    expect(updated.externalTicketUrl).toBe(moved);
+    expect(updated.title).toBe('Khar 14');
+  });
+
+  it('publishes a listed event with no ticket types and no window', async () => {
+    const { repo } = fakeRepo();
+    const svc = createEventsService(
+      repo,
+      fakeTicketTypes(),
+      noListed,
+      fakeStorage().storage,
+      clock,
+    );
+    const created = await svc.createEvent({
+      title: 'Listed',
+      startsAt,
+      externalTicketUrl: QUICKET,
+    });
+    await repo.setImageKey(created.id, 'events/id-1/cover-abcdefghijkl.jpg');
+
+    expect(await svc.publishReadinessFor(created.id)).toEqual([]);
+    expect((await svc.changeEventStatus(created.id, 'published')).status).toBe('published');
+  });
+
+  it('does not publish an event un-listed after its readiness was checked', async () => {
+    const { repo, rows } = fakeRepo();
+    const svc = createEventsService(
+      repo,
+      fakeTicketTypes(),
+      noListed,
+      fakeStorage().storage,
+      clock,
+    );
+    const created = await svc.createEvent({
+      title: 'Listed',
+      startsAt,
+      externalTicketUrl: QUICKET,
+    });
+    await repo.setImageKey(created.id, 'events/id-1/cover-abcdefghijkl.jpg');
+    // Another tab un-lists it between the listed-only checks and the write:
+    // publishing now would skip the selling checks (it has no ticket types).
+    const original = repo.transitionStatus.bind(repo);
+    vi.spyOn(repo, 'transitionStatus').mockImplementation(async (id, from, to, expect) => {
+      rows.set(id, { ...rows.get(id)!, externalTicketUrl: null });
+      return original(id, from, to, expect);
+    });
+    await expect(svc.changeEventStatus(created.id, 'published')).rejects.toBeInstanceOf(
+      EventStatusConflictError,
+    );
+    expect(rows.get(created.id)?.status).toBe('draft');
+  });
+
+  it('still needs a cover and a future start to publish a listed event', async () => {
+    const { repo } = fakeRepo();
+    const svc = createEventsService(
+      repo,
+      fakeTicketTypes(),
+      noListed,
+      fakeStorage().storage,
+      clock,
+    );
+    const created = await svc.createEvent({
+      title: 'Listed',
+      startsAt,
+      externalTicketUrl: QUICKET,
+    });
+    const codes = (await svc.publishReadinessFor(created.id)).map((p) => p.code);
+    expect(codes).toEqual(['no_cover_image']);
+  });
+
+  it('the public read model returns listed rows and never reads ticket types for a listed event', async () => {
+    const { repo } = fakeRepo();
+    const types = fakeTicketTypes({ 'id-1': 5 });
+    const listByEvent = vi.spyOn(types, 'listByEvent');
+    const listedRows = [
+      {
+        id: 'l1',
+        eventId: 'id-1',
+        name: 'Standing',
+        pricePaisa: 30_000,
+        note: null,
+        position: 1,
+        createdAt: NOW,
+        updatedAt: NOW,
+      },
+    ];
+    const listed: ListedTicketTypesReader = {
+      listByEvent: async (id) => listedRows.filter((r) => r.eventId === id),
+      listByEvents: async () => listedRows,
+    };
+    const svc = createEventsService(repo, types, listed, fakeStorage().storage, clock);
+    const created = await svc.createEvent({
+      title: 'Listed',
+      startsAt,
+      externalTicketUrl: QUICKET,
+    });
+    await repo.transitionStatus(created.id, 'draft', 'published');
+
+    const pub = await svc.getPublicEvent(created.slug);
+    expect(pub.ticketTypes).toEqual([]);
+    expect(pub.listedTicketTypes.map((r) => r.name)).toEqual(['Standing']);
+    expect(listByEvent).not.toHaveBeenCalled();
+  });
+
+  it('cards carry the listing: site, link and the lowest listed price', async () => {
+    const { repo } = fakeRepo();
+    const listedRows = [
+      {
+        id: 'l1',
+        eventId: 'id-1',
+        name: 'Seating',
+        pricePaisa: 70_000,
+        note: null,
+        position: 1,
+        createdAt: NOW,
+        updatedAt: NOW,
+      },
+      {
+        id: 'l2',
+        eventId: 'id-1',
+        name: 'Standing',
+        pricePaisa: 30_000,
+        note: null,
+        position: 2,
+        createdAt: NOW,
+        updatedAt: NOW,
+      },
+    ];
+    const listedReader: ListedTicketTypesReader = {
+      listByEvent: async () => listedRows,
+      listByEvents: vi.fn(async (ids: string[]) =>
+        listedRows.filter((r) => ids.includes(r.eventId)),
+      ),
+    };
+    const types: TicketTypesRepository = {
+      ...fakeTicketTypes(),
+      listByEvents: vi.fn(async () => []),
+    };
+    const svc = createEventsService(repo, types, listedReader, fakeStorage().storage, clock);
+    const created = await svc.createEvent({
+      title: 'Listed',
+      startsAt,
+      externalTicketUrl: QUICKET,
+    });
+    await repo.transitionStatus(created.id, 'draft', 'published');
+
+    const [card] = await svc.getUpcomingPage(NOW);
+    expect(card?.phase).toBe('listed');
+    expect(card?.listing).toEqual({ url: QUICKET, host: 'quicket.com.bd', fromPricePaisa: 30_000 });
+    expect(card?.offer.fromPricePaisa).toBeNull();
+    // The sellable read never even asks for a listed event's id.
+    expect(types.listByEvents).toHaveBeenCalledWith([]);
   });
 });

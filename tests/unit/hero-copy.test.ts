@@ -39,6 +39,7 @@ describe('heroCopy', () => {
   it('open: until the close, counting down to it, with price and tickets left', () => {
     const now = at('2026-10-05T06:00:00Z');
     expect(copy({ phase: 'open', now })).toEqual({
+      ticketSite: null,
       phaseWord: 'On sale.',
       sentence: 'Registration is open until Mon 12 Oct, 11:59 PM (Dhaka).',
       countdown: { label: 'Registration closes in', target: event.registrationClosesAt },
@@ -57,6 +58,7 @@ describe('heroCopy', () => {
     };
     const now = at('2026-09-25T12:00:00Z');
     expect(copy({ phase: 'closing_soon', event: chattogram, availableTotal: 38, now })).toEqual({
+      ticketSite: null,
       phaseWord: 'Closing soon.',
       sentence: 'Registration closes Sat 26 Sep, 11:59 PM (Dhaka), 5 days before the show.',
       countdown: { label: 'Registration closes in', target: chattogram.registrationClosesAt },
@@ -94,6 +96,7 @@ describe('heroCopy', () => {
     const offer = offerSummary([earlyBird, general], opensLater, now);
     expect(copy({ phase: 'not_open', event: opensLater, offer, availableTotal: 200, now })).toEqual(
       {
+        ticketSite: null,
         phaseWord: 'Not on sale yet.',
         sentence:
           'Tickets go on sale Thu 1 Oct, 10:00 AM (Dhaka). Early Bird runs until Sun 4 Oct, 11:59 PM.',
@@ -143,6 +146,7 @@ describe('heroCopy', () => {
   it('sold out: holds can expire, so the sentence says so; no countdown, no price', () => {
     const now = at('2026-10-05T06:00:00Z');
     expect(copy({ phase: 'sold_out', availableTotal: 0, now })).toEqual({
+      ticketSite: null,
       phaseWord: 'Sold out.',
       sentence:
         'Every ticket for this show has been sold or is held. If a hold expires, tickets come back on sale here.',
@@ -156,6 +160,7 @@ describe('heroCopy', () => {
   it('registration closed: when the show starts; no countdown, no price', () => {
     const now = at('2026-10-14T06:00:00Z');
     expect(copy({ phase: 'closed', availableTotal: 30, now })).toEqual({
+      ticketSite: null,
       phaseWord: 'Closed.',
       sentence: 'Registration for this show has closed. It starts Sat 17 Oct, 7:00 PM (Dhaka).',
       countdown: null,
@@ -168,6 +173,7 @@ describe('heroCopy', () => {
   it('past (never featured, but total): a plain past-tense line', () => {
     const now = at('2026-10-20T06:00:00Z');
     expect(copy({ phase: 'past', now })).toEqual({
+      ticketSite: null,
       phaseWord: 'Past.',
       sentence: 'This show was on Sat 17 Oct, 7:00 PM (Dhaka).',
       countdown: null,
@@ -241,5 +247,26 @@ describe('heroCopy', () => {
       close: 'Registration closes in',
       open: 'Tickets go on sale in',
     });
+  });
+
+  it('listed-only: sends buyers to the ticket site, quotes the listed price, never sells (ADR-098)', () => {
+    const now = at('2026-10-01T06:00:00Z');
+    const listing = {
+      url: 'https://quicket.com.bd/e/khar-14',
+      host: 'quicket.com.bd',
+      fromPricePaisa: 30_000,
+    };
+    expect(copy({ phase: 'listed', now, listing, availableTotal: 0 })).toEqual({
+      phaseWord: 'Tickets elsewhere.',
+      sentence: 'Tickets for this show are sold on quicket.com.bd, not here.',
+      countdown: null,
+      priceLabel: 'From ৳300.00',
+      leftLabel: null,
+      canBuy: false,
+      ticketSite: { url: listing.url, host: 'quicket.com.bd' },
+    });
+    expect(
+      copy({ phase: 'listed', now, listing: { ...listing, fromPricePaisa: null } }).priceLabel,
+    ).toBeNull();
   });
 });

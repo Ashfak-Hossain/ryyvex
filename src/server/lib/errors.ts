@@ -33,6 +33,43 @@ export class InvalidEventTransitionError extends DomainError {
   }
 }
 
+/**
+ * ADR-098: a listed-only event's tickets are sold elsewhere, so it can never
+ * have a ticket type Ryyvex sells (nor an order, hold or comp ticket).
+ */
+export class EventIsListedError extends DomainError {
+  constructor(public readonly eventId: string) {
+    super(`Event ${eventId} is listed only: its tickets are sold elsewhere`);
+  }
+}
+
+/** ADR-098: listed ticket types belong to listed-only events alone. */
+export class EventNotListedError extends DomainError {
+  constructor(public readonly eventId: string) {
+    super(`Event ${eventId} is not listed only, so it has no listed ticket types`);
+  }
+}
+
+/**
+ * ADR-098: turning "tickets sold elsewhere" on or off was refused. Only a
+ * draft may change, and only once the other kind of ticket type is gone, so
+ * a public event never switches between selling and not selling.
+ */
+export class EventListingChangeError extends DomainError {
+  constructor(
+    public readonly eventId: string,
+    public readonly reason: 'not_draft' | 'has_ticket_types' | 'has_listed_ticket_types',
+  ) {
+    super(`Event ${eventId}: "tickets sold elsewhere" cannot change (${reason})`);
+  }
+}
+
+export class ListedTicketTypeNotFoundError extends DomainError {
+  constructor(public readonly listedTicketTypeId: string) {
+    super(`Listed ticket type ${listedTicketTypeId} not found`);
+  }
+}
+
 /** Publishing was refused by the readiness check; `problems` lists why. */
 export class EventNotPublishableError extends DomainError {
   constructor(public readonly problems: readonly string[]) {
@@ -352,9 +389,12 @@ export class DoorPassNotFoundError extends DomainError {
   }
 }
 
-/** A pass is only made for a published event whose door window has not ended. */
+/**
+ * A pass is only made for a published event whose door window has not ended,
+ * and never for a listed-only one: its tickets are scanned elsewhere (ADR-098).
+ */
 export class DoorPassNotAllowedError extends DomainError {
-  constructor(public readonly reason: 'not_published' | 'window_ended') {
+  constructor(public readonly reason: 'not_published' | 'window_ended' | 'listed') {
     super(`Gate pass cannot be created (${reason})`);
   }
 }

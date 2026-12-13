@@ -49,6 +49,7 @@ export function event(over: Partial<EventRecord> = {}): EventRecord {
     status: 'published',
     imageKey: null,
     presentingSponsorId: null,
+    externalTicketUrl: null,
     createdAt: T0,
     updatedAt: T0,
     ...over,

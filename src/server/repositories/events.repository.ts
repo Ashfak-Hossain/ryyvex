@@ -1,6 +1,6 @@
-import { and, asc, desc, eq, inArray } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull } from 'drizzle-orm';
 import { db } from '@/db/client';
-import { events } from '@/db/schema';
+import { events, listedTicketTypes, ticketTypes } from '@/db/schema';
 import { EventSlugTakenError, SponsorNotFoundError } from '@/server/lib/errors';
 import type { EventStatus } from '@/server/lib/event-status';
 import { isForeignKeyViolation, isUniqueViolation } from '@/server/lib/pg-errors';
@@ -28,8 +28,20 @@ export type EventPatch = Partial<
     | 'registrationOpensAt'
     | 'registrationClosesAt'
     | 'presentingSponsorId'
+    | 'externalTicketUrl'
   >
 >;
+
+/**
+ * What decides whether "tickets sold elsewhere" may change (ADR-098), read
+ * under the event's row lock so nothing can add a ticket type in between.
+ */
+export interface ListingSnapshot {
+  status: EventStatus;
+  externalTicketUrl: string | null;
+  ticketTypeCount: number;
+  listedTicketTypeCount: number;
+}
 
 export interface EventsRepository {
   list(): Promise<EventRecord[]>;
@@ -44,14 +56,32 @@ export interface EventsRepository {
   insert(values: NewEvent): Promise<EventRecord>;
   /**
    * Resolves null when no row has this id.
-   * @throws EventSlugTakenError, SponsorNotFoundError
+   *
+   * With `guard`, the row is locked (FOR NO KEY UPDATE) and `guard` sees its
+   * listing snapshot before the write, inside the same transaction: it
+   * throws to refuse. Ticket-type inserts lock the same row (FOR SHARE), so
+   * a listing change and a new ticket type can never both slip through.
+   * @throws EventSlugTakenError, SponsorNotFoundError, or whatever `guard` throws
    */
-  update(id: string, patch: EventPatch): Promise<EventRecord | null>;
+  update(
+    id: string,
+    patch: EventPatch,
+    guard?: (current: ListingSnapshot) => void,
+  ): Promise<EventRecord | null>;
   /**
    * Conditional status change: succeeds only if the row is still in `from`.
    * Resolves null when it is not (changed concurrently, or no such event).
+   *
+   * With `listed`, the row must also still be of that kind (ADR-098): publish
+   * checked readiness for one kind, so a listing change in between must make
+   * the write miss, not publish the other kind unchecked.
    */
-  transitionStatus(id: string, from: EventStatus, to: EventStatus): Promise<EventRecord | null>;
+  transitionStatus(
+    id: string,
+    from: EventStatus,
+    to: EventStatus,
+    expect?: { listed: boolean },
+  ): Promise<EventRecord | null>;
   /** Sets (or clears, with null) the cover image key. Resolves null when no row has this id. */
   setImageKey(id: string, imageKey: string | null): Promise<EventRecord | null>;
 }
@@ -107,26 +137,65 @@ export const eventsRepository: EventsRepository = {
     }
   },
 
-  async update(id, patch) {
+  async update(id, patch, guard) {
     try {
-      const [row] = await db
-        .update(events)
-        .set({ ...patch, updatedAt: new Date() })
-        .where(eq(events.id, id))
-        .returning();
-      return row ?? null;
+      if (!guard) {
+        const [row] = await db
+          .update(events)
+          .set({ ...patch, updatedAt: new Date() })
+          .where(eq(events.id, id))
+          .returning();
+        return row ?? null;
+      }
+      return await db.transaction(async (tx) => {
+        const [locked] = await tx
+          .select({ status: events.status, externalTicketUrl: events.externalTicketUrl })
+          .from(events)
+          .where(eq(events.id, id))
+          // NO KEY UPDATE, not UPDATE: it still conflicts with a ticket-type
+          // insert's FOR SHARE, but not with the FOR KEY SHARE every order,
+          // ticket and door insert takes for its foreign key, so an admin save
+          // never queues behind live sales or scans.
+          .for('no key update');
+        if (!locked) return null;
+        const [types] = await tx
+          .select({ n: count() })
+          .from(ticketTypes)
+          .where(eq(ticketTypes.eventId, id));
+        const [listed] = await tx
+          .select({ n: count() })
+          .from(listedTicketTypes)
+          .where(eq(listedTicketTypes.eventId, id));
+        guard({
+          ...locked,
+          ticketTypeCount: types?.n ?? 0,
+          listedTicketTypeCount: listed?.n ?? 0,
+        });
+        const [row] = await tx
+          .update(events)
+          .set({ ...patch, updatedAt: new Date() })
+          .where(eq(events.id, id))
+          .returning();
+        return row ?? null;
+      });
     } catch (err: unknown) {
       rethrowWriteConflict(err, patch);
     }
   },
 
-  async transitionStatus(id, from, to) {
+  async transitionStatus(id, from, to, expect) {
     // The `status = from` predicate makes this atomic: two admin tabs both
     // publishing can't both succeed, and no read-then-write window exists.
+    const kind =
+      expect === undefined
+        ? undefined
+        : expect.listed
+          ? isNotNull(events.externalTicketUrl)
+          : isNull(events.externalTicketUrl);
     const [row] = await db
       .update(events)
       .set({ status: to, updatedAt: new Date() })
-      .where(and(eq(events.id, id), eq(events.status, from)))
+      .where(and(eq(events.id, id), eq(events.status, from), kind))
       .returning();
     return row ?? null;
   },

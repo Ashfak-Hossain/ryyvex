@@ -1,3 +1,4 @@
+import { isListed } from '@/server/lib/event-listing';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { differenceInCalendarDays } from 'date-fns';
@@ -38,7 +39,8 @@ export default async function AdminDashboardPage() {
 
   // Cards for live (published) events only — that is what the day-to-day
   // dashboard is for. Drafts are one line; archived events are history.
-  const live = events.filter((e) => e.status === 'published');
+  // A listed-only event sells nothing here (ADR-098), so it has no card.
+  const live = events.filter((e) => e.status === 'published' && !isListed(e));
   const drafts = events.filter((e) => e.status === 'draft').length;
   // Two queries for all live events, never one per event.
   const [typesByEvent, capacityMap] = await Promise.all([

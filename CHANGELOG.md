@@ -15,6 +15,18 @@ detailed history.
   the "r" logo on the site, the browser tab and app icons, the share image,
   the ticket emails and the ticket PDF. It shows larger in the header so
   the name can be read. The site's colours stay the same.
+- Some events are shown here but sell their tickets on another site. Their
+  page lists the prices and has one button, "Get tickets on" and the site's
+  name, which opens that site in a new tab. Their cards name the site too.
+  Nothing about these events can be bought or registered for here.
+
+### For the organizer
+
+- An event can be marked **Tickets sold elsewhere**, with the link to its
+  ticket page. It publishes without ticket types or a registration window.
+  Its prices are added as display-only rows (name, price, optional note).
+  It is left out of check-in, door passes, the verification queue and the
+  reports. The setting can only change while the event is a draft.
 
 ## [2.0.0] - 2026-12-12
 

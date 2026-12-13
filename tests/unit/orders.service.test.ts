@@ -176,6 +176,20 @@ describe('ordersService.createOrder', () => {
     expect(notOpen.txCalls.started).toBe(0);
   });
 
+  it('refuses a listed-only event before reading or holding anything (ADR-098)', async () => {
+    // Even if a ticket type somehow existed, nothing may be sold or held.
+    const db = fakeDb({
+      events: [event({ externalTicketUrl: 'https://quicket.com.bd/e/khar-14' })],
+      ticketTypes: [ticketType()],
+    });
+    await expect(build(db).createOrder(input)).rejects.toMatchObject({
+      name: 'RegistrationClosedError',
+      phase: 'listed',
+    });
+    expect(db.txCalls.started).toBe(0);
+    expect(db.state.types.get('tt-1')?.quantityReserved).toBe(0);
+  });
+
   it("refuses another event's ticket type and one outside its sales window", async () => {
     const other = fakeDb({
       events: [event()],

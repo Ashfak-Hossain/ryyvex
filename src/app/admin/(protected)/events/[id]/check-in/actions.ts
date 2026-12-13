@@ -84,6 +84,9 @@ export async function revokeAndUndoGatePassAction(
 
 function toMessage(err: unknown): string {
   if (err instanceof DoorPassNotAllowedError) {
+    if (err.reason === 'listed') {
+      return "This event's tickets are sold and checked in elsewhere, so it has no gate passes.";
+    }
     return err.reason === 'not_published'
       ? 'New gate passes need a published event (an archived event keeps its existing passes).'
       : 'This event is over; its gate passes have stopped working.';

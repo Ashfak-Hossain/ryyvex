@@ -158,6 +158,42 @@ describe('Event JSON-LD (ADR-042)', () => {
   });
 });
 
+describe('Event JSON-LD — listed-only events (ADR-098)', () => {
+  const url = 'https://quicket.com.bd/e/khar-14';
+
+  it('offers each listed price at the ticket site, without availability', () => {
+    const ld = build({
+      ticketTypes: [],
+      listing: {
+        url,
+        rows: [
+          { name: 'Standing', pricePaisa: 30_000 },
+          { name: 'Seating', pricePaisa: 70_000 },
+        ],
+      },
+    });
+    expect(ld.offers).toEqual([
+      { '@type': 'Offer', name: 'Standing', price: '300.00', priceCurrency: 'BDT', url },
+      { '@type': 'Offer', name: 'Seating', price: '700.00', priceCurrency: 'BDT', url },
+    ]);
+  });
+
+  it('with no prices listed, offers only the link', () => {
+    expect(build({ ticketTypes: [], listing: { url, rows: [] } }).offers).toEqual([
+      { '@type': 'Offer', url },
+    ]);
+  });
+
+  it('a past listed event has no offers', () => {
+    const ld = build({
+      ticketTypes: [],
+      listing: { url, rows: [{ name: 'Standing', pricePaisa: 30_000 }] },
+      now: new Date('2026-11-01T00:00:00Z'),
+    });
+    expect(ld.offers).toBeUndefined();
+  });
+});
+
 describe('Organization + WebSite JSON-LD', () => {
   it('names the brand, links Facebook and the support contact', () => {
     const ld = buildHomeJsonLd({

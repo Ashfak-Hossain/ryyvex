@@ -88,6 +88,12 @@ export const events = pgTable(
     presentingSponsorId: uuid('presenting_sponsor_id').references(() => sponsors.id, {
       onDelete: 'set null',
     }),
+    // ADR-098: set means a listed-only event. Tickets are sold on this page
+    // elsewhere; Ryyvex shows the event and its prices but never sells,
+    // holds or scans a ticket for it. Such an event has no `ticket_types`
+    // row (the repositories enforce it under a lock on this row) and its
+    // prices live in `listed_ticket_types`, which no money code reads.
+    externalTicketUrl: text('external_ticket_url'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -95,6 +101,11 @@ export const events = pgTable(
     // A private venue that does not exist would make "sent with your
     // tickets" a lie: ticket holders must get one.
     check('events_hidden_venue_set', sql`NOT ${t.venueHidden} OR ${t.venue} IS NOT NULL`),
+    // The public page links buyers to it: never a plain-http or script URL.
+    check(
+      'events_external_ticket_url_https',
+      sql`${t.externalTicketUrl} IS NULL OR ${t.externalTicketUrl} ~ '^https://\\S+$'`,
+    ),
     // The FK's ON DELETE SET NULL scans events by this column on every
     // sponsor delete.
     index('events_presenting_sponsor_id_idx').on(t.presentingSponsorId),
@@ -136,6 +147,37 @@ export const ticketTypes = pgTable(
     check('ticket_types_sold_nonneg', sql`${t.quantitySold} >= 0`),
     check('ticket_types_reserved_nonneg', sql`${t.quantityReserved} >= 0`),
     check('ticket_types_price_nonneg', sql`${t.pricePaisa} >= 0`),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Listed ticket types (ADR-098)
+// ---------------------------------------------------------------------------
+
+// The ticket types of a listed-only event, shown on its page and nothing
+// more: tickets are sold elsewhere. Deliberately a separate table from
+// `ticket_types`, so no order, hold, promo, fulfilment or door code can ever
+// read one of these rows as something Ryyvex sells (Invariant 5).
+export const listedTicketTypes = pgTable(
+  'listed_ticket_types',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    eventId: uuid('event_id')
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    // Integer paisa like every amount (Invariant 1), only ever formatted.
+    pricePaisa: bigint('price_paisa', { mode: 'number' }).notNull(),
+    // An optional line under the name, e.g. "Front three rows".
+    note: text('note'),
+    // Display order on the event page, lowest first.
+    position: integer('position').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('listed_ticket_types_event_id_idx').on(t.eventId, t.position),
+    check('listed_ticket_types_price_nonneg', sql`${t.pricePaisa} >= 0`),
   ],
 );
 

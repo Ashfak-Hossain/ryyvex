@@ -205,6 +205,15 @@ flowchart LR
         a042 -.-> a097
     end
 
+    subgraph listed ["Listed-only events"]
+        direction LR
+        a098["`**ADR-098**
+        Listed-only events`"]
+        a009 -.-> a098
+        a012 -.-> a098
+        a042 -.-> a098
+    end
+
     subgraph access ["The dashboard's gate"]
         direction LR
         a050["`**ADR-050**
@@ -373,6 +382,7 @@ flowchart LR
 | 077 | [Cloudflare Web Analytics: our own nonce, an allowlist of pages, a full page load out of them](077-web-analytics.md)                                  | Partly superseded by [ADR-079](079-separate-root-for-measured-pages.md) | 2026-10-15 |
 | 079 | [The measured pages get a root layout of their own](079-separate-root-for-measured-pages.md)                                                          | Accepted                                                                | 2026-10-16 |
 | 097 | [The client's logo, as their PNG: a badge and a banner cut from it](097-client-logo-png.md)                                                           | Accepted                                                                | 2026-12-13 |
+| 098 | [Listed-only events: shown here, tickets sold elsewhere](098-listed-only-events.md)                                                                   | Accepted                                                                | 2026-12-13 |
 
 ### Localisation
 

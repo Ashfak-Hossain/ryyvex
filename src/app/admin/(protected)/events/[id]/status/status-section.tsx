@@ -1,7 +1,8 @@
 import Image from 'next/image';
-import { eventsService, ticketTypesService } from '@/server/container';
+import { eventsService, listedTicketTypesService, ticketTypesService } from '@/server/container';
+import { isListed, ticketSiteHost } from '@/server/lib/event-listing';
 import { type EventStatus, allowedEventTransitions } from '@/server/lib/event-status';
-import { PUBLISH_CHECKS, describePublishProblem } from '@/server/lib/publish-readiness';
+import { describePublishProblem, publishChecksFor } from '@/server/lib/publish-readiness';
 import type { EventRecord } from '@/server/repositories/events.repository';
 import { Money } from '@/components/money';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -24,9 +25,13 @@ const HINTS: Partial<Record<EventStatus, string>> = {
 
 // B5 Publish tab: readiness checklist, actions, and how the share looks.
 export async function StatusSection({ event }: { event: EventRecord }) {
+  const listed = isListed(event);
+  // A listed-only event's prices are display rows of their own (ADR-098).
   const [problems, ticketTypes] = await Promise.all([
     eventsService.publishReadinessFor(event.id),
-    ticketTypesService.listForEvent(event.id),
+    listed
+      ? listedTicketTypesService.listForEvent(event.id)
+      : ticketTypesService.listForEvent(event.id),
   ]);
   const failing = new Set(problems.map((p) => p.code));
   const fromPrice = ticketTypes.length ? Math.min(...ticketTypes.map((t) => t.pricePaisa)) : null;
@@ -70,15 +75,17 @@ export async function StatusSection({ event }: { event: EventRecord }) {
               </span>
             </CardTitle>
             <CardDescription>
-              {event.status === 'published'
-                ? 'Live. Buyers can see the page and register while the window is open.'
-                : 'Ready to publish? Everything below must pass.'}
+              {event.status !== 'published'
+                ? 'Ready to publish? Everything below must pass.'
+                : listed && event.externalTicketUrl
+                  ? `Live. Buyers see the page and get tickets on ${ticketSiteHost(event.externalTicketUrl)}.`
+                  : 'Live. Buyers can see the page and register while the window is open.'}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-5 px-6 pt-4 pb-6">
             {event.status !== 'published' ? (
               <ul className="flex flex-col gap-2 text-sm" aria-label="Publish readiness">
-                {PUBLISH_CHECKS.map((code) => {
+                {publishChecksFor(event).map((code) => {
                   const bad = failing.has(code);
                   return (
                     <li key={code} className="flex items-start gap-3">

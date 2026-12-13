@@ -110,4 +110,54 @@ describe('eventFormSchema', () => {
       }),
     ).toBe('Registration must open before it closes');
   });
+
+  describe('tickets sold elsewhere (ADR-098)', () => {
+    const url = 'https://quicket.com.bd/e/khar-14';
+
+    it('keeps the link only while the box is ticked', () => {
+      const on = eventFormSchema.safeParse({
+        ...valid,
+        ticketsElsewhere: 'on',
+        externalTicketUrl: ` ${url} `,
+      });
+      expect(on.success && on.data.externalTicketUrl).toBe(url);
+      const off = eventFormSchema.safeParse({ ...valid, externalTicketUrl: url });
+      expect(off.success && off.data.externalTicketUrl).toBeNull();
+    });
+
+    it('stores the normalised link, the one the browser follows', () => {
+      const parsed = eventFormSchema.safeParse({
+        ...valid,
+        ticketsElsewhere: 'on',
+        externalTicketUrl: 'https://WWW.Quicket.com.bd',
+      });
+      expect(parsed.success && parsed.data.externalTicketUrl).toBe('https://www.quicket.com.bd/');
+    });
+
+    it('needs a link when ticked', () => {
+      expect(firstMessage({ ...valid, ticketsElsewhere: 'on', externalTicketUrl: '' })).toBe(
+        'Add the link to the page where the tickets are sold',
+      );
+    });
+
+    it.each(['http://quicket.com.bd/e/1', 'javascript:alert(1)', 'quicket.com.bd/e/1'])(
+      'refuses %s',
+      (bad) => {
+        expect(firstMessage({ ...valid, ticketsElsewhere: 'on', externalTicketUrl: bad })).toMatch(
+          /full https:\/\/ address/,
+        );
+      },
+    );
+
+    it('ignores the registration window rules (a listed event has none)', () => {
+      const r = eventFormSchema.safeParse({
+        ...valid,
+        ticketsElsewhere: 'on',
+        externalTicketUrl: url,
+        registrationOpensAt: '2026-09-30T00:00',
+        registrationClosesAt: '2026-09-29T00:00',
+      });
+      expect(r.success).toBe(true);
+    });
+  });
 });

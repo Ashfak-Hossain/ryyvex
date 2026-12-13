@@ -552,6 +552,14 @@ describe('doorService passes and status', () => {
     );
   });
 
+  it('makes no pass for a listed-only event: it is checked in elsewhere (ADR-098)', async () => {
+    const { svc, events } = await setup();
+    events[0] = { ...events[0]!, externalTicketUrl: 'https://quicket.com.bd/e/khar-14' };
+    await expect(svc.createPass('ev-1', 'Gate C', 'raj')).rejects.toMatchObject({
+      reason: 'listed',
+    });
+  });
+
   it('retries a pass-code collision, and gives up after three', async () => {
     const db = fakeDb({ events: [event()], ticketTypes: [ticketType()] });
     const events = [event({ startsAt: new Date(NOW.getTime() + HOUR) })];

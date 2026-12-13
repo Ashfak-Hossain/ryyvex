@@ -56,6 +56,9 @@ export default async function RegisterPage({ params }: Props) {
     0,
   );
   const phase = eventPhase({ event, availableTotal, now });
+  // ADR-098: a listed-only event has no register page at all; its tickets
+  // are sold elsewhere (createOrder refuses it too).
+  if (phase === 'listed') notFound();
   const open = phase === 'open' || phase === 'closing_soon';
 
   const options: TicketOption[] = ticketTypes.map((type) => {

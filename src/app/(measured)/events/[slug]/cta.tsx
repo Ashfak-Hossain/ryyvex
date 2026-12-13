@@ -16,6 +16,8 @@ interface Props {
   hideAvailability?: boolean;
   facebookUrl: string | null;
   now: Date;
+  /** A listed-only event's ticket page and its site's name (ADR-098). */
+  ticketSite?: { url: string; host: string } | null;
 }
 
 const disabled =
@@ -35,6 +37,7 @@ export function EventCta({
   hideAvailability = false,
   facebookUrl,
   now,
+  ticketSite = null,
 }: Props) {
   const t = useTranslations('cta');
   const hero = useTranslations('hero');
@@ -117,5 +120,28 @@ export function EventCta({
       );
     case 'past':
       return secondary('/', t('seeUpcoming'));
+    case 'listed':
+      // ADR-098: the only action is the organizer's ticket page, named so
+      // the buyer knows they are leaving. `noopener` without `noreferrer`:
+      // the ticket site may see the visit came from here, nothing more.
+      if (!ticketSite) return null;
+      return (
+        <>
+          <ButtonLink
+            href={ticketSite.url}
+            variant="cta"
+            size="lg"
+            className="w-full"
+            target="_blank"
+            rel="noopener"
+            data-testid="external-tickets"
+          >
+            {t('ticketsOn', { site: ticketSite.host })}
+            <span aria-hidden="true">↗</span>
+            <span className="sr-only">{t('newTab', { site: ticketSite.host })}</span>
+          </ButtonLink>
+          {note(t('listedNote', { site: ticketSite.host }))}
+        </>
+      );
   }
 }

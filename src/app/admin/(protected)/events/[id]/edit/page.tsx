@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
-import { eventsService, ticketTypesService } from '@/server/container';
+import { eventsService, listedTicketTypesService, ticketTypesService } from '@/server/container';
+import { ticketSiteHost } from '@/server/lib/event-listing';
 import { descriptionToHtml } from '@/server/lib/description';
 import { EventNotFoundError } from '@/server/lib/errors';
 import { ButtonLink } from '@/components/button-link';
@@ -20,6 +21,7 @@ import { StatusSection } from '../status/status-section';
 import { issueComplimentaryTicketsAction } from '../ticket-types/comp-actions';
 import { CompTicketsSheet } from '../ticket-types/comp-tickets-sheet';
 import { TicketTypesSection } from '../ticket-types/ticket-types-section';
+import { ListedTicketTypesSection } from '../listed-ticket-types/listed-ticket-types-section';
 
 export const metadata: Metadata = { title: 'Edit event' };
 
@@ -46,7 +48,12 @@ export default async function EditEventPage({ params, searchParams }: Props) {
     throw err;
   }
 
-  const ticketTypes = await ticketTypesService.listForEvent(event.id);
+  // ADR-098: a listed-only event shows prices sold elsewhere, never its own stock.
+  const site = event.externalTicketUrl ? ticketSiteHost(event.externalTicketUrl) : null;
+  const [ticketTypes, listedRows] = await Promise.all([
+    site ? Promise.resolve([]) : ticketTypesService.listForEvent(event.id),
+    site ? listedTicketTypesService.listForEvent(event.id) : Promise.resolve([]),
+  ]);
   const sold = ticketTypes.reduce((n, t) => n + t.quantitySold, 0);
   const total = ticketTypes.reduce((n, t) => n + t.quantityTotal, 0);
 
@@ -72,6 +79,8 @@ export default async function EditEventPage({ params, searchParams }: Props) {
       ? toDhakaInput(event.registrationClosesAt)
       : '',
     presentingSponsorId: event.presentingSponsorId ?? '',
+    ticketsElsewhere: site !== null,
+    externalTicketUrl: event.externalTicketUrl ?? '',
   };
   // Only the Details tab has the form; the other tabs skip the query.
   const sponsors = tab === 'details' ? await presentingSponsorOptions() : [];
@@ -81,14 +90,21 @@ export default async function EditEventPage({ params, searchParams }: Props) {
       <PageHeader
         title={event.title}
         badge={<StatusChip status={event.status} />}
-        subtitle={`${formatDhakaLong(event.startsAt)} (Dhaka) · ${sold} of ${total} sold`}
+        subtitle={
+          site
+            ? `${formatDhakaLong(event.startsAt)} (Dhaka) · tickets sold on ${site}`
+            : `${formatDhakaLong(event.startsAt)} (Dhaka) · ${sold} of ${total} sold`
+        }
         actions={
           event.status === 'draft' ? undefined : (
             <>
-              {/* The door list stays reachable after archiving (design B5). */}
-              <ButtonLink variant="secondary" href={`/admin/events/${event.id}/check-in`}>
-                Check-in list
-              </ButtonLink>
+              {/* The door list stays reachable after archiving (design B5).
+                  A listed-only event is checked in elsewhere (ADR-098). */}
+              {site ? null : (
+                <ButtonLink variant="secondary" href={`/admin/events/${event.id}/check-in`}>
+                  Check-in list
+                </ButtonLink>
+              )}
               {event.status === 'published' ? (
                 <ButtonLink
                   variant="secondary"
@@ -118,7 +134,7 @@ export default async function EditEventPage({ params, searchParams }: Props) {
             key: 'ticket-types',
             label: 'Ticket types',
             href: editorPath(event.id, 'ticket-types'),
-            count: ticketTypes.length,
+            count: site ? listedRows.length : ticketTypes.length,
           },
           {
             key: 'publish',
@@ -141,6 +157,7 @@ export default async function EditEventPage({ params, searchParams }: Props) {
             submitLabel="Save changes"
             saved={saved === '1'}
             publicUrl={`/events/${event.slug}`}
+            listingLocked={event.status !== 'draft'}
           />
           <DatesInPlainWords event={event} />
         </div>
@@ -159,7 +176,11 @@ export default async function EditEventPage({ params, searchParams }: Props) {
         </p>
       ) : null}
       {tab === 'ticket-types' ? (
-        <TicketTypesSection eventId={event.id} ticketTypes={ticketTypes} />
+        site ? (
+          <ListedTicketTypesSection eventId={event.id} rows={listedRows} site={site} />
+        ) : (
+          <TicketTypesSection eventId={event.id} ticketTypes={ticketTypes} />
+        )
       ) : null}
       {compOpen ? (
         <CompTicketsSheet

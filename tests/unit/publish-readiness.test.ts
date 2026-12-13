@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { publishReadiness } from '@/server/lib/publish-readiness';
+import { publishChecksFor, publishReadiness } from '@/server/lib/publish-readiness';
 
 const now = new Date('2026-09-18T10:00:00Z');
 const ready = {
@@ -8,6 +8,7 @@ const ready = {
     registrationOpensAt: new Date('2026-09-11T13:00:00Z'),
     registrationClosesAt: new Date('2026-09-26T13:00:00Z'),
     imageKey: 'events/e1/cover-abc.jpg',
+    externalTicketUrl: null as string | null,
   },
   ticketTypeCount: 3,
   now,
@@ -77,6 +78,7 @@ describe('publishReadiness', () => {
         registrationOpensAt: null,
         registrationClosesAt: null,
         imageKey: null,
+        externalTicketUrl: null,
       },
       ticketTypeCount: 0,
       now,
@@ -88,5 +90,38 @@ describe('publishReadiness', () => {
       'registration_window_invalid',
     ]);
     for (const p of problems) expect(p.message.length).toBeGreaterThan(0);
+  });
+
+  describe('listed-only events (ADR-098)', () => {
+    const listed = {
+      ...ready,
+      event: {
+        ...ready.event,
+        externalTicketUrl: 'https://quicket.com.bd/e/1',
+        registrationOpensAt: null,
+        registrationClosesAt: null,
+      },
+      ticketTypeCount: 0,
+    };
+
+    it('need neither ticket types nor a registration window', () => {
+      expect(publishReadiness(listed)).toEqual([]);
+    });
+
+    it('still need a cover and a future start', () => {
+      expect(
+        codes({ ...listed, event: { ...listed.event, imageKey: null, startsAt: now } }),
+      ).toEqual(['no_cover_image', 'starts_in_past']);
+    });
+
+    it('show only the checks that apply', () => {
+      expect(publishChecksFor(listed.event)).toEqual(['no_cover_image', 'starts_in_past']);
+      expect(publishChecksFor(ready.event)).toEqual([
+        'no_ticket_types',
+        'no_cover_image',
+        'starts_in_past',
+        'registration_window_invalid',
+      ]);
+    });
   });
 });

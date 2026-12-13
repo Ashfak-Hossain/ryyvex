@@ -1,3 +1,4 @@
+import { isListed } from '@/server/lib/event-listing';
 import { randomBytes } from 'node:crypto';
 import type { DbExecutor } from '@/db/executor';
 import {
@@ -587,6 +588,8 @@ export function createDoorService({
       const event = await events.findById(eventId);
       if (!event) throw new EventNotFoundError(eventId);
       if (event.status !== 'published') throw new DoorPassNotAllowedError('not_published');
+      // ADR-098: tickets for a listed-only event are sold and scanned elsewhere.
+      if (isListed(event)) throw new DoorPassNotAllowedError('listed');
       if (doorWindow(event).validUntil.getTime() <= now().getTime()) {
         throw new DoorPassNotAllowedError('window_ended');
       }

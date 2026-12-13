@@ -1,3 +1,4 @@
+import { isListed } from '@/server/lib/event-listing';
 import { ticketTypeSaleState } from '@/server/lib/ticket-type-sale-state';
 
 /**
@@ -5,9 +6,14 @@ import { ticketTypeSaleState } from '@/server/lib/ticket-type-sale-state';
  * function decides the header block, the CTA and whether quantities are
  * shown, so the six page states can never disagree with each other.
  *
- * Precedence: past → closed → not_open → sold_out → closing_soon → open.
+ * Precedence: past → listed → closed → not_open → sold_out → closing_soon → open.
+ *
+ * `listed` (ADR-098): tickets are sold elsewhere. It is never a selling
+ * phase, so createOrder refuses it like a closed event; a past listed event
+ * is plain `past`, like any other.
  */
-export type EventPhase = 'not_open' | 'open' | 'closing_soon' | 'sold_out' | 'closed' | 'past';
+export type EventPhase =
+  'not_open' | 'open' | 'closing_soon' | 'sold_out' | 'closed' | 'past' | 'listed';
 
 /** Under this many hours to close, the countdown moves to the top of the page. */
 export const CLOSING_SOON_HOURS = 48;
@@ -17,6 +23,9 @@ export interface EventPhaseInput {
     startsAt: Date;
     registrationOpensAt: Date | null;
     registrationClosesAt: Date | null;
+    /** Set on a listed-only event (ADR-098). */
+    /** ADR-098. Required: a missing field must never mean "sells here". */
+    externalTicketUrl: string | null;
   };
   /** Sum of (total − sold − reserved) across ticket types. */
   availableTotal: number;
@@ -26,6 +35,7 @@ export interface EventPhaseInput {
 export function eventPhase({ event, availableTotal, now }: EventPhaseInput): EventPhase {
   const t = now.getTime();
   if (event.startsAt.getTime() <= t) return 'past';
+  if (isListed(event)) return 'listed';
   // A missing bound is treated as "not yet configured" → not open. Publishing
   // requires both, so a published event always has them.
   if (!event.registrationOpensAt || !event.registrationClosesAt) return 'not_open';
