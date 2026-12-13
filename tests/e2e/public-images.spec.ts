@@ -72,8 +72,9 @@ test.describe('event covers through the image optimizer (ADR-033)', () => {
     await page.getByRole('button', { name: /^publish$/i }).click();
     await expect(page.getByTestId('event-status')).toHaveText('published');
 
-    // Desktop: the backdrop cover.
+    // Desktop: the poster beside the title, one <Image> for both layouts.
     await page.goto(`/events/${slug}`);
+    await expect(page.getByTestId('event-cover')).toHaveCount(1);
     const backdrop = page.getByTestId('event-cover');
     await expect(backdrop).toBeVisible();
     await expect
@@ -82,7 +83,7 @@ test.describe('event covers through the image optimizer (ADR-033)', () => {
     const chosen = await backdrop.evaluate((img: HTMLImageElement) => img.currentSrc);
     const stored = sourceOf(chosen);
     expect(stored).toMatch(/\/events\/[0-9a-f-]{36}\/cover-[A-Za-z0-9_-]{12}\.png$/);
-    expect(await backdrop.getAttribute('sizes')).toBe('100vw');
+    expect(await backdrop.getAttribute('sizes')).toBe('(min-width: 1440px) 540px, (min-width: 1024px) 40vw, 100vw');
 
     const original = await page.request.get(stored);
     expect(original.status()).toBe(200);
@@ -96,7 +97,7 @@ test.describe('event covers through the image optimizer (ADR-033)', () => {
     const phone = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const phonePage = await phone.newPage();
     await phonePage.goto(`/events/${slug}`);
-    const band = phonePage.getByTestId('event-cover-mobile');
+    const band = phonePage.getByTestId('event-cover');
     await expect(band).toBeVisible();
     await expect
       .poll(() => band.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))

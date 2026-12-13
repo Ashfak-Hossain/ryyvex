@@ -1,20 +1,14 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { groupDigits } from '@/server/lib/digits';
-import Image from 'next/image';
-import Link from '@/i18n/link';
 import { notFound } from 'next/navigation';
 import { eventsService } from '@/server/container';
 import { EventNotFoundError } from '@/server/lib/errors';
 import { eventListing } from '@/server/lib/event-listing';
 import { offerSummary } from '@/server/lib/event-offer';
 import { eventPhase, startCountdownTarget } from '@/server/lib/event-phase';
-import { MAX_TICKETS_PER_ORDER } from '@/server/lib/order-rules';
 import { formatBDT } from '@/server/lib/money';
 import { publicVenue, publicVenueLine } from '@/server/lib/venue';
-import { Countdown } from '@/components/public/countdown';
-import { PhaseChip } from '@/components/public/phase-chip';
-import { PresentedBy } from '@/components/public/sponsors/presented-by';
 import { JsonLd } from '@/components/json-ld';
 import { RichText } from '@/components/rich-text';
 import { REGISTRATION_CLOSES_DAYS_BEFORE } from '@/content/site';
@@ -23,13 +17,12 @@ import { getPublicSponsors } from '@/lib/sponsors';
 import { buildEventMetadata, siteUrl } from '@/lib/seo';
 import { buildEventJsonLd } from '@/lib/structured-data';
 import { formatDhakaLong, formatDhakaShort } from '@/lib/time';
-import { cn } from '@/lib/utils';
 import { EventCta } from './cta';
-import { CalendarIcon, PinIcon } from '../../home/icons';
 import { PhaseNotice } from '@/components/public/phase-notice';
+import { SectionCard, TickList } from './section-card';
 import { ShareRow } from './share-row';
-import { ListedTicketList } from './listed-ticket-list';
-import { TicketList } from './ticket-list';
+import { TicketPanel } from './ticket-panel';
+import { TitleBand } from './title-band';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -66,9 +59,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-// A2, all six states from one `eventPhase` value (redesign 2026-09-21):
-// a dark title band over the cover, a facts row, the description, and a
-// sticky tickets card on desktop / a sticky CTA bar on mobile.
+// V1b (ADR-100), all phases from one `eventPhase` value: the title band
+// with the poster beside the title, titled section cards in the main
+// column, a sticky ticket panel on desktop and a sticky CTA bar on a phone.
 export default async function PublicEventPage({ params }: Props) {
   const { slug } = await params;
   const { event, ticketTypes, listedTicketTypes } = await load(slug);
@@ -117,8 +110,9 @@ export default async function PublicEventPage({ params }: Props) {
   // highlighted only while it sells.
   const offer = offerSummary(ticketTypes, event, now);
 
-  const cta = (
+  const ctaFor = (withNote: boolean) => (
     <EventCta
+      withNote={withNote}
       phase={phase}
       slug={event.slug}
       registrationOpensAt={event.registrationOpensAt}
@@ -130,50 +124,24 @@ export default async function PublicEventPage({ params }: Props) {
       ticketSite={listing}
     />
   );
+  const cta = ctaFor(true);
 
-  // Rendered twice (mobile inline, desktop sticky); only the desktop copy
-  // carries the CTA — the mobile bar at the bottom has its own.
-  const ticketsCard = (withCta: boolean) => (
-    <section
-      aria-labelledby="tickets-heading"
-      className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-md lg:p-6 lg:shadow-lg"
-    >
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="tickets-heading" className="font-heading text-[20px] font-semibold lg:text-[24px]">
-          {phase === 'not_open' ? t('prices') : t('tickets')}
-        </h2>
-        {listing ? null : (
-          <span className="text-[13px] text-muted-foreground">
-            {t('perOrder', { max: groupDigits(MAX_TICKETS_PER_ORDER, locale) })}
-          </span>
-        )}
-      </div>
-      {listing ? (
-        <ListedTicketList rows={listedTicketTypes} site={listing.host} compact />
-      ) : (
-        <TicketList
-          ticketTypes={ticketTypes}
-          phase={phase}
-          now={now}
-          compact
-          highlightId={offer.highlightId}
-          hideCounts={event.hideAvailability}
-        />
-      )}
-      {withCta ? <div className="flex flex-col gap-2">{cta}</div> : null}
-      <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 border-t border-border pt-3 text-center text-[12px] text-muted-foreground">
-        {listing ? (
-          <span>{t('soldOn', { site: listing.host })}</span>
-        ) : (
-          <>
-            <span>{t('namedTickets')}</span>
-            <span>{t('bkash')}</span>
-            <span>{t('checkedByTeam')}</span>
-          </>
-        )}
-      </p>
-    </section>
+  const panel = (withCta: boolean) => (
+    <TicketPanel
+      phase={phase}
+      ticketTypes={ticketTypes}
+      listedTicketTypes={listedTicketTypes}
+      listing={listing}
+      now={now}
+      highlightId={offer.highlightId}
+      hideCounts={event.hideAvailability}
+      cta={withCta ? cta : undefined}
+    />
   );
+
+  const detailLabel =
+    'text-[11px] font-medium tracking-[0.12em] text-muted-foreground uppercase lg:text-xs';
+  const detailValue = 'font-heading text-[17px] font-semibold text-pretty lg:text-[19px]';
 
   return (
     <article className="flex flex-1 flex-col" data-phase={phase}>
@@ -188,103 +156,27 @@ export default async function PublicEventPage({ params }: Props) {
           now,
         })}
       />
-      {/* Title band: the cover as a darkened backdrop on desktop, on top on mobile */}
-      <section className={cn('relative overflow-hidden bg-night text-foreground')}>
-        <div
-          className={cn(
-            'relative aspect-16/10 w-full bg-surface-raised lg:hidden',
-            past && 'grayscale',
-          )}
-        >
-          {coverUrl ? (
-            // Both covers span the viewport: one `sizes`, so one srcset,
-            // so the browser picks the same file for both and fetches it
-            // once, although one of the two is display:none (ADR-033).
-            // Each is the largest paint at its width, so neither is lazy.
-            <Image
-              src={coverUrl}
-              alt=""
-              width={1200}
-              height={630}
-              sizes="100vw"
-              loading="eager"
-              fetchPriority="high"
-              className="size-full object-cover"
-              data-testid="event-cover-mobile"
-            />
-          ) : null}
-        </div>
-        <div aria-hidden="true" className="absolute inset-0 hidden lg:block">
-          {coverUrl ? (
-            <Image
-              src={coverUrl}
-              alt=""
-              width={1200}
-              height={630}
-              sizes="100vw"
-              loading="eager"
-              fetchPriority="high"
-              className={cn('size-full object-cover opacity-90', past && 'grayscale')}
-              data-testid="event-cover"
-            />
-          ) : (
-            <div className="size-full bg-[radial-gradient(ellipse_at_65%_45%,var(--surface-raised)_0%,var(--surface)_40%,var(--night)_100%)]" />
-          )}
-          <div className="absolute inset-0 bg-linear-to-r from-night/96 via-night/85 via-45% to-night/25" />
-        </div>
-        <div className="relative mx-auto flex w-full max-w-360 flex-col justify-end gap-3 px-4 pt-5 pb-6 lg:min-h-120 lg:max-w-360 lg:gap-4 lg:px-16 lg:py-12">
-          <Link
-            href={past ? '/archive' : '/events'}
-            className="text-sm text-muted-foreground hover:text-foreground"
-          >
-            {past ? t('backPast') : t('backAll')}
-          </Link>
-          <div className="flex flex-wrap items-center gap-3">
-            <PhaseChip
-              phase={phase}
-              registrationOpensAt={event.registrationOpensAt}
-              earlyBirdOnSale={offer.earlyBirdOnSale}
-              variant="card"
-              size="sm"
-              ticketSite={listing?.host}
-            />
-            {selling && event.registrationClosesAt ? (
-              <span className="text-[12px] tracking-[0.08em] text-soft uppercase tabular">
-                {t('closesAt', { when: formatDhakaShort(event.registrationClosesAt, locale) })}
-              </span>
-            ) : null}
-          </div>
-          <h1 className="max-w-190 font-heading text-[34px] leading-[1.05] font-extrabold tracking-tight text-pretty lg:text-[56px] lg:leading-[1.02]">
-            {event.title}
-          </h1>
-          <div className="flex flex-col gap-1.5 text-[15px] text-soft lg:flex-row lg:flex-wrap lg:gap-7 lg:text-[17px]">
-            <p className="flex items-center gap-2 tabular">
-              <CalendarIcon className="shrink-0" />
-              {past ? t('happened', { when: dateLine }) : dateLine}
-            </p>
-            {venueLine ? (
-              <p className="flex items-center gap-2" data-testid="event-venue-line">
-                <PinIcon className="shrink-0" />
-                {venueLine}
-              </p>
-            ) : null}
-          </div>
-          {startsIn ? (
-            <div className="pt-1">
-              <Countdown
-                key={startsIn.toISOString()}
-                label={hero('countdownStart')}
-                target={startsIn.toISOString()}
-              />
-            </div>
-          ) : null}
-          {presenter ? <PresentedBy sponsor={presenter} /> : null}
-        </div>
-      </section>
+      <TitleBand
+        title={event.title}
+        phase={phase}
+        coverUrl={coverUrl}
+        registrationOpensAt={event.registrationOpensAt}
+        closesLine={
+          selling && event.registrationClosesAt
+            ? t('closesAt', { when: formatDhakaShort(event.registrationClosesAt, locale) })
+            : null
+        }
+        earlyBirdOnSale={offer.earlyBirdOnSale}
+        ticketSite={listing?.host ?? null}
+        dateLine={past ? t('happened', { when: dateLine }) : dateLine}
+        venueLine={venueLine}
+        startsIn={startsIn}
+        presenter={presenter}
+      />
 
-      <div className="mx-auto w-full max-w-360 px-4 py-6 lg:grid lg:grid-cols-12 lg:items-start lg:gap-x-6 lg:px-16 lg:py-12">
+      <div className="mx-auto w-full max-w-360 px-4 py-6 lg:grid lg:grid-cols-12 lg:items-start lg:gap-x-8 lg:px-16 lg:py-12">
         {/* Main column */}
-        <div className="flex min-w-0 flex-col gap-7 lg:col-span-7 lg:gap-10">
+        <div className="flex min-w-0 flex-col gap-5 lg:col-span-7 lg:gap-6">
           <PhaseNotice
             phase={phase}
             registrationOpensAt={event.registrationOpensAt}
@@ -292,118 +184,100 @@ export default async function PublicEventPage({ params }: Props) {
             now={now}
           />
 
-          {/* Facts row */}
-          <dl className="grid grid-cols-3 gap-2 lg:gap-4">
-            <div className="flex flex-col gap-1 rounded-xl border border-border bg-card p-3 lg:gap-1.5 lg:p-5">
-              <dt className="text-[10px] font-medium tracking-[0.12em] text-muted-foreground uppercase lg:text-xs">
-                {past ? t('was') : t('when')}
-              </dt>
-              <dd className="font-heading text-[15px] font-semibold tabular lg:text-[20px]">
-                {formatDhakaShort(event.startsAt, locale)}
-              </dd>
-              {event.endsAt ? (
-                <dd className="hidden text-[13px] text-muted-foreground tabular lg:block">
-                  {t('endsAround', { when: formatDhakaShort(event.endsAt, locale) })}
-                </dd>
-              ) : null}
-            </div>
-            <div className="flex flex-col gap-1 rounded-xl border border-border bg-card p-3 lg:gap-1.5 lg:p-5">
-              <dt className="text-[10px] font-medium tracking-[0.12em] text-muted-foreground uppercase lg:text-xs">
-                {t('venue')}
-              </dt>
-              <dd
-                className="line-clamp-2 font-heading text-[15px] font-semibold text-pretty lg:text-[20px]"
-                data-testid="event-venue"
-              >
-                {venue.text ?? (venue.isPrivate ? t('venuePrivate') : t('venueTba'))}
-              </dd>
-              {venue.isPrivate ? (
-                <dd className="text-[13px] text-muted-foreground" data-testid="event-venue-note">
-                  {venueText('privateNote')}
-                </dd>
-              ) : null}
-              {mapsHref ? (
-                <dd className="text-[13px]">
-                  <a
-                    href={mapsHref}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-accent-ink underline underline-offset-2"
-                  >
-                    <span className="lg:hidden">{t('maps')}</span>
-                    <span className="hidden lg:inline">{t('openInMaps')}</span>
-                  </a>
-                </dd>
-              ) : null}
-            </div>
-            <div className="flex flex-col gap-1 rounded-xl border border-border bg-card p-3 lg:gap-1.5 lg:p-5">
-              <dt className="text-[10px] font-medium tracking-[0.12em] text-muted-foreground uppercase lg:text-xs">
-                {t('entry')}
-              </dt>
-              <dd className="font-heading text-[15px] font-semibold text-pretty lg:text-[20px]">
-                {listing ? t('entryListed', { site: listing.host }) : t('qrTicket')}
-              </dd>
-              {listing ? null : (
-                <dd className="hidden text-[13px] text-muted-foreground lg:block">
-                  {t('entryNote')}
-                </dd>
-              )}
-            </div>
-          </dl>
-
-          {/* Mobile tickets card; on desktop the sticky column carries it. */}
-          <div className="lg:hidden">{ticketsCard(false)}</div>
+          {/* Phone: the tickets come first; on desktop the sticky column carries them. */}
+          <div className="lg:hidden">{panel(false)}</div>
 
           {event.description ? (
-            <section className="flex flex-col gap-3 lg:gap-4">
-              <h2 className="font-heading text-[24px] font-semibold tracking-[-0.01em] lg:text-[30px]">
-                {t('aboutNight')}
-              </h2>
+            <SectionCard id="about-heading" title={t('aboutNight')}>
               <RichText
                 description={event.description}
                 className="max-w-160 text-[16px] text-pretty text-foreground lg:text-[17px]"
               />
-            </section>
+            </SectionCard>
           ) : null}
 
-          {!past ? (
-            <section className="flex flex-col gap-2.5 rounded-xl bg-secondary p-4.5 lg:p-6">
-              <h2 className="font-heading text-[17px] font-semibold lg:text-[20px]">
-                {t('goodToKnow')}
-              </h2>
-              <ul className="list-disc space-y-1 pl-5 text-[14px] leading-relaxed text-soft lg:text-[15px]">
-                {listing ? (
-                  // Our ticket rules don't apply: the ticket site's do.
-                  <li>{t('listedRule', { site: listing.host })}</li>
-                ) : (
-                  <>
-                    <li>
-                      {t('namedRule', {
-                        days: groupDigits(REGISTRATION_CLOSES_DAYS_BEFORE, locale),
-                      })}
-                    </li>
-                    <li>{t('payRule', { promise: settings.verificationPromise })}</li>
-                    <li>{t('refundRule')}</li>
-                  </>
+          <SectionCard id="details-heading" title={t('details')}>
+            <dl className="grid gap-5 sm:grid-cols-3 sm:gap-4">
+              <div className="flex flex-col gap-1">
+                <dt className={detailLabel}>{past ? t('was') : t('when')}</dt>
+                <dd className={`${detailValue} tabular`}>
+                  {formatDhakaShort(event.startsAt, locale)}
+                </dd>
+                {event.endsAt ? (
+                  <dd className="text-[13px] text-muted-foreground tabular">
+                    {t('endsAround', { when: formatDhakaShort(event.endsAt, locale) })}
+                  </dd>
+                ) : null}
+              </div>
+              <div className="flex flex-col gap-1">
+                <dt className={detailLabel}>{t('venue')}</dt>
+                <dd className={detailValue} data-testid="event-venue">
+                  {venue.text ?? (venue.isPrivate ? t('venuePrivate') : t('venueTba'))}
+                </dd>
+                {venue.isPrivate ? (
+                  <dd className="text-[13px] text-muted-foreground" data-testid="event-venue-note">
+                    {venueText('privateNote')}
+                  </dd>
+                ) : null}
+                {mapsHref ? (
+                  <dd className="text-[13px]">
+                    <a
+                      href={mapsHref}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-accent-ink underline underline-offset-2"
+                    >
+                      {t('openInMaps')}
+                    </a>
+                  </dd>
+                ) : null}
+              </div>
+              <div className="flex flex-col gap-1">
+                <dt className={detailLabel}>{t('entry')}</dt>
+                <dd className={detailValue}>
+                  {listing ? t('entryListed', { site: listing.host }) : t('qrTicket')}
+                </dd>
+                {listing ? null : (
+                  <dd className="text-[13px] text-muted-foreground">{t('entryNote')}</dd>
                 )}
-              </ul>
-            </section>
+              </div>
+            </dl>
+          </SectionCard>
+
+          {!past ? (
+            <SectionCard id="good-to-know-heading" title={t('goodToKnow')}>
+              <TickList
+                items={
+                  listing
+                    ? // Our ticket rules don't apply: the ticket site's do.
+                      [t('listedRule', { site: listing.host })]
+                    : [
+                        t('namedRule', {
+                          days: groupDigits(REGISTRATION_CLOSES_DAYS_BEFORE, locale),
+                        }),
+                        t('payRule', { promise: settings.verificationPromise }),
+                        t('refundRule'),
+                      ]
+                }
+              />
+            </SectionCard>
           ) : null}
 
           {!past ? <ShareRow url={pageUrl} title={event.title} /> : null}
         </div>
 
-        {/* Desktop sticky tickets card */}
-        <aside className="sticky top-24 hidden lg:col-span-4 lg:col-start-9 lg:block">
-          {ticketsCard(true)}
+        {/* Desktop sticky ticket panel */}
+        <aside className="sticky top-24 hidden lg:col-span-5 lg:col-start-8 lg:block xl:col-span-4 xl:col-start-9">
+          {panel(true)}
         </aside>
       </div>
-
       {/* Mobile sticky CTA bar. The price sits beside a plain "Register"
           only while open. Closing soon, the button carries the count
-          ("Register — 31 tickets left") and needs the whole row, with the
-          close time under it (A2 closing-soon frame); beside the price it
-          pushed a 390px page sideways. */}
+          ("Register — 31 tickets left") and needs the whole row; beside the
+          price it pushed a 390px page sideways. The bar has no note under
+          the button (`ctaFor(false)`): the close time is in the PhaseNotice
+          and the title band's chip, and a listed event's "Sold on" line in
+          the ticket panel's footer. */}
       <div className="sticky bottom-0 mt-auto flex items-center gap-3 border-t border-border bg-night/90 px-4 pt-3 pb-5 backdrop-blur lg:hidden">
         {listing && listing.fromPricePaisa !== null ? (
           <span className="shrink-0 text-[15px] font-bold tabular">
@@ -424,7 +298,7 @@ export default async function PublicEventPage({ params }: Props) {
         ) : null}
         {/* min-w-0: however long the label, the bar never widens the page. */}
         <div className="flex min-w-0 flex-1 flex-col gap-2" data-testid="mobile-cta">
-          {cta}
+          {ctaFor(false)}
         </div>
       </div>
     </article>

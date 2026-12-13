@@ -106,9 +106,9 @@ Motion adds a little life and never hides content
 - **Scrolling:** Lenis smooths the mouse wheel only; touch keeps the
   phone's own scroll.
 - **Effects that need JavaScript** (the poster tilting with the pointer,
-  the hero flattening on scroll): Motion, through `LazyMotion` _(from V1b)_.
+  and, from V1c, the hero flattening on scroll): Motion, through `LazyMotion`.
 - **Reveals on scroll:** CSS only (`animation-timeline: view()`). Without
-  support, the content is simply there _(from V1b)_.
+  support, the content is simply there.
 - **Canvases** (the light on the footer art; the hero's rings _from V1c_) stop
   drawing off screen and in a hidden tab.
 - **Reduced motion is a still frame.** With `prefers-reduced-motion`, no

@@ -70,11 +70,10 @@ export function TicketList({
           >
             <div className="min-w-0">
               <div
-                className={cn(
-                  'font-semibold',
-                  compact ? 'text-[15px]' : 'text-base',
-                  inactive && 'line-through',
-                )}
+                // No strike-through on a type that has sold out or closed
+                // (V0 review fix 4): it reads as a price cut. The grey row
+                // and its "Sold out" line say it.
+                className={cn('font-semibold', compact ? 'text-[15px]' : 'text-base')}
               >
                 {t.name}
               </div>

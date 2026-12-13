@@ -209,3 +209,33 @@ describe("Tailwind's dark: variant", () => {
     );
   });
 });
+
+describe('the event colour (ADR-100, BRAND.md "Event colours")', () => {
+  const hue = block('.event-hue');
+  const shade = (name: string) => {
+    const v = hue[name];
+    if (!v) throw new Error(`--${name} is missing from .event-hue`);
+    return v;
+  };
+  /** `--ev-rgb` is a bare triplet ("180 122 255") so CSS can add an alpha. */
+  const accent = () => {
+    const parts = shade('ev-rgb').split(/\s+/).map(Number);
+    expect(parts).toHaveLength(3);
+    return `#${parts.map((n) => n.toString(16).padStart(2, '0')).join('')}`;
+  };
+
+  it('defaults to the Violet swatch', () => {
+    expect({
+      accent: accent(),
+      text: shade('ev-text'),
+      deep: shade('ev-deep'),
+      ink: shade('ev-ink'),
+    }).toEqual({ accent: '#b47aff', text: '#c9a3ff', deep: '#1a0d2e', ink: '#f3e8ff' });
+  });
+
+  it('passes AA on every pair BRAND.md names', () => {
+    expect(contrastRatio(shade('ev-text'), tok('night'))).toBeGreaterThanOrEqual(AA_TEXT);
+    expect(contrastRatio(shade('ev-ink'), shade('ev-deep'))).toBeGreaterThanOrEqual(AA_TEXT);
+    expect(contrastRatio(tok('cta-foreground'), accent())).toBeGreaterThanOrEqual(AA_TEXT);
+  });
+});
