@@ -117,7 +117,7 @@ export default async function AboutPage() {
           </ol>
           <div className="max-w-220 rounded-xl bg-secondary px-6 py-5">
             <p className="text-base leading-[1.65] text-pretty">
-              <strong className="font-semibold">Checked by a person.</strong> Each payment is
+              <strong className="font-semibold">Checked by our team.</strong> Each payment is
               matched against the bKash statement — {settings.verificationPromise} — and only then
               are tickets emailed. It is slower than a card gateway and a great deal cheaper, which
               is what keeps the rooms small and the prices where they are.
@@ -137,15 +137,12 @@ export default async function AboutPage() {
             <h2 id="who-runs-it" className={h2Label}>
               Who runs it
             </h2>
-            <p className="font-heading text-xl font-semibold">
-              {settings.organizerName}, organizer
-            </p>
+            <p className="font-heading text-xl font-semibold">{settings.organizerName}</p>
           </div>
           <p className="max-w-190 text-xl leading-normal text-pretty lg:text-2xl">
             The shows are small on purpose: rooms where the sound is right and the act is close,
-            four acts a night, one night at a time. Everything is run by one person —{' '}
-            {settings.organizerName} books the room, picks the line-up, checks every payment and is
-            at the door when you arrive.
+            four acts a night, one night at a time. The {settings.organizerName} team books the
+            room, picks the line-up, checks every payment and is at the door when you arrive.
           </p>
         </div>
       </section>

@@ -61,7 +61,7 @@ function svgFile(): File {
 }
 
 beforeEach(() => {
-  requireAdmin.mockReset().mockResolvedValue({ email: 'raj@example.com', role: 'admin' });
+  requireAdmin.mockReset().mockResolvedValue({ email: 'admin@example.com', role: 'admin' });
   for (const fn of [revalidatePath, create, update, setActive, setPosition, remove]) fn.mockReset();
 });
 
@@ -79,7 +79,7 @@ describe('saveSponsorAction', () => {
     );
     expect(create).toHaveBeenCalledTimes(1);
     const [input, actor] = create.mock.calls[0] as [Record<string, unknown>, string];
-    expect(actor).toBe('raj@example.com');
+    expect(actor).toBe('admin@example.com');
     expect(input).toMatchObject({
       name: 'Bhor FM',
       websiteUrl: 'https://bhor.example',
@@ -173,13 +173,13 @@ describe('row actions', () => {
     expect(setPosition).not.toHaveBeenCalled();
     expect(remove).not.toHaveBeenCalled();
 
-    requireAdmin.mockResolvedValue({ email: 'raj@example.com', role: 'admin' });
+    requireAdmin.mockResolvedValue({ email: 'admin@example.com', role: 'admin' });
     await expect(setSponsorActiveAction(ID, false)).resolves.toEqual({ ok: true });
-    expect(setActive).toHaveBeenCalledWith(ID, false, 'raj@example.com');
+    expect(setActive).toHaveBeenCalledWith(ID, false, 'admin@example.com');
     await expect(setSponsorPositionAction(ID, 2)).resolves.toEqual({ ok: true });
-    expect(setPosition).toHaveBeenCalledWith(ID, 2, 'raj@example.com');
+    expect(setPosition).toHaveBeenCalledWith(ID, 2, 'admin@example.com');
     await expect(deleteSponsorAction(ID)).resolves.toEqual({ ok: true });
-    expect(remove).toHaveBeenCalledWith(ID, 'raj@example.com');
+    expect(remove).toHaveBeenCalledWith(ID, 'admin@example.com');
     expect(revalidatePath).toHaveBeenCalledTimes(3);
   });
 

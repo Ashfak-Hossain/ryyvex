@@ -17,7 +17,7 @@ import { createInventoryService } from '@/server/services/inventory.service';
 import { createOrdersService } from '@/server/services/orders.service';
 import { NOW, event, fakeDb, ticketType } from './helpers/fake-db';
 
-const ACTOR = 'raj@example.com';
+const ACTOR = 'admin@example.com';
 const TRX = '9AB12CD34E';
 const APPROVE = { actor: ACTOR, verifiedTrxId: TRX };
 

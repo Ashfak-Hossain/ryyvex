@@ -45,7 +45,7 @@ async function setup(now: () => Date = () => NOW) {
     inventory,
     runInTransaction: db.runInTransaction,
     onTicketsIssued: async () => {},
-  }).approveOrder(order.id, { actor: 'raj@example.com', verifiedTrxId: TRX });
+  }).approveOrder(order.id, { actor: 'admin@example.com', verifiedTrxId: TRX });
 
   const svc = createTicketsService({
     tickets: db.tickets,

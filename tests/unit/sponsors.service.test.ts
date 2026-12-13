@@ -25,7 +25,7 @@ import type { PutObjectInput } from '@/server/storage/object-storage';
  */
 
 const T0 = new Date('2026-09-25T10:00:00Z');
-const ACTOR = 'raj@example.com';
+const ACTOR = 'admin@example.com';
 const LEVEL_ORDER: SponsorLevel[] = ['presenting', 'partner', 'supporter'];
 
 const utf8 = (s: string) => new TextEncoder().encode(s);

@@ -497,7 +497,7 @@ export function buildSeedPlan(now: Date): SeedPlan {
   for (let i = 0; i < 2; i++)
     order('live', 'vip', 1, 'pending_verification', addHours(now, -20), addHours(now, -1));
   order('live', 'vip', 2, 'comp', addDays(now, -4), addDays(now, -2), {
-    reason: 'Press — The Daily Star review, agreed with Raj',
+    reason: 'Press — The Daily Star review, agreed with the organizer',
   });
 
   // Monsoon Sessions: closing soon, mostly paid.

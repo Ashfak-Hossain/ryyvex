@@ -1,6 +1,6 @@
 /**
  * B2 sidebar. Items whose routes don't exist yet render disabled (no dead
- * links) — the roadmap stays visible to Raj without lying about what works.
+ * links) — the roadmap stays visible to the admin without lying about what works.
  * Only Verification will ever carry a count (Phase 4): a badge on every
  * item trains people to ignore badges.
  */

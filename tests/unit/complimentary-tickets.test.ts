@@ -16,7 +16,7 @@ import { event, fakeDb, ticketType } from './helpers/fake-db';
  * with the whole subtotal as its discount, one audit row names the reason
  * and the codes, and a refusal leaves nothing behind.
  */
-const ACTOR = 'raj@example.com';
+const ACTOR = 'admin@example.com';
 const INPUT = {
   eventId: 'ev-1',
   ticketTypeId: 'tt-2',

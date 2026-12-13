@@ -89,7 +89,7 @@ describe('promoCodesService', () => {
         active: true,
         ticketTypeIds: ['tt-1', 'tt-1'],
       },
-      'raj@example.com',
+      'admin@example.com',
     );
     expect(row.code).toBe('DHAKA15');
     expect(rows.get(row.id)?.ticketTypeIds).toEqual(['tt-1']);
@@ -100,12 +100,12 @@ describe('promoCodesService', () => {
     const { svc, rows } = build();
     const row = await svc.create(
       { code: 'DHAKA15', type: 'percentage', value: 15, active: true, ticketTypeIds: [] },
-      'raj',
+      'admin',
     );
     await svc.update(
       row.id,
       { type: 'fixed', value: 20_000, active: false, ticketTypeIds: ['tt-1'] },
-      'raj',
+      'admin',
     );
     expect(rows.get(row.id)).toMatchObject({
       code: 'DHAKA15',
@@ -114,9 +114,11 @@ describe('promoCodesService', () => {
       active: false,
     });
     await expect(
-      svc.update('nope', { type: 'fixed', value: 1, active: true, ticketTypeIds: [] }, 'raj'),
+      svc.update('nope', { type: 'fixed', value: 1, active: true, ticketTypeIds: [] }, 'admin'),
     ).rejects.toBeInstanceOf(PromoCodeNotFoundError);
-    await expect(svc.setActive('nope', true, 'raj')).rejects.toBeInstanceOf(PromoCodeNotFoundError);
+    await expect(svc.setActive('nope', true, 'admin')).rejects.toBeInstanceOf(
+      PromoCodeNotFoundError,
+    );
     await expect(svc.get('nope')).rejects.toBeInstanceOf(PromoCodeNotFoundError);
   });
 
@@ -124,17 +126,17 @@ describe('promoCodesService', () => {
     const { svc, rows } = build();
     const a = await svc.create(
       { code: 'UNUSED', type: 'percentage', value: 5, active: true, ticketTypeIds: [] },
-      'raj',
+      'admin',
     );
     const b = await svc.create(
       { code: 'USED', type: 'percentage', value: 5, active: true, ticketTypeIds: [] },
-      'raj',
+      'admin',
     );
     rows.get(b.id)!.used = true;
-    await svc.remove(a.id, 'raj');
+    await svc.remove(a.id, 'admin');
     expect(rows.has(a.id)).toBe(false);
-    await expect(svc.remove(b.id, 'raj')).rejects.toBeInstanceOf(PromoCodeInUseError);
-    await expect(svc.remove('nope', 'raj')).rejects.toBeInstanceOf(PromoCodeNotFoundError);
+    await expect(svc.remove(b.id, 'admin')).rejects.toBeInstanceOf(PromoCodeInUseError);
+    await expect(svc.remove('nope', 'admin')).rejects.toBeInstanceOf(PromoCodeNotFoundError);
   });
 
   it('the picker lists upcoming events with ticket types, marks ended sales, keeps named ones', async () => {

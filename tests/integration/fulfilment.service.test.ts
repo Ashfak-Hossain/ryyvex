@@ -27,7 +27,7 @@ import { createOrdersService } from '@/server/services/orders.service';
  */
 
 const NOW = new Date('2026-09-20T10:00:00Z');
-const ACTOR = 'raj@example.com';
+const ACTOR = 'admin@example.com';
 
 describe('fulfilmentService (Postgres)', () => {
   let eventId: string;

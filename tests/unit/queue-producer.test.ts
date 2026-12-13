@@ -46,7 +46,7 @@ describe('enqueueAccountEmail (ADR-038)', () => {
     const calls: unknown[][] = [];
     const q = { add: async (...args: unknown[]) => void calls.push(args) };
     const { enqueueAccountEmail } = await import('@/server/queue/producer');
-    const email = { kind: 'password-reset', to: 'raj@example.com', url: 'https://x/y' } as const;
+    const email = { kind: 'password-reset', to: 'admin@example.com', url: 'https://x/y' } as const;
     await enqueueAccountEmail(email, { queue: q });
     expect(calls).toHaveLength(1);
     const [name, data, opts] = calls[0] as [string, unknown, Record<string, unknown>];
@@ -61,7 +61,7 @@ describe('enqueueAccountEmail (ADR-038)', () => {
     const { enqueueAccountEmail } = await import('@/server/queue/producer');
     await expect(
       enqueueAccountEmail(
-        { kind: 'email-change-notice', to: 'raj@example.com', newEmail: 'new@example.com' },
+        { kind: 'email-change-notice', to: 'admin@example.com', newEmail: 'new@example.com' },
         { queue: stuck, timeoutMs: 20 },
       ),
     ).rejects.toThrow('timed out');

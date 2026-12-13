@@ -43,12 +43,12 @@ describe('requireAdmin', () => {
 
   it('returns the admin', async () => {
     getSession.mockResolvedValue({
-      user: { email: 'Raj@Example.com', name: 'Raj', role: 'admin', twoFactorEnabled: true },
+      user: { email: 'Admin@Example.com', name: 'Admin', role: 'admin', twoFactorEnabled: true },
     });
     const { requireAdmin } = await import('@/lib/session');
     await expect(requireAdmin()).resolves.toEqual({
-      email: 'raj@example.com',
-      name: 'Raj',
+      email: 'admin@example.com',
+      name: 'Admin',
       role: 'admin',
       twoFactorEnabled: true,
     });
@@ -58,7 +58,7 @@ describe('requireAdmin', () => {
   // ADR-049: a password alone is not enough.
   it('sends an admin without two-factor to the setup page', async () => {
     getSession.mockResolvedValue({
-      user: { email: 'raj@example.com', name: 'Raj', role: 'admin', twoFactorEnabled: false },
+      user: { email: 'admin@example.com', name: 'Admin', role: 'admin', twoFactorEnabled: false },
     });
     const { requireAdmin } = await import('@/lib/session');
     await expect(requireAdmin()).rejects.toThrow('REDIRECT /admin/two-factor/setup');
@@ -66,7 +66,7 @@ describe('requireAdmin', () => {
 
   it('treats a missing twoFactorEnabled as off, never on', async () => {
     getSession.mockResolvedValue({
-      user: { email: 'raj@example.com', name: 'Raj', role: 'admin' },
+      user: { email: 'admin@example.com', name: 'Admin', role: 'admin' },
     });
     const { requireAdmin } = await import('@/lib/session');
     await expect(requireAdmin()).rejects.toThrow('REDIRECT /admin/two-factor/setup');
@@ -81,7 +81,7 @@ describe('requireAdminPendingTwoFactor', () => {
 
   it('returns an admin who has not set up two-factor yet (the setup page only)', async () => {
     getSession.mockResolvedValue({
-      user: { email: 'raj@example.com', name: 'Raj', role: 'admin', twoFactorEnabled: false },
+      user: { email: 'admin@example.com', name: 'Admin', role: 'admin', twoFactorEnabled: false },
     });
     const { requireAdminPendingTwoFactor } = await import('@/lib/session');
     await expect(requireAdminPendingTwoFactor()).resolves.toMatchObject({

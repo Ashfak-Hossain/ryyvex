@@ -286,7 +286,7 @@ describe('email header', () => {
       siteUrl: 'https://ryyvex.org',
       contactEmail: null,
       contactPhone: null,
-      organizerName: 'Raj',
+      organizerName: 'Ryyvex',
       organizerAddress: null,
     };
     const html = await render(h(EmailLayout, { preview: 'p', sender, children: 'body' }));

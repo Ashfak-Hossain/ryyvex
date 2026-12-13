@@ -47,11 +47,11 @@ const { startSetupAction, confirmSetupAction } =
 const { regenerateBackupCodesAction } = await import('@/app/admin/(protected)/account/actions');
 
 const SECRET = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
-const TOTP_URI = `otpauth://totp/ryyvex:raj%40example.com?secret=${SECRET}&issuer=ryyvex&digits=6&period=30`;
+const TOTP_URI = `otpauth://totp/ryyvex:admin%40example.com?secret=${SECRET}&issuer=ryyvex&digits=6&period=30`;
 const CODES = Array.from({ length: 10 }, (_, i) => `Ab3dE-9fGh${i}`);
 const ADMIN: Session = {
-  email: 'raj@example.com',
-  name: 'Raj',
+  email: 'admin@example.com',
+  name: 'Admin',
   role: 'admin',
   twoFactorEnabled: false,
 };
@@ -80,7 +80,7 @@ beforeEach(() => {
     totpURI: TOTP_URI,
     backupCodes: CODES,
   });
-  verifyTOTP.mockReset().mockResolvedValue({ token: 't', user: { id: 'user-raj' } });
+  verifyTOTP.mockReset().mockResolvedValue({ token: 't', user: { id: 'user-admin' } });
   revokeSessionsCreatedBefore.mockReset().mockResolvedValue(2);
   generateBackupCodes.mockReset().mockResolvedValue({ status: true, backupCodes: CODES });
   requireAdminPendingTwoFactor.mockReset().mockResolvedValue(ADMIN);
@@ -181,13 +181,13 @@ describe('two-factor setup — step 2, the first code', () => {
     let calledAt = 0;
     verifyTOTP.mockImplementation(async () => {
       calledAt = Date.now();
-      return { token: 't', user: { id: 'user-raj' } };
+      return { token: 't', user: { id: 'user-admin' } };
     });
     const state = await confirmSetupAction({}, form({ code: '123456' }));
     expect(state).toEqual({ done: true });
     expect(revokeSessionsCreatedBefore).toHaveBeenCalledTimes(1);
     const [userId, before] = revokeSessionsCreatedBefore.mock.calls[0]!;
-    expect(userId).toBe('user-raj');
+    expect(userId).toBe('user-admin');
     // Taken before verifyTOTP, so the session it creates is not older.
     expect(before.getTime()).toBeLessThanOrEqual(calledAt);
   });
@@ -270,7 +270,7 @@ describe('account — make new backup codes', () => {
       body: { password: 'correct horse' },
     });
     expect(allow).toHaveBeenCalledWith([
-      expect.objectContaining({ scope: 'account:backup-codes', subject: 'raj@example.com' }),
+      expect.objectContaining({ scope: 'account:backup-codes', subject: 'admin@example.com' }),
     ]);
     for (const code of CODES) expect(logged()).not.toContain(code);
     expect(logged()).not.toContain('correct horse');

@@ -3,8 +3,8 @@ export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const SLUG_MAX_LENGTH = 80;
 
 /**
- * Derive a URL slug from free text, e.g. "Raj's Launch Night 2026!" →
- * "raj-s-launch-night-2026". Accents are stripped (NFKD + remove combining
+ * Derive a URL slug from free text, e.g. "Ryyvex's Launch Night 2026!" →
+ * "ryyvex-s-launch-night-2026". Accents are stripped (NFKD + remove combining
  * marks); everything that is not a-z/0-9 becomes a dash; runs of dashes
  * collapse. Throws if nothing usable remains, so callers never persist "".
  */

@@ -18,8 +18,10 @@ const issue = (r: {
 describe('new passwords (ADR-038)', () => {
   it('sign-in still accepts an existing 8-character password; new ones need 12', () => {
     const eight = 'abcdefgh';
-    expect(loginSchema.safeParse({ email: 'raj@example.com', password: eight }).success).toBe(true);
-    expect(newAdminSchema.safeParse({ email: 'raj@example.com', password: eight }).success).toBe(
+    expect(loginSchema.safeParse({ email: 'admin@example.com', password: eight }).success).toBe(
+      true,
+    );
+    expect(newAdminSchema.safeParse({ email: 'admin@example.com', password: eight }).success).toBe(
       false,
     );
     expect(NEW_PASSWORD_MIN).toBe(12);
@@ -36,8 +38,8 @@ describe('new passwords (ADR-038)', () => {
 
 describe('forgotPasswordSchema', () => {
   it('normalises the address', () => {
-    const r = forgotPasswordSchema.safeParse({ email: '  Raj@Example.COM ' });
-    expect(r.success && r.data.email).toBe('raj@example.com');
+    const r = forgotPasswordSchema.safeParse({ email: '  Admin@Example.COM ' });
+    expect(r.success && r.data.email).toBe('admin@example.com');
   });
   it.each([[''], ['not-an-email'], [undefined], [42]])('rejects %j', (email) => {
     expect(forgotPasswordSchema.safeParse({ email }).success).toBe(false);

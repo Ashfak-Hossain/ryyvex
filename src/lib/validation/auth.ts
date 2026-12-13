@@ -9,7 +9,7 @@ export const NEW_PASSWORD_MIN = 12;
 /** better-auth's own ceiling; longer is refused there anyway. */
 export const PASSWORD_MAX = 128;
 
-/** Trimmed and lower-cased before the format check: " Raj@Example.com " is raj@example.com. */
+/** Trimmed and lower-cased before the format check: " Admin@Example.com " is admin@example.com. */
 const email = z
   .string({ error: 'Email is required' })
   .trim()

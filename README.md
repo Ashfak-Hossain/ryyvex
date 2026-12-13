@@ -26,7 +26,7 @@ door staff use on event night.
 
 In Bangladesh, most people pay with **bKash**, by sending money from their
 phone. There is no bKash API here on purpose: a buyer sends the money,
-pastes the transaction ID, and a person checks it against the bKash
+pastes the transaction ID, and an admin checks it against the bKash
 statement before any ticket exists. Everything else, from holding seats to
 emailing tickets to admitting a guest, is automated around that one human
 decision.
@@ -285,7 +285,7 @@ Please report vulnerabilities privately, never in a public issue.
 
 ## License
 
-Copyright © 2026 Raj Sr, trading as Ryyvex (formerly Echo & Aura).
+Copyright © 2026 Ryyvex.
 
 All rights reserved. The repository is public so the code can be read and
 learned from, but reading it grants no licence: it may not be copied, changed,

@@ -191,7 +191,7 @@ function CompFields({
             rows={3}
             maxLength={COMP_REASON_MAX}
             defaultValue={seed?.reason ?? ''}
-            placeholder="e.g. Press — Dhaka Press review, agreed with Raj on 14 Sep."
+            placeholder="e.g. Press — Dhaka Press review, agreed on 14 Sep."
             aria-invalid={Boolean(err('reason'))}
           />
           {err('reason') ? <InlineError>{err('reason')}</InlineError> : null}

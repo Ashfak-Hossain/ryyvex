@@ -8,7 +8,7 @@ export interface EmailSender {
   siteUrl: string;
   contactEmail: string | null;
   contactPhone: string | null;
-  /** "Raj" — how the organizer is named in the copy. */
+  /** "Ryyvex" — how the organizer is named in the copy. */
   organizerName: string;
   organizerAddress: string | null;
 }

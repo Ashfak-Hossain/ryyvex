@@ -92,7 +92,7 @@ const add = (name: string, which: SponsorLevel, position?: number) =>
       position,
       logo: { bytes: SVG, contentType: 'image/svg+xml' },
     },
-    'raj@example.com',
+    'admin@example.com',
   );
 
 describe('sponsorsRepository (Postgres)', () => {
@@ -232,7 +232,7 @@ describe('sponsorsRepository (Postgres)', () => {
         active: true,
         position: 1,
       },
-      'raj@example.com',
+      'admin@example.com',
     );
     expect(await level('supporter')).toEqual(['1:A', '2:C']);
     expect(await level('partner')).toEqual(['1:B', '2:Nodi Coffee']);
@@ -241,7 +241,7 @@ describe('sponsorsRepository (Postgres)', () => {
     expect(await level('presenting')).toEqual(['1:Megh Stage']);
     expect(await level('partner')).toEqual(['1:Kolorob Audio', '2:B', '3:Nodi Coffee']);
 
-    await service.delete(kolorob.id, 'raj@example.com');
+    await service.delete(kolorob.id, 'admin@example.com');
     expect(await level('partner')).toEqual(['1:B', '2:Nodi Coffee']);
     expect(objects.has(kolorob.logoKey)).toBe(false);
   });
@@ -269,7 +269,7 @@ describe('sponsorsRepository (Postgres)', () => {
     const other = await newEvent(nodi.id);
     expect(presented.presentingSponsorId).toBe(kolorob.id);
 
-    await service.delete(kolorob.id, 'raj@example.com');
+    await service.delete(kolorob.id, 'admin@example.com');
 
     // ON DELETE SET NULL: the event stays, its "Presented by" goes.
     expect(await eventsRepository.findById(presented.id)).toMatchObject({

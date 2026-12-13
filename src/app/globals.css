@@ -177,7 +177,7 @@
 
 /*
  * Rich-text description (ADR-010). One style block for the editor's content
- * area and the public event page, so what Raj types is what buyers read.
+ * area and the public event page, so what the admin types is what buyers read.
  * Only the tags the sanitiser allows are styled.
  */
 @layer components {

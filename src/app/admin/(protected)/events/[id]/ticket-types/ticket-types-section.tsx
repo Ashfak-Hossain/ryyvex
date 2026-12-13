@@ -22,7 +22,7 @@ interface Props {
 
 // B6: Available is the computed column and the only one in bold — it is the
 // number that decides everything downstream. Row chips say *why* a type is
-// not selling so Raj never has to work it out from the numbers.
+// not selling so the admin never has to work it out from the numbers.
 export function TicketTypesSection({ eventId, ticketTypes }: Props) {
   const now = new Date();
   const totals = ticketTypes.reduce(

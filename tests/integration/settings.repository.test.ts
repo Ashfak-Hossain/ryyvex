@@ -12,13 +12,13 @@ import { settingsRepository } from '@/server/repositories/settings.repository';
 describe('settingsRepository (Postgres)', () => {
   const values = {
     bkashReceiveNumber: '01712 345678',
-    bkashAccountName: 'Rajibul Karim',
+    bkashAccountName: 'Ryyvex Events',
     bkashAccountType: 'personal' as const,
     supportEmail: 'hello@example.com',
     supportPhone: null,
     facebookPageUrl: null,
     verificationPromise: 'usually within 4 hours',
-    organizerName: 'Raj',
+    organizerName: 'Ryyvex',
     organizerAddress: null,
   };
 
@@ -35,8 +35,8 @@ describe('settingsRepository (Postgres)', () => {
   it('is empty until the first save, then one row that later saves update in place', async () => {
     expect(await settingsRepository.get()).toBeNull();
 
-    const first = await settingsRepository.upsert(values, 'raj@example.com');
-    expect(first).toMatchObject({ id: 1, ...values, updatedBy: 'raj@example.com' });
+    const first = await settingsRepository.upsert(values, 'admin@example.com');
+    expect(first).toMatchObject({ id: 1, ...values, updatedBy: 'admin@example.com' });
 
     const second = await settingsRepository.upsert(
       { ...values, bkashReceiveNumber: '01999 111222', bkashAccountType: 'merchant' },
@@ -53,7 +53,7 @@ describe('settingsRepository (Postgres)', () => {
     // An explicit null clears a column that was set — "none", not "keep".
     const cleared = await settingsRepository.upsert(
       { ...values, bkashAccountName: null, supportEmail: null },
-      'raj@example.com',
+      'admin@example.com',
     );
     expect(cleared.bkashAccountName).toBeNull();
     expect(cleared.supportEmail).toBeNull();

@@ -380,7 +380,7 @@ describe('HowItWorks (N9)', () => {
     expect(text(out)).toContain(
       `up to ${MAX_TICKETS_PER_ORDER} tickets on one order, under one name. Your tickets are held for ${HOLD_MINUTES} minutes while you pay.`,
     );
-    expect(text(out)).toContain(`A person checks it, ${promise}, and your tickets are emailed.`);
+    expect(text(out)).toContain(`Our team checks it, ${promise}, and your tickets are emailed.`);
     expect(links(out)).toEqual([['/faq', 'Questions? Read the FAQ →']]);
     expect(howItWorksSteps(promise)[1].body).toContain(promise);
   });
@@ -431,7 +431,7 @@ describe('HomePage (H1)', () => {
     supportPhone: null,
     facebookPageUrl: 'https://facebook.com/ryyvex',
     verificationPromise: 'usually within 4 hours, always within a day',
-    organizerName: 'Raj',
+    organizerName: 'Ryyvex',
     organizerAddress: null,
     updatedAt: null,
     updatedBy: null,

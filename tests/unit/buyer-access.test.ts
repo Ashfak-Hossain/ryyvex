@@ -105,7 +105,7 @@ describe('sendMagicLink', () => {
   it('queues the link for buyers and unknown emails, never for the admin', async () => {
     const enqueue = vi.fn<(to: string, url: string) => Promise<void>>(async () => {});
     const roleOf = async (email: string) =>
-      email === 'raj@example.com' ? 'admin' : email === 'nusrat@example.com' ? 'buyer' : null;
+      email === 'admin@example.com' ? 'admin' : email === 'nusrat@example.com' ? 'buyer' : null;
     await sendMagicLink(
       { email: 'nusrat@example.com', url: 'https://x/verify?token=1' },
       { roleOf, enqueue },
@@ -115,7 +115,7 @@ describe('sendMagicLink', () => {
       { roleOf, enqueue },
     );
     await sendMagicLink(
-      { email: 'raj@example.com', url: 'https://x/verify?token=3' },
+      { email: 'admin@example.com', url: 'https://x/verify?token=3' },
       { roleOf, enqueue },
     );
     expect(enqueue.mock.calls.map((c) => c[0])).toEqual(['nusrat@example.com', 'new@example.com']);

@@ -37,8 +37,8 @@ const en = {
   },
   footer: {
     blurb:
-      'Small rooms, real sound. A handful of live shows a year in Dhaka, run by one person who is also at the door.',
-    trust: 'Payments by bKash · verified by a person · no refunds through the app',
+      'Small rooms, real sound. A handful of live shows a year in Dhaka, run by a team you will meet at the door.',
+    trust: 'Payments by bKash · verified by our team · no refunds through the app',
     tickets: 'Tickets',
     upcoming: 'Upcoming events',
     past: 'Past events',
@@ -126,7 +126,7 @@ const en = {
       'Choose a ticket type and up to {max} tickets on one order, under one name. Your tickets are held for {minutes} minutes while you pay.',
     stepPay: 'Pay by bKash',
     stepPayBody:
-      'Send the amount by bKash and paste the TrxID. A person checks it, {promise}, and your tickets are emailed.',
+      'Send the amount by bKash and paste the TrxID. Our team checks it, {promise}, and your tickets are emailed.',
     stepDoor: 'Scanned at the door',
     stepDoorBody:
       'Show the QR code on your phone or on paper. Each ticket lets one person in, once.',
@@ -173,7 +173,7 @@ const en = {
     perOrder: 'One type per order · max {max}',
     namedTickets: '✓ Named tickets',
     bkash: '✓ bKash',
-    checkedByPerson: '✓ Checked by a person',
+    checkedByTeam: '✓ Checked by our team',
     backPast: '← Past events',
     backAll: '← All events',
     closesAt: 'closes {when}',
@@ -193,7 +193,7 @@ const en = {
     goodToKnow: 'Good to know',
     namedRule:
       'Tickets are named. You can change the name on a ticket until registration closes, {days} days before the show.',
-    payRule: 'Pay by bKash after registering; a person checks it, {promise}.',
+    payRule: 'Pay by bKash after registering; our team checks it, {promise}.',
     refundRule: 'No refunds through the app — see the refund policy for cancellations.',
     soldOn: 'Sold on {site}',
     entryListed: 'Your {site} ticket',
@@ -206,7 +206,7 @@ const en = {
     registerLeft:
       '{count, plural, one {Register — {n} ticket left} other {Register — {n} tickets left}}',
     closesShort: 'Closes {when}',
-    closesLong: 'Registration closes {when}. Pay by bKash; a person checks every payment.',
+    closesLong: 'Registration closes {when}. Pay by bKash; our team checks every payment.',
     dateTba: 'Registration date to be announced',
     opensToday: 'Opens today',
     opensIn: '{count, plural, one {Opens in {n} day} other {Opens in {n} days}}',
@@ -378,7 +378,7 @@ const en = {
     finalPrice:
       'The final price is confirmed by our server when you submit, so what you pay always matches what you see here.',
     terms:
-      'I agree to the <terms>terms</terms> and understand that payments are checked by hand and there are <refund>no refunds in the app</refund>.',
+      'I agree to the <terms>terms</terms> and understand that payments are checked manually and there are <refund>no refunds in the app</refund>.',
     saving: 'Saving…',
     continue: 'Continue to payment',
     banner: {
@@ -446,7 +446,7 @@ const en = {
     sentMoney: 'I have sent the money',
     nextTitle: 'What happens next',
     nextBody:
-      'A person checks your transaction against the bKash statement — {promise}. When it matches, your tickets arrive by email at <email></email> straight away. Nothing else is needed from you.',
+      'Our team checks your transaction against the bKash statement — {promise}. When it matches, your tickets arrive by email at <email></email> straight away. Nothing else is needed from you.',
     stuck: 'Stuck? Message the organizer at <email>{address}</email>.',
     expiredTitle: 'This hold has expired',
     expiredBody:
@@ -457,7 +457,7 @@ const en = {
     unpaid: '<amount></amount> · unpaid',
     alreadySent: 'Already sent the money? Do not send it again.',
     alreadySentBody:
-      '{contact, select, email {Message the organizer at <email>{address}</email> with your order reference and TrxID and they will sort it out by hand.} other {Message the organizer with your order reference and TrxID and they will sort it out by hand.}}',
+      "{contact, select, email {Message us at <email>{address}</email> with your order reference and TrxID and we'll sort it out.} other {Message us with your order reference and TrxID and we'll sort it out.}}",
     registerAgain: 'Register again',
     youreIn: "You're in.",
     compLine:
@@ -499,7 +499,7 @@ const en = {
     questions: 'Questions? Message the organizer at <email>{address}</email>.',
     checkingTitle: 'Checking your payment',
     checkingBody:
-      'Thanks, {name}. We have your transaction ID and a person is matching it against the bKash statement — {promise}. You will get an email either way, and this page updates itself.',
+      'Thanks, {name}. We have your transaction ID and our team is matching it against the bKash statement — {promise}. You will get an email either way, and this page updates itself.',
     amountSent: 'Amount sent',
     trxId: 'Transaction ID',
     sentFrom: 'Sent from',

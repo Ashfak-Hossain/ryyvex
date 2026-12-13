@@ -82,7 +82,7 @@ describe('reportsRepository (Postgres)', () => {
     if (input.approvedAt) {
       events.push({
         orderId: id,
-        actor: 'raj@example.com',
+        actor: 'admin@example.com',
         action: 'payment.approved',
         createdAt: input.approvedAt,
       });

@@ -210,7 +210,7 @@ export function createTicketsService({
         const updated = await tickets.updateAttendeeName(ticket.id, ticket.attendeeName, name, tx);
         if (!updated) throw new TicketRenameConflictError(code);
         // Not a status change, but "who renamed this ticket" is a question
-        // Raj will ask at the door.
+        // The admin will ask at the door.
         await orders.insertEvent(
           {
             orderId: ticket.orderId,

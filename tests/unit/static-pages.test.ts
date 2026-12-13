@@ -18,7 +18,8 @@ const contact = (over: Partial<ContactSettings> = {}): ContactSettings => ({
   supportEmail: null,
   supportPhone: null,
   facebookPageUrl: null,
-  organizerName: 'Raj',
+  // Not the brand: proves the name is read from the settings.
+  organizerName: 'Dhaka Live',
   ...over,
 });
 const html = (el: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(el);
@@ -36,14 +37,14 @@ describe('ContactCard and ContactChannels', () => {
   it('show only the channels that are set, phone as a tel: link without spaces', () => {
     const settings = contact({ supportEmail: 'hello@example.com', supportPhone: '01712 345678' });
     const card = html(createElement(ContactCard, { settings }));
-    expect(card).toContain('Message Raj');
+    expect(card).toContain('Message Dhaka Live');
     expect(card).toContain('href="mailto:hello@example.com"');
     expect(card).toContain('href="tel:01712345678"');
     expect(card).toContain('01712 345678');
     expect(card).not.toContain('Facebook');
     const cards = html(createElement(ContactChannels, { settings }));
     expect(cards.match(/href="(mailto|tel):/g)).toHaveLength(2);
-    expect(cards).toContain('Raj replies within a day.');
+    expect(cards).toContain('Dhaka Live replies within a day.');
   });
 });
 

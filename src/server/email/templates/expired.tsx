@@ -41,7 +41,7 @@ export function ExpiredEmail({ v }: { v: EmailView }) {
       <div style={styles.callout}>
         <Text style={{ ...styles.p, margin: 0 }}>
           <strong>Already sent the money? Do not send it again.</strong> Reply with your TrxID and
-          {v.contactPhone ? ` ${v.organizerName}` : ' the organizer'} will match it by hand.
+          our team will match it.
         </Text>
       </div>
 

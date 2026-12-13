@@ -87,7 +87,7 @@ test.describe('settings (B14)', () => {
     await page.getByLabel('Support email').fill('support@example.com');
     await page.getByLabel('Support phone').fill('+880 1811 222333');
     await page.getByLabel('Facebook page').fill('https://facebook.com/ryyvex');
-    await page.getByLabel('Organizer name').fill('Rajibul');
+    await page.getByLabel('Organizer name').fill('Ryyvex Live');
     await page.getByRole('button', { name: /save settings/i }).click();
     await expect(page).toHaveURL(/saved=1/);
     await expect(page.getByRole('status')).toContainText(/Saved/);
@@ -107,7 +107,7 @@ test.describe('settings (B14)', () => {
 
     // Contact card, FAQ, footer.
     await page.goto('/contact');
-    await expect(page.getByText(/Rajibul runs everything/)).toBeVisible();
+    await expect(page.getByText(/Ryyvex Live runs everything/)).toBeVisible();
     await expect(page.getByRole('link', { name: 'support@example.com' }).first()).toBeVisible();
     await expect(page.getByRole('link', { name: '01811 222333' })).toHaveAttribute(
       'href',

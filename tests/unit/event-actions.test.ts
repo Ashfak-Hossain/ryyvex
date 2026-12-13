@@ -46,7 +46,7 @@ function form(extra: Record<string, string> = {}): FormData {
 }
 
 beforeEach(() => {
-  requireAdmin.mockReset().mockResolvedValue({ email: 'raj@example.com', role: 'admin' });
+  requireAdmin.mockReset().mockResolvedValue({ email: 'admin@example.com', role: 'admin' });
   createEvent.mockReset();
   updateEvent.mockReset();
 });

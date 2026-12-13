@@ -1,6 +1,6 @@
 /**
  * Why an admin rejected a payment (B8 reject dialog). A fixed list so the
- * buyer's email and order page can be written for Raj, and so reports can
+ * buyer's email and order page can be written for the admin, and so reports can
  * count them. Labels are the buyer-facing wording from the design.
  */
 export const REJECTION_REASONS = {

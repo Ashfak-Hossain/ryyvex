@@ -38,7 +38,7 @@ export function RejectedEmail({ v }: { v: EmailView }) {
       </Text>
       <Text style={styles.p}>
         2. If the money did leave your account, reply with a screenshot of the bKash receipt and we
-        will sort it out by hand.
+        will sort it out.
       </Text>
       <Text style={styles.p}>
         3. If it never left, register again
@@ -55,7 +55,7 @@ export function RejectedEmail({ v }: { v: EmailView }) {
         </Link>
       </Text>
       <Text style={styles.small}>
-        Talk to a person: reply to this email
+        Talk to our team: reply to this email
         {v.contactPhone
           ? ` or message ${v.organizerName} on ${v.contactPhone} (bKash, WhatsApp)`
           : ''}{' '}

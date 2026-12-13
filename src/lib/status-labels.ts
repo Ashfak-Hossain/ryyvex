@@ -1,7 +1,7 @@
 import { eventStatus, orderStatus, ticketStatus } from '@/db/schema';
 
 /**
- * One vocabulary for every status chip (design S7). Labels are what Raj
+ * One vocabulary for every status chip (design S7). Labels are what the admin
  * reads; tones pick the tint/ink pair. Keyed by the real pgEnum values so a
  * new status cannot ship without a chip — tests/unit/status-labels.test.ts
  * asserts exhaustiveness.
