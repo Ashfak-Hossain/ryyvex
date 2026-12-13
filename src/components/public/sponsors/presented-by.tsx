@@ -6,12 +6,12 @@ import { SPONSOR_LINK_REL, SponsorLogo } from './sponsor-tile';
 
 /**
  * The logo tile keeps the sponsor's own tone on the dark band: a light
- * logo stays on white; a logo drawn for dark backgrounds sits on charcoal,
+ * logo stays on white; a logo drawn for dark backgrounds sits on the night,
  * outlined so the tile still reads as one.
  */
 const TILE_TONE = {
   light: 'border-white bg-white',
-  dark: 'border-white/15 bg-foreground',
+  dark: 'border-white/15 bg-night',
 } as const;
 
 /**
@@ -32,7 +32,7 @@ export function PresentedBy({ sponsor }: { sponsor: PublicSponsor }) {
   const box = SPONSOR_LOGO_BOXES.presentedBy;
   const url = sponsor.websiteUrl;
   const frame =
-    'inline-flex min-h-11 max-w-full items-center gap-3 self-start rounded-[12px] border border-white/15 bg-white/5 py-2 pr-4 pl-2 text-[#fbfaf8]';
+    'inline-flex min-h-11 max-w-full items-center gap-3 self-start rounded-[12px] border border-white/15 bg-white/5 py-2 pr-4 pl-2 text-foreground';
 
   const body = (
     <>
@@ -46,7 +46,7 @@ export function PresentedBy({ sponsor }: { sponsor: PublicSponsor }) {
         <SponsorLogo sponsor={sponsor} mobile={box} alt="" />
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-xs font-medium tracking-[0.14em] text-[#a8a29a] uppercase">
+        <span className="text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
           {t('presentedBy')}
         </span>{' '}
         {/* The space keeps "Presented by" and the name apart in the link's name. */}
@@ -54,7 +54,7 @@ export function PresentedBy({ sponsor }: { sponsor: PublicSponsor }) {
           {sponsor.name}
           {url ? (
             <>
-              <span aria-hidden="true" className="font-normal text-[#a8a29a]">
+              <span aria-hidden="true" className="font-normal text-muted-foreground">
                 &nbsp;↗
               </span>
               <span className="sr-only">{t('newTab')}</span>
@@ -78,12 +78,8 @@ export function PresentedBy({ sponsor }: { sponsor: PublicSponsor }) {
       target="_blank"
       rel={SPONSOR_LINK_REL}
       data-testid="presented-by"
-      className={cn(
-        frame,
-        'transition-colors hover:bg-white/10',
-        // ADR-031's ring; the event page is outside the scoped rule.
-        'focus-visible:shadow-[0_0_0_2px_var(--foreground)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marigold',
-      )}
+      // The focus ring is the global one (ADR-100), so the link sets none of its own.
+      className={cn(frame, 'transition-colors hover:bg-white/10')}
     >
       {body}
     </a>

@@ -189,9 +189,12 @@ export default async function PublicEventPage({ params }: Props) {
         })}
       />
       {/* Title band: the cover as a darkened backdrop on desktop, on top on mobile */}
-      <section className={cn('relative overflow-hidden bg-[#14120f] text-background')}>
+      <section className={cn('relative overflow-hidden bg-night text-foreground')}>
         <div
-          className={cn('relative aspect-16/10 w-full bg-[#1a2a20] lg:hidden', past && 'grayscale')}
+          className={cn(
+            'relative aspect-16/10 w-full bg-surface-raised lg:hidden',
+            past && 'grayscale',
+          )}
         >
           {coverUrl ? (
             // Both covers span the viewport: one `sizes`, so one srcset,
@@ -225,14 +228,14 @@ export default async function PublicEventPage({ params }: Props) {
               data-testid="event-cover"
             />
           ) : (
-            <div className="size-full bg-[radial-gradient(ellipse_at_65%_45%,#3b5a44_0%,#1a2a20_40%,#0e1511_100%)]" />
+            <div className="size-full bg-[radial-gradient(ellipse_at_65%_45%,var(--surface-raised)_0%,var(--surface)_40%,var(--night)_100%)]" />
           )}
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(20_18_15/0.96)_0%,rgb(20_18_15/0.85)_45%,rgb(20_18_15/0.25)_100%)]" />
+          <div className="absolute inset-0 bg-linear-to-r from-night/96 via-night/85 via-45% to-night/25" />
         </div>
         <div className="relative mx-auto flex w-full max-w-360 flex-col justify-end gap-3 px-4 pt-5 pb-6 lg:min-h-120 lg:max-w-360 lg:gap-4 lg:px-16 lg:py-12">
           <Link
             href={past ? '/archive' : '/events'}
-            className="text-sm text-[#a8a29a] hover:text-background"
+            className="text-sm text-muted-foreground hover:text-foreground"
           >
             {past ? t('backPast') : t('backAll')}
           </Link>
@@ -246,7 +249,7 @@ export default async function PublicEventPage({ params }: Props) {
               ticketSite={listing?.host}
             />
             {selling && event.registrationClosesAt ? (
-              <span className="text-[12px] tracking-[0.08em] text-[#c9c3b7] uppercase tabular">
+              <span className="text-[12px] tracking-[0.08em] text-soft uppercase tabular">
                 {t('closesAt', { when: formatDhakaShort(event.registrationClosesAt, locale) })}
               </span>
             ) : null}
@@ -254,7 +257,7 @@ export default async function PublicEventPage({ params }: Props) {
           <h1 className="max-w-190 font-heading text-[34px] leading-[1.05] font-extrabold tracking-tight text-pretty lg:text-[56px] lg:leading-[1.02]">
             {event.title}
           </h1>
-          <div className="flex flex-col gap-1.5 text-[15px] text-[#e6e1d6] lg:flex-row lg:flex-wrap lg:gap-7 lg:text-[17px]">
+          <div className="flex flex-col gap-1.5 text-[15px] text-soft lg:flex-row lg:flex-wrap lg:gap-7 lg:text-[17px]">
             <p className="flex items-center gap-2 tabular">
               <CalendarIcon className="shrink-0" />
               {past ? t('happened', { when: dateLine }) : dateLine}
@@ -358,7 +361,7 @@ export default async function PublicEventPage({ params }: Props) {
               </h2>
               <RichText
                 description={event.description}
-                className="max-w-160 text-[16px] text-pretty text-[#2b2925] lg:text-[17px]"
+                className="max-w-160 text-[16px] text-pretty text-foreground lg:text-[17px]"
               />
             </section>
           ) : null}
@@ -368,7 +371,7 @@ export default async function PublicEventPage({ params }: Props) {
               <h2 className="font-heading text-[17px] font-semibold lg:text-[20px]">
                 {t('goodToKnow')}
               </h2>
-              <ul className="list-disc space-y-1 pl-5 text-[14px] leading-relaxed text-[#4a4640] lg:text-[15px]">
+              <ul className="list-disc space-y-1 pl-5 text-[14px] leading-relaxed text-soft lg:text-[15px]">
                 {listing ? (
                   // Our ticket rules don't apply: the ticket site's do.
                   <li>{t('listedRule', { site: listing.host })}</li>
@@ -401,7 +404,7 @@ export default async function PublicEventPage({ params }: Props) {
           ("Register — 31 tickets left") and needs the whole row, with the
           close time under it (A2 closing-soon frame); beside the price it
           pushed a 390px page sideways. */}
-      <div className="sticky bottom-0 mt-auto flex items-center gap-3 border-t border-border bg-background/95 px-4 pt-3 pb-5 shadow-[0_-4px_12px_rgb(28_26_23/0.08)] backdrop-blur lg:hidden">
+      <div className="sticky bottom-0 mt-auto flex items-center gap-3 border-t border-border bg-night/90 px-4 pt-3 pb-5 backdrop-blur lg:hidden">
         {listing && listing.fromPricePaisa !== null ? (
           <span className="shrink-0 text-[15px] font-bold tabular">
             {t('fromLower', { price: formatBDT(listing.fromPricePaisa, locale) })}

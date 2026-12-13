@@ -109,7 +109,8 @@ function PresentingCard({ sponsor }: { sponsor: PublicSponsor }) {
       <div
         className={cn(
           'flex h-(--th) items-center justify-center border-b border-border lg:h-(--lth) lg:border-b-0 lg:border-l',
-          sponsor.tileTone === 'dark' ? 'bg-foreground' : 'bg-card',
+          // A light logo keeps white on the dark site; a dark one the night (ADR-100).
+          sponsor.tileTone === 'dark' ? 'bg-night' : 'bg-white',
         )}
         style={tileHeightVars(boxes)}
       >

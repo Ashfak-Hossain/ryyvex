@@ -129,7 +129,14 @@ test.describe('static pages (A7)', () => {
     for (const path of ['/terms', '/faq']) {
       await page.goto(path);
       const aside = page.locator('aside').filter({ has: page.locator('[data-toc]') });
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight * 0.6));
+      // 60% down the text, not the document: the footer's art (ADR-100) is
+      // tall, so 60% of a short page like the FAQ lands past the text, where
+      // the list rightly scrolls away with it.
+      await aside.evaluate((el) => {
+        const text = el.parentElement?.getBoundingClientRect();
+        if (text)
+          window.scrollTo(0, window.scrollY + text.top + text.height * 0.6 - innerHeight / 2);
+      });
 
       // Still beside the text, and the entry being read is on screen.
       await expect

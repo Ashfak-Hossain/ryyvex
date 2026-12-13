@@ -45,7 +45,8 @@ export default async function FaqPage() {
         lead={metadata.description}
       />
       <div className="grid items-start pt-6 lg:grid-cols-[240px_minmax(0,680px)] lg:gap-x-16 lg:pt-10">
-        <aside className={tocAside}>
+        {/* data-lenis-prevent: the wheel scrolls this list, not the page (Lenis, ADR-100). */}
+        <aside data-lenis-prevent className={tocAside}>
           <p className={cn(overline, 'text-muted-foreground')}>Topics</p>
           <nav aria-label="FAQ topics" data-toc="">
             <ul className="border-l border-border">

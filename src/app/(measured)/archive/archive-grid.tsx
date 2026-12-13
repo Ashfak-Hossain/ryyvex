@@ -50,9 +50,9 @@ export function ArchiveGrid({ events }: { events: ArchiveEvent[] }) {
               <li key={event.id}>
                 <Link
                   href={`/events/${event.slug}`}
-                  className="flex flex-col gap-2.5 rounded-xl focus-visible:ring-2 focus-visible:ring-foreground focus-visible:outline-none"
+                  className="flex flex-col gap-2.5 rounded-xl"
                 >
-                  <div className="aspect-16/10 w-full overflow-hidden rounded-xl bg-[#2a2a2a]">
+                  <div className="aspect-16/10 w-full overflow-hidden rounded-xl bg-surface-raised">
                     {coverUrl ? (
                       // Two columns on phones, four of the 1440 wrap from lg.
                       <Image

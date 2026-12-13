@@ -21,7 +21,7 @@ interface Props {
 }
 
 const disabled =
-  'flex h-13 w-full items-center justify-center rounded-lg border border-border bg-secondary text-[17px] font-semibold text-[#a8a29a]';
+  'flex h-13 w-full items-center justify-center rounded-lg border border-border bg-secondary text-[17px] font-semibold text-muted-foreground';
 
 /**
  * A2 CTA per phase. A disabled CTA always states the reason ("Opens in 4
@@ -52,7 +52,7 @@ export function EventCta({
     <ButtonLink
       href={external ? href : localisedPath(href, locale)}
       variant="secondary"
-      className="w-full border-foreground"
+      className="w-full border-control hover:border-accent-ink"
       {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
     >
       {label}

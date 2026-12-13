@@ -138,10 +138,10 @@ describe('SupportedBy (S1)', () => {
     expect(tile).toMatch(/<img [^>]*alt="Tin Tala Café"/);
   });
 
-  it('draws a dark-tone logo on a charcoal tile', () => {
+  it('keeps each logo on the ground it was drawn for: white, or the night', () => {
     const out = supportedBy(all);
-    expect(itemWith(out, 'Megh Stage')).toContain('border-foreground bg-foreground');
-    expect(itemWith(out, 'Nodi Coffee')).toContain('border-border bg-card');
+    expect(itemWith(out, 'Megh Stage')).toContain('border-border bg-night');
+    expect(itemWith(out, 'Nodi Coffee')).toContain('border-white bg-white');
   });
 
   it('leaves out the card and any group with nobody in it', () => {
@@ -188,15 +188,15 @@ describe('FooterSponsors (N12)', () => {
     expect(tile).toContain(
       'target="_blank" rel="sponsored noopener" aria-label="Nodi Coffee (opens in a new tab)" title="Nodi Coffee"',
     );
-    // On the charcoal band a light tile is white; hover changes the border, never a shadow.
+    // On the night band a light tile is white; hover changes the border, never a shadow.
     expect(tile).toContain('border-white bg-white');
-    expect(tile).toContain('hover:border-[#e6e1d6]');
+    expect(tile).toContain('hover:border-accent-ink');
     expect(tile).not.toContain('shadow');
   });
 
-  it('a dark tile is charcoal with a visible edge; no website means no link', () => {
+  it('a dark tile is the night with a visible edge; no website means no link', () => {
     const out = footerRow(all);
-    expect(itemWith(out, 'Megh Stage')).toContain('border-[#33302a] bg-foreground');
+    expect(itemWith(out, 'Megh Stage')).toContain('border-border bg-night');
     const plain = itemWith(out, 'Tin Tala Café');
     expect(plain).not.toContain('<a ');
     expect(plain).toMatch(/<img [^>]*alt="Tin Tala Café"/);
@@ -216,13 +216,14 @@ describe('PresentedBy (N11, dark-band variant)', () => {
     expect(out).toContain('Presented by</span> <span');
     expect(out).toContain('Kolorob Audio');
     expect(out).toContain(
-      '<span aria-hidden="true" class="font-normal text-[#a8a29a]">\u00a0↗</span>',
+      '<span aria-hidden="true" class="font-normal text-muted-foreground">\u00a0↗</span>',
     );
     expect(out).toContain('<span class="sr-only"> (opens in a new tab)</span>');
     // The name is text already, so the logo is decoration; hover lightens the card.
     expect(out).toMatch(/<img [^>]*alt=""/);
     expect(out).toContain('hover:bg-white/10');
-    expect(out).toContain('focus-visible:outline-marigold');
+    // No ring of its own: the global focus outline applies (ADR-100).
+    expect(out).not.toContain('focus-visible:');
   });
 
   it('fits the logo to the 92×32 box inside a 112×48 tile', () => {
@@ -246,10 +247,10 @@ describe('PresentedBy (N11, dark-band variant)', () => {
   });
 
   it('keeps the sponsor’s tile tone on the dark band', () => {
-    // A light logo stays on white; a dark-tone logo sits on charcoal with a faint edge.
+    // A light logo stays on white; a dark-tone logo sits on the night with a faint edge.
     expect(presentedBy(kolorob)).toContain('border-white bg-white');
     const dark = presentedBy(megh);
-    expect(dark).toContain('border-white/15 bg-foreground');
+    expect(dark).toContain('border-white/15 bg-night');
     expect(dark).not.toContain('border-white bg-white');
   });
 });

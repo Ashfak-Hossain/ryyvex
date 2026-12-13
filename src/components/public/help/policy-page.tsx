@@ -42,7 +42,8 @@ export function PolicyPage({
       />
 
       <div className="grid items-start pt-6 lg:grid-cols-[240px_minmax(0,680px)] lg:gap-x-16 lg:pt-10 print:block">
-        <aside className={cn(tocAside, 'print:hidden')}>
+        {/* data-lenis-prevent: the wheel scrolls this list, not the page (Lenis, ADR-100). */}
+        <aside data-lenis-prevent className={cn(tocAside, 'print:hidden')}>
           <p className={cn(overline, 'text-muted-foreground')}>On this page</p>
           <nav aria-label="On this page" data-toc="">
             <ol className="border-l border-border">
@@ -177,7 +178,7 @@ export function ShortVersion({ items }: { items: React.ReactNode[] }) {
       <ul className="flex flex-col gap-3">
         {items.map((item, i) => (
           <li key={i} className="flex gap-3 text-base leading-[1.55]">
-            <span aria-hidden className="mt-2.25 size-1.5 shrink-0 rounded-[1px] bg-marigold" />
+            <span aria-hidden className="mt-2.25 size-1.5 shrink-0 rounded-[1px] bg-primary" />
             <span>{item}</span>
           </li>
         ))}

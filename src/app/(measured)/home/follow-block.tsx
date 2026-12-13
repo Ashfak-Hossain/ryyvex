@@ -30,7 +30,7 @@ export function FollowBlock({ facebookUrl }: { facebookUrl: string }) {
           href={facebookUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex h-13 shrink-0 items-center justify-center gap-2 rounded-[8px] border border-foreground bg-foreground px-6 text-base font-semibold text-background hover:bg-[#33302a]"
+          className="inline-flex h-13 shrink-0 items-center justify-center gap-2 rounded-[8px] bg-primary px-6 text-base font-semibold text-primary-foreground hover:bg-primary-hover"
         >
           <FacebookIcon />
           {t('followFacebook')}

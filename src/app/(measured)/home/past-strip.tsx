@@ -63,10 +63,10 @@ export function PastStrip({ events }: { events: HomeEvent[] }) {
                     width={1200}
                     height={630}
                     sizes="(min-width: 1440px) 316px, (min-width: 1024px) 22vw, 240px"
-                    className="aspect-1200/630 w-full rounded-[8px] border border-border bg-[#e3ddd1] object-cover"
+                    className="aspect-1200/630 w-full rounded-[8px] border border-border bg-surface-raised object-cover"
                   />
                 ) : (
-                  <div className="aspect-1200/630 w-full rounded-[8px] border border-border bg-[#e3ddd1]" />
+                  <div className="aspect-1200/630 w-full rounded-[8px] border border-border bg-surface-raised" />
                 )}
                 <span className="text-base leading-[1.3] font-semibold text-pretty">
                   {event.title}

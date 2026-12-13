@@ -83,7 +83,7 @@ export function Countdown({
         aria-hidden
         className={cn(
           'font-mono text-4xl leading-none font-semibold tabular',
-          left <= 0 ? 'text-[#a32e1e]' : left <= WARN_MS ? 'text-[#a65b00]' : 'text-foreground',
+          left <= 0 ? 'text-danger-ink' : left <= WARN_MS ? 'text-warning-ink' : 'text-foreground',
         )}
       >
         {/* Read, not copied: Bangla digits on /bn. */}
@@ -96,7 +96,7 @@ export function Countdown({
           : t('timeUpLive')}
       </span>
       {left <= 0 ? (
-        <span className="text-sm font-semibold text-[#a32e1e]">{t('timeUp')}</span>
+        <span className="text-sm font-semibold text-danger-ink">{t('timeUp')}</span>
       ) : null}
     </span>
   );

@@ -72,14 +72,11 @@ export function EventCard({
       data-testid="event-card"
       className={cn(
         'flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card text-foreground shadow-sm transition-[border-color,box-shadow] hover:border-border-strong hover:shadow-md',
-        // ADR-031's ring: marigold, with a charcoal ring filling the offset
-        // so it still reads at 3:1 on the light page.
-        'focus-visible:shadow-[0_0_0_2px_var(--foreground)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marigold',
         wide && 'lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-stretch',
       )}
     >
       {/* The card clips the cover, so it has no radius of its own. */}
-      <div className="aspect-1200/630 w-full shrink-0 bg-[#e3ddd1]">
+      <div className="aspect-1200/630 w-full shrink-0 bg-surface-raised">
         {coverUrl ? (
           <Image
             src={coverUrl}

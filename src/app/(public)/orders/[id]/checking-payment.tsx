@@ -47,7 +47,7 @@ export function CheckingPayment({
     <>
       <section className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4 lg:p-5">
         <h2 className="font-heading text-xl font-semibold">{t('checkingTitle')}</h2>
-        <p className="text-sm leading-relaxed text-[#4a4640]">
+        <p className="text-sm leading-relaxed text-soft">
           {t('checkingBody', { name: firstName, promise: slaText })}
         </p>
         <dl
@@ -89,7 +89,7 @@ export function CheckingPayment({
         </section>
       ) : (
         <section className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
-          <p className="text-sm leading-relaxed text-[#4a4640]">
+          <p className="text-sm leading-relaxed text-soft">
             {t.rich('wrongDetails', {
               contact: contactEmail ? 'email' : 'none',
               address: contactEmail ?? '',

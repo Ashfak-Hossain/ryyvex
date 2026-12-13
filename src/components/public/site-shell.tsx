@@ -10,16 +10,17 @@ import { cn } from '@/lib/utils';
 import type { SiteSettings } from '@/server/services/settings.service';
 import { BrandLogo } from '@/components/brand';
 import { PersonIcon } from './chrome-icons';
+import { FooterArt } from './footer-art';
 import { MobileMenu } from './mobile-menu';
 import { HeaderFrame, SiteNavLinks } from './site-nav';
+import { SmoothScroll } from './smooth-scroll';
 
 type FooterSettings = Pick<SiteSettings, 'facebookPageUrl' | 'supportEmail'>;
 
 /**
- * Public site chrome (Canvas 6: N1–N4, N12). The header is charcoal on the
- * home page and light everywhere else; `HeaderFrame` sets the tone from the
- * path and the server-rendered parts follow it with `group-data-[tone=dark]:`.
- * `.site-chrome` scopes the ADR-031 focus ring (globals.css).
+ * Public site chrome (Canvas 6: N1–N4, N12; ADR-100's dark look). The header
+ * is clear at the top and glass once the page scrolls (`HeaderFrame`); the
+ * footer is the night band with the engraved concert under its links.
  */
 export function SiteShell({
   children,
@@ -46,7 +47,8 @@ export function SiteShell({
 }) {
   const account = accountLink(Boolean(session));
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="relative flex min-h-screen flex-col">
+      <SmoothScroll />
       <SiteHeader
         cta={cta ?? null}
         hasUpcoming={hasUpcoming}
@@ -60,11 +62,18 @@ export function SiteShell({
   );
 }
 
-/** N3: the one marigold action. Rendered only when the featured event is buyable, never disabled. */
+/**
+ * N3: the one accent action. Rendered only when the featured event is
+ * buyable, never disabled. Brand purple on every event (ADR-100).
+ */
 const getTickets =
-  'inline-flex h-11 items-center rounded-[8px] border border-foreground bg-marigold font-semibold text-foreground hover:bg-[#e2962c]';
+  'inline-flex h-11 items-center rounded-[10px] bg-cta font-semibold text-cta-foreground transition-colors hover:bg-cta-hover';
 
-/** N1: 72px (60 on phones), sticky, one row: brand · links · account · Get tickets. */
+/**
+ * N1: 72px (60 on phones), sticky, one row: brand · links · account · Get
+ * tickets. Clear over the page at the top; glass (night at 72%, blurred,
+ * with a border) once it scrolls (ADR-100).
+ */
 export function SiteHeader({
   cta,
   hasUpcoming = false,
@@ -81,22 +90,19 @@ export function SiteHeader({
   const t = useTranslations('shell');
   const register = cta ? `/events/${cta.slug}/register` : null;
   return (
-    <HeaderFrame className="site-chrome group sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur data-[tone=dark]:border-[#33302a] data-[tone=dark]:bg-[#1c1a17] print:hidden">
+    <HeaderFrame className="sticky top-0 z-30 border-b border-border bg-night/72 transition-[background-color,border-color] duration-300 not-data-at-top:backdrop-blur-[14px] not-data-at-top:backdrop-saturate-[1.4] data-at-top:border-transparent data-at-top:bg-background print:hidden">
       <div className="mx-auto flex h-15 max-w-360 items-center justify-between gap-4 px-4 lg:h-18 lg:px-16">
         <Link href="/" aria-label={t('home')} className="flex min-h-11 items-center">
-          {/* ADR-097: a black tile, the same on the light and dark headers. */}
-          <BrandLogo className="h-9 lg:h-10" height={40} />
+          {/* ADR-100: screen drops the black tile into the dark; the pixels stay the client's. */}
+          <BrandLogo className="h-9 mix-blend-screen lg:h-10" height={40} />
         </Link>
 
         <nav aria-label={t('site')} className="hidden items-center gap-1 lg:flex">
           <SiteNavLinks />
-          <span
-            aria-hidden="true"
-            className="mx-3 h-6 w-px bg-border group-data-[tone=dark]:bg-[#33302a]"
-          />
+          <span aria-hidden="true" className="mx-3 h-6 w-px bg-border" />
           <Link
             href={account.href}
-            className="inline-flex h-11 items-center gap-2 rounded-[8px] px-3 text-base text-muted-foreground group-data-[tone=dark]:text-[#c9c3b7] hover:bg-wash"
+            className="inline-flex h-11 items-center gap-2 rounded-[8px] px-3 text-[15px] font-medium text-soft transition-colors hover:text-foreground"
           >
             {account.signedIn ? <PersonIcon /> : null}
             {t(account.key)}
@@ -128,11 +134,12 @@ export function SiteHeader({
 }
 
 const footerLink =
-  'flex min-h-11 items-center text-base text-[#e6e1d6] hover:text-[#fbfaf8] hover:underline';
+  'flex min-h-11 items-center text-[15px] text-soft transition-colors hover:text-accent-ink hover:underline';
 
 /**
- * N12: charcoal band — brand, blurb and the trust line; three named link
- * groups; the sponsor row (when there is one); then © and the legal links.
+ * N12 in ADR-100's night: brand, blurb and the trust line; three named link
+ * groups; the sponsor row (when there is one); then the engraved concert
+ * (FooterArt), with © and the legal links laid over its foot.
  * Phones: the brand takes a full row above two columns.
  */
 export function SiteFooter({
@@ -153,15 +160,17 @@ export function SiteFooter({
   const supportEmail = settings.supportEmail;
   const year = formatInTimeZone(new Date(), DHAKA_TZ, 'yyyy');
   return (
-    <footer className="site-chrome bg-foreground text-[#c9c3b7] print:hidden">
-      <div className="mx-auto flex max-w-360 flex-col gap-8 px-4 pt-12 pb-6 lg:gap-10 lg:px-16 lg:pt-16">
+    <footer className="@container mt-16 border-t border-surface-raised bg-night text-muted-foreground lg:mt-24 print:hidden">
+      <div className="mx-auto flex max-w-360 flex-col gap-8 px-4 pt-12 lg:gap-10 lg:px-16 lg:pt-20">
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,2fr)_minmax(0,2fr)_minmax(0,3fr)] lg:gap-x-10">
           <div className="col-span-2 flex flex-col gap-4 lg:col-span-1">
             <span className="flex">
-              <BrandLogo className="h-10 lg:h-12" height={48} title="Ryyvex" />
+              <BrandLogo className="h-12 mix-blend-screen lg:h-16" height={64} title="Ryyvex" />
             </span>
-            <p className="max-w-90 text-base leading-[1.6]">{t('blurb')}</p>
-            <p className="text-sm text-[#a8a29a]">{t('trust')}</p>
+            <p className="max-w-95 font-heading text-xl leading-[1.35] font-semibold text-foreground lg:text-2xl">
+              {t('blurb')}
+            </p>
+            <p className="text-sm">{t('trust')}</p>
           </div>
 
           <FooterNav id="footer-tickets" title={t('tickets')}>
@@ -211,17 +220,19 @@ export function SiteFooter({
         </div>
 
         {sponsorRow}
+      </div>
 
-        <div className="flex flex-col items-start justify-between gap-x-6 gap-y-2 border-t border-[#33302a] pt-5 text-sm text-[#a8a29a] lg:flex-row lg:items-center">
+      <FooterArt>
+        <div className="mx-auto flex max-w-360 flex-col items-start justify-between gap-x-6 gap-y-1 px-4 pt-7 pb-4 text-sm text-soft lg:flex-row lg:items-center lg:px-16">
           <span>{t('copyright', { year: locale === 'bn' ? toBanglaDigits(year) : year })}</span>
           <nav aria-label={t('legal')} className="flex flex-wrap gap-x-5 gap-y-1">
             <LegalLink href="/terms">{t('terms')}</LegalLink>
             <LegalLink href="/privacy">{t('privacy')}</LegalLink>
             <LegalLink href="/refund">{t('refund')}</LegalLink>
           </nav>
-          {bangla ? <LanguageSwitch className="text-[#e6e1d6]" /> : null}
+          {bangla ? <LanguageSwitch className="text-soft" /> : null}
         </div>
-      </div>
+      </FooterArt>
     </footer>
   );
 }
@@ -247,7 +258,7 @@ function FooterNav({
       {/* font-sans: the base layer sets every h2 in Archivo; this is an overline. */}
       <h2
         id={id}
-        className="mb-2 font-sans text-xs font-medium tracking-[0.14em] text-[#a8a29a] uppercase"
+        className="mb-2 font-sans text-xs font-semibold tracking-[0.16em] text-muted-foreground uppercase"
       >
         {title}
       </h2>
@@ -260,7 +271,7 @@ function LegalLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <Link
       href={href}
-      className="inline-flex min-h-11 items-center text-[#c9c3b7] hover:text-[#fbfaf8] hover:underline"
+      className="inline-flex min-h-11 items-center text-soft transition-colors hover:text-accent-ink hover:underline"
     >
       {children}
     </Link>

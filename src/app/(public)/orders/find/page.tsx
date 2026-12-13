@@ -21,7 +21,7 @@ export default function FindOrderPage() {
         <h1 className="font-heading text-[28px] leading-tight font-bold tracking-[-0.02em]">
           Find my order
         </h1>
-        <p className="text-[15px] leading-relaxed text-[#4a4640]">
+        <p className="text-[15px] leading-relaxed text-soft">
           Closed the page before paying? Enter your order reference and the mobile number you
           registered with, and we&apos;ll take you straight back to it.
         </p>

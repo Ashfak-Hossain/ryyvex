@@ -28,13 +28,6 @@ export function isPublicNavActive(item: PublicNavItem, address: string): boolean
   return pathname === item.href;
 }
 
-export type HeaderTone = 'dark' | 'light';
-
-/** The charcoal header runs into the home page's dark hero; every other page is light. */
-export function headerTone(pathname: string): HeaderTone {
-  return localeFromPath(pathname).path === '/' ? 'dark' : 'light';
-}
-
 /**
  * What the chrome's "Get tickets" needs about the featured event (N3). Only
  * present while that event is buyable; the phone menu also names it.

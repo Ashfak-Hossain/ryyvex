@@ -175,9 +175,9 @@ export function TurnstileWidget({
               sitekey: siteKey,
               action,
               appearance: 'interaction-only',
-              // The site is light-only (ADR-008); 'auto' would follow a
-              // dark OS into a dark box on a light form.
-              theme: 'light',
+              // The page's theme, not the OS's ('auto' would put a dark box
+              // on the light admin form): the public site is dark (ADR-100).
+              theme: container.current.closest('[data-theme="dark"]') ? 'dark' : 'light',
               // 'normal' is a fixed 300 px; a 320 px phone leaves less.
               size: container.current.clientWidth < 300 ? 'compact' : 'normal',
               'refresh-expired': 'auto',

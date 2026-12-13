@@ -55,7 +55,7 @@ export function HowItWorks({ verificationPromise }: { verificationPromise: strin
                   screen reader, whatever the browser does with list numbering. */}
               <span
                 aria-hidden="true"
-                className="flex size-9 items-center justify-center rounded-full bg-foreground font-heading text-base font-semibold text-background"
+                className="flex size-9 items-center justify-center rounded-full bg-primary font-heading text-base font-semibold text-primary-foreground"
               >
                 {groupDigits(i + 1, locale)}
               </span>

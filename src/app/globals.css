@@ -1,12 +1,22 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
+/* Lenis's own rules (ADR-100), from the pinned package so they never drift. */
+@import 'lenis/dist/lenis.css';
+
+/* `dark:` follows the theme the page sets (ADR-100), not the OS: the public
+   site is always dark and the admin always light, whatever the visitor's
+   system says. Tailwind's default is prefers-color-scheme. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /*
  * Design tokens — from the design system canvas (S1–S3), see
- * notes/design/TOKENS.md. Light theme only in v1 (ADR-008): charcoal ink,
- * marigold accent, warm neutrals. Values are hex on purpose so they match
- * the canvas byte-for-byte.
+ * notes/design/TOKENS.md. Two sets: the light one on :root (charcoal ink,
+ * marigold accent, warm neutrals) is the admin's and the door's; the dark
+ * one under [data-theme='dark'] is the public site's (ADR-100). Components
+ * name a role (text-soft, bg-cta, text-success-ink), never a hex, so one
+ * class reads right in both. Values are hex on purpose so they match the
+ * canvases byte-for-byte.
  */
 
 @theme inline {
@@ -50,6 +60,31 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-night: var(--night);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-soft: var(--soft);
+  --color-control: var(--control);
+  --color-focus: var(--focus);
+  --color-primary-hover: var(--primary-hover);
+  --color-cta: var(--cta);
+  --color-cta-foreground: var(--cta-foreground);
+  --color-cta-border: var(--cta-border);
+  --color-cta-hover: var(--cta-hover);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-ink: var(--success-ink);
+  --color-success-border: var(--success-border);
+  --color-warning-ink: var(--warning-ink);
+  --color-warning-border: var(--warning-border);
+  --color-danger-ink: var(--danger-ink);
+  --color-danger-border: var(--danger-border);
+  --color-info-ink: var(--info-ink);
+  --color-info-border: var(--info-border);
+  --color-neutral-ink: var(--neutral-ink);
+  --color-neutral-border: var(--neutral-border);
+  --color-track: var(--track);
   --color-success: var(--success);
   --color-success-tint: var(--success-tint);
   --color-warning: var(--warning);
@@ -113,6 +148,40 @@
   --info: #1d4e89;
   --info-tint: #e7eff9;
 
+  /* Roles (V1a): today's light values, named so a component can say what a
+     colour is for and the dark set can answer differently. */
+  --night: #14120f;
+  --surface: #ffffff;
+  --surface-raised: #e3ddd1;
+  --soft: #4a4640;
+  --control: #c9c3b7;
+  --focus: #eda43c;
+  --primary-hover: #33302a;
+  --cta: #eda43c;
+  --cta-foreground: #1c1a17;
+  --cta-border: #1c1a17;
+  --cta-hover: #e2962c;
+  --destructive-foreground: #ffffff;
+  --destructive-hover: #911d17;
+  --success-foreground: #ffffff;
+  --success-ink: #17603b;
+  --success-border: #bfe0cd;
+  --warning-ink: #7a4600;
+  --warning-border: #e8c48a;
+  --danger-ink: #8e1e17;
+  --danger-border: #efc4c0;
+  --info-ink: #194673;
+  --info-border: #c3d6ec;
+  --neutral-ink: #5c574c;
+  --neutral-border: #ddd8ce;
+  --track: #edeae3;
+  --disabled-ink: #a8a29a;
+  /* S7 chips that have no shared role */
+  --chip-neutral-strong-bg: #e8e4db;
+  --chip-warning-bg: #fdf3e0;
+  --chip-warning-border: #f0d9ac;
+  --chip-warning-ink: #5c4514;
+
   /* Radius (S3): cards 12 · buttons ~10 · inputs ~7 · chips full */
   --radius: 0.75rem;
 
@@ -140,6 +209,89 @@
 }
 
 /*
+ * ADR-100: the public site's Neon Dark, from the logo's purple. RootDocument
+ * sets data-theme="dark" on the (measured), (public) and 404 roots only; the
+ * admin and the door keep the light set above. The contrast of every pair
+ * that carries text is checked by tests/unit/theme-tokens.test.ts.
+ */
+[data-theme='dark'] {
+  color-scheme: dark;
+  /* Inter for text (next/font, root-document.tsx); Archivo stays for display. */
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  --background: #0b0a10;
+  --foreground: #f5f3fa;
+  --card: #15131d;
+  --card-foreground: #f5f3fa;
+  --popover: #15131d;
+  --popover-foreground: #f5f3fa;
+  --secondary: #1e1b28;
+  --secondary-foreground: #f5f3fa;
+  --muted: #15131d;
+  --muted-foreground: #a9a3ba;
+  --border: #2c2839;
+  --border-strong: #716a88;
+  --input: #716a88;
+  --primary: #b47aff;
+  --primary-foreground: #14081f;
+  --primary-hover: #c49bff;
+  /* The old "deal" tint (ADR-020) becomes a faint wash of the accent. */
+  --accent: rgb(180 122 255 / 0.12);
+  --accent-foreground: #f5f3fa;
+  --accent-ink: #c9a3ff;
+  --accent-border: rgb(180 122 255 / 0.4);
+  /* Retired (ADR-100). Kept as an alias so a missed class reads as the
+     accent, not as orange; new code uses primary or cta. */
+  --marigold: #b47aff;
+  --ring: #e6ccff;
+  --wash: rgb(245 243 250 / 0.08);
+
+  --night: #07060b;
+  --surface: #15131d;
+  --surface-raised: #1e1b28;
+  --soft: #d9d4e6;
+  --control: #716a88;
+  --focus: #e6ccff;
+  --cta: #b47aff;
+  --cta-foreground: #14081f;
+  --cta-border: #b47aff;
+  --cta-hover: #c49bff;
+
+  --success: #4ad89e;
+  --success-tint: #10281f;
+  --success-foreground: #0b2016;
+  --success-ink: #4ad89e;
+  --success-border: #1f5a40;
+  --warning: #ffba52;
+  --warning-tint: #2d2112;
+  --warning-ink: #ffba52;
+  --warning-border: #5c4220;
+  --destructive: #ff8a80;
+  --destructive-tint: #2e1214;
+  --destructive-foreground: #2a0a08;
+  --destructive-hover: #ffa39b;
+  --danger-ink: #ff9f96;
+  --danger-border: #5e2a27;
+  --info: #8ab4ff;
+  --info-tint: #12203a;
+  --info-ink: #a8c7ff;
+  --info-border: #2a3f66;
+  --neutral-ink: #d9d4e6;
+  --neutral-border: #2c2839;
+  --track: #2c2839;
+  --disabled-ink: #716a88;
+  /* ADR-100's pills: sold out #D9D4E6 on #24212E, few left #FFBA52 on #2D2112 */
+  --chip-neutral-strong-bg: #24212e;
+  --chip-warning-bg: #2d2112;
+  --chip-warning-border: #5c4220;
+  --chip-warning-ink: #ffba52;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.55);
+}
+
+/*
  * ADR-061: Bangla pages. Latin letters keep their faces; Bangla letters
  * fall through to Noto Sans Bengali (the browser picks a face per glyph).
  * Vowel signs sit above and below the line, so the text gets more room.
@@ -150,6 +302,10 @@
 }
 :root:lang(bn) body {
   line-height: 1.65;
+}
+/* After the rule above, which it must beat: Inter first on the dark site. */
+[data-theme='dark']:lang(bn) {
+  --font-sans: var(--font-inter), var(--font-bangla), system-ui, sans-serif;
 }
 
 @layer base {
@@ -216,7 +372,7 @@
     margin-top: 0.25em;
   }
   .rich-text blockquote {
-    border-left: 3px solid var(--marigold);
+    border-left: 3px solid var(--cta);
     padding-left: 1em;
     color: var(--muted-foreground);
   }
@@ -240,21 +396,50 @@
   }
 }
 
-/* Print: A4, black on white (B11 check-in sheet); the B12 report keeps its
-   bar and tint colours because they are the data. */
-/* Help & policies (Canvas 5): the design's marigold ring, with a charcoal
-   ring filling the 2px offset — marigold alone is ~2:1 on these light
-   surfaces, under the 3:1 a focus indicator needs (WCAG 1.4.11). Canvas 6
-   extends the same ring to the site chrome (header, footer, phone menu) and
-   the home page. It owns box-shadow, so nothing in these scopes may draw a
-   state with box-shadow on a focusable element — the active nav underline
-   is a pseudo-element for that reason. */
-.help-page :focus-visible,
-.site-chrome :focus-visible,
-.home-page :focus-visible {
-  outline: 3px solid var(--marigold);
+/* ADR-100 (replacing ADR-031's marigold ring): one focus ring for the whole
+   public site, a 3px #E6CCFF outline 2px out. It passes WCAG 1.4.11's 3:1 on
+   every surface it can sit on (13.6:1 on the ground; see theme-tokens.test).
+   Unlayered on purpose, so it wins over any utility that removes outlines. */
+[data-theme='dark'] :focus-visible {
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--foreground);
+}
+
+/* ADR-100: motion stops when the reader asks for less. Every animation and
+   transition on the public site has this still; scripts follow the same
+   query live (Lenis never starts, or stops if running; the footer's lights draw nothing,
+   since its picture is the still). */
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='dark'] *,
+  [data-theme='dark'] *::before,
+  [data-theme='dark'] *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The footer art (footer-art.tsx). The plate etches in from the stage the
+   first time it scrolls into view; "armed" is set only while it is off
+   screen, so nothing visible is ever hidden. Its top fades into the night so
+   the beams' tips melt away. The reduced-motion block above stops the
+   animation, and the script never arms it then. */
+.footer-plate {
+  mask-image: linear-gradient(to bottom, transparent, #000 16%);
+}
+.footer-scene[data-etch='armed'] .footer-plate {
+  clip-path: ellipse(0% 0% at 50% 61%);
+}
+.footer-scene[data-etch='run'] .footer-plate {
+  animation: footer-etch 2.6s cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+@keyframes footer-etch {
+  from {
+    clip-path: ellipse(0% 0% at 50% 61%);
+  }
+  to {
+    clip-path: ellipse(150% 100% at 50% 61%);
+  }
 }
 
 /* K12: the help pages print on A4 with 16/16/18 mm margins; admin sheets
@@ -264,7 +449,80 @@
   margin: 16mm 16mm 18mm;
 }
 
+/* Print: A4, black on white (B11 check-in sheet); the B12 report keeps its
+   bar and tint colours because they are the data. The dark site prints
+   light too: its tokens go back to ink on paper. */
 @media print {
+  /* Paper is white (ADR-100: print keeps black on white). Every colour the
+     dark set changes goes back to its light value, the admin's, which is
+     AA on white; the plain text and grounds go to pure black and white.
+     theme-tokens.test.ts checks nothing dark is left. */
+  [data-theme='dark'] {
+    color-scheme: light;
+    --background: #ffffff;
+    --foreground: #000000;
+    --card: #ffffff;
+    --card-foreground: #000000;
+    --popover: #ffffff;
+    --popover-foreground: #1c1a17;
+    --secondary: #f4f2ed;
+    --secondary-foreground: #1c1a17;
+    --muted: #f4f2ed;
+    --muted-foreground: #333333;
+    --border: #999999;
+    --border-strong: #c9c3b7;
+    --input: #e3dfd7;
+    --primary: #1c1a17;
+    --primary-foreground: #fbfaf8;
+    --primary-hover: #33302a;
+    --accent: #fdf3e0;
+    --accent-foreground: #1c1a17;
+    --accent-ink: #8a5209;
+    --accent-border: #f0d9ac;
+    --marigold: #eda43c;
+    --ring: #1c1a17;
+    --wash: rgb(166 158 145 / 0.16);
+    --night: #ffffff;
+    --surface: #ffffff;
+    --surface-raised: #e3ddd1;
+    --soft: #222222;
+    --control: #c9c3b7;
+    --focus: #eda43c;
+    --cta: #eda43c;
+    --cta-foreground: #1c1a17;
+    --cta-border: #1c1a17;
+    --cta-hover: #e2962c;
+    --success: #1f7a4c;
+    --success-tint: #e8f5ee;
+    --success-foreground: #ffffff;
+    --success-ink: #17603b;
+    --success-border: #bfe0cd;
+    --warning: #a15c00;
+    --warning-tint: #fbebd6;
+    --warning-ink: #7a4600;
+    --warning-border: #e8c48a;
+    --destructive: #b3261e;
+    --destructive-tint: #fceae8;
+    --destructive-foreground: #ffffff;
+    --destructive-hover: #911d17;
+    --danger-ink: #8e1e17;
+    --danger-border: #efc4c0;
+    --info: #1d4e89;
+    --info-tint: #e7eff9;
+    --info-ink: #194673;
+    --info-border: #c3d6ec;
+    --neutral-ink: #5c574c;
+    --neutral-border: #ddd8ce;
+    --track: #edeae3;
+    --disabled-ink: #a8a29a;
+    --chip-neutral-strong-bg: #e8e4db;
+    --chip-warning-bg: #fdf3e0;
+    --chip-warning-border: #f0d9ac;
+    --chip-warning-ink: #5c4514;
+    --shadow-sm: 0 1px 2px rgb(28 26 23 / 0.06);
+    --shadow-md: 0 4px 12px rgb(28 26 23 / 0.08);
+    --shadow-lg: 0 12px 32px rgb(28 26 23 / 0.14);
+  }
   @page {
     size: A4;
     margin: 14mm;

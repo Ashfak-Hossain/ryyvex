@@ -63,7 +63,7 @@ export default async function TicketPage({ params }: Props) {
           <h1 className="font-heading text-2xl leading-tight font-bold tracking-[-0.02em] text-pretty">
             {event.title}
           </h1>
-          <p className="text-[15px] text-[#4a4640] tabular">
+          <p className="text-[15px] text-soft tabular">
             {formatDhakaLong(event.startsAt)} (Dhaka)
             {event.venue ? ` · ${event.venue}` : ''}
           </p>
@@ -119,7 +119,7 @@ export default async function TicketPage({ params }: Props) {
       </article>
 
       {cancelled ? (
-        <p className="text-sm leading-relaxed text-[#4a4640]">
+        <p className="text-sm leading-relaxed text-soft">
           Cancelled by the organizer. Refunds are handled outside the app
           {contact ? (
             <>
@@ -139,7 +139,7 @@ export default async function TicketPage({ params }: Props) {
           lockedAtText={lockedAtText}
         />
       ) : (
-        <p className="text-sm leading-relaxed text-[#4a4640]" data-testid="rename-locked">
+        <p className="text-sm leading-relaxed text-soft" data-testid="rename-locked">
           Names locked{lockedAtText ? ` when registration closed on ${lockedAtText}` : ''}. The door
           list is already printed — if you need a change, message the organizer
           {contact ? (
@@ -160,7 +160,7 @@ export default async function TicketPage({ params }: Props) {
           href={`/tickets/${ticket.code}/pdf`}
           target="_blank"
           rel="noreferrer"
-          className="flex h-11 items-center rounded-lg border border-foreground bg-foreground px-4 text-sm font-semibold text-background hover:bg-[#33302a]"
+          className="flex h-11 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
         >
           Download PDF
         </a>
