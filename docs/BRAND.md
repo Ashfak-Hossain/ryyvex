@@ -3,11 +3,19 @@
 The name and the logo are all rights reserved, like the code: see
 [LICENSE](../LICENSE).
 
-The Ryyvex identity: the client's logo and the site's three colours. The
-logo is the client's PNG, used as it is ([ADR-097](decisions/097-client-logo-png.md)).
-Everything that shows it reads
-[src/lib/brand/marks.ts](../src/lib/brand/marks.ts), so a change there
-reaches the site, the icons, the emails and the share image together.
+The Ryyvex identity: the client's logo, a dark palette taken from its
+purple, and one colour per event. The logo is the client's PNG, used as it
+is ([ADR-097](decisions/097-client-logo-png.md)). The palette, the event
+colours and the motion rules are
+[ADR-100](decisions/100-neon-dark-redesign.md). Everything that shows the
+logo reads [src/lib/brand/marks.ts](../src/lib/brand/marks.ts), so a change
+there reaches the site, the icons, the emails and the share image together.
+
+> **Changing over.** ADR-100 was decided on 2026-12-13. The public site is
+> rebuilt to it in V1a–V1d, so until then the site, the share card and
+> `globals.css` still use the old light palette (charcoal `#1C1A17`, paper
+> `#FBFAF8`, marigold `#EDA43C`). Each part below that is not built yet is
+> marked _(from V1)_. New work follows this page, not the old palette.
 
 ## The logo
 
@@ -29,19 +37,93 @@ by a mask that fades out in the dark gap between the swoosh's glow (which
 ends 540 px from the centre) and the ring (from 565). The logo's own pixels
 are untouched.
 
-Both cuts are black tiles. They sit on light and dark backgrounds alike,
-with slightly rounded corners on the banner.
+Both cuts are black tiles. On the public site's dark ground they are drawn
+with `mix-blend-mode: screen`, so the black adds nothing and the tile
+disappears without an edge _(from V1)_. On a light ground (the admin, the
+emails, the ticket PDF) they keep the tile, with slightly rounded corners
+on the banner.
 
 ## Colours
 
-The site's own palette. The logo's purple is not part of it (the owner
-chose to change only the logo, ADR-097).
+The public site has one theme, dark. There is no light mode and no toggle.
+The admin, the emails and the ticket PDF keep their light look, and print
+is black on white. Contrast is measured on the ground, `#0B0A10`.
 
-| Name     | Hex       | Role                                               |
-| -------- | --------- | -------------------------------------------------- |
-| Charcoal | `#1C1A17` | Ink on paper; the background for dark uses         |
-| Paper    | `#FBFAF8` | Background; ink on charcoal                        |
-| Marigold | `#EDA43C` | The site's accent; the share card's ground (below) |
+| Name        | Hex       | Role                                                           | Contrast               |
+| ----------- | --------- | -------------------------------------------------------------- | ---------------------- |
+| Ground      | `#0B0A10` | Page background                                                | —                      |
+| Night       | `#07060B` | Hero and footer bands                                          | —                      |
+| Surface     | `#15131D` | Cards, panels, the ticket stub                                 | —                      |
+| Text        | `#F5F3FA` | Body text                                                      | 17.9:1                 |
+| Muted       | `#A9A3BA` | Secondary text, labels                                         | 8.1:1 (7.6 on surface) |
+| Accent      | `#B47AFF` | The primary button, the nav underline, the share card's ground | 6.7:1                  |
+| Accent text | `#C9A3FF` | Links, dates, "see all"                                        | 9.5:1                  |
+| On accent   | `#14081F` | Text on the primary button                                     | 6.6:1 on accent        |
+| Border      | `#2C2839` | Card and header edges                                          | decorative             |
+| Control     | `#716A88` | Outlined buttons, inputs                                       | 3.9:1 (3.6 on surface) |
+| Focus       | `#E6CCFF` | The focus ring: 3 px, 2 px out                                 | 13.6:1                 |
+
+Statuses have colours of their own and never borrow the accent: on sale
+`#4AD89E` on `#10281F`, few left `#FFBA52` on `#2D2112`, sold out
+`#D9D4E6` on `#24212E`. The accent is the logo's purple, near enough: it
+is for the one main action on a page, not decoration. Marigold is retired.
+
+## Event colours
+
+Each event has one colour, picked by the admin from a set of swatches;
+violet is the default _(from V1)_. When a cover is uploaded, the server
+finds its dominant colour and preselects the nearest swatch. A swatch is
+four shades, set as CSS variables on the hero:
+
+| Swatch  | Accent `--ev-rgb` | Text `--ev-text` | Deep `--ev-deep` | Ink `--ev-ink` |
+| ------- | ----------------- | ---------------- | ---------------- | -------------- |
+| Violet  | `#B47AFF`         | `#C9A3FF`        | `#1A0D2E`        | `#F3E8FF`      |
+| Crimson | `#FF4D6D`         | `#FF8FA3`        | `#2B0911`        | `#FFE5EA`      |
+| Teal    | `#2DD4BF`         | `#7BE8D8`        | `#04241F`        | `#E0FBF6`      |
+| Amber   | `#FFB020`         | `#FFC966`        | `#2A1A04`        | `#FFF3DA`      |
+
+The last one or two swatches are added with the event colour slice. Every
+swatch must pass, at 4.5:1 or more: its text on `#07060B`, its ink on its
+deep, and `#14081F` on its accent. A unit test checks them all.
+
+**The event colour paints only the hero** (the home hero and the event
+page's title band): the rings and their glow, the poster's ground and
+shadow, the eyebrow and its dot, the chips and the ticket stub's border.
+**It never paints** a button, a link, the nav underline or the focus ring:
+those are brand purple on every event, Get tickets included.
+
+## Type
+
+Inter for text, Archivo for display (headings, the hero title, the
+countdown digits), Noto Sans Bengali for Bangla, Geist Mono where code or
+references are shown. All four load through `next/font`, subset _(Inter
+from V1)_. Today Archivo ExtraBold is also the share card's headline face.
+
+## Motion
+
+Motion adds a little life and never hides content
+([ADR-100](decisions/100-neon-dark-redesign.md)) _(from V1)_:
+
+- **Scrolling:** Lenis smooths the mouse wheel only; touch keeps the
+  phone's own scroll.
+- **Effects that need JavaScript** (the poster tilting with the pointer,
+  the hero flattening on scroll): Motion, through `LazyMotion`.
+- **Reveals on scroll:** CSS only (`animation-timeline: view()`). Without
+  support, the content is simply there.
+- **Canvases** (the hero's rings, the light on the footer art) stop
+  drawing off screen and in a hidden tab.
+- **Reduced motion is a still frame.** With `prefers-reduced-motion`, no
+  Lenis, one drawn frame, no animations or transitions. Every new
+  animation needs its still.
+
+## The footer art
+
+An engraving of a night concert in Dhaka, in violet on black, seen from
+behind the crowd (generated, then picked by the owner). It is drawn over
+the footer's night with `mix-blend-mode: screen`, and a light runs up its
+beams. Served as AVIF and WebP at several widths, loaded lazily near the
+footer, in a box of fixed height (`max(300px, 47.84cqi)`) so nothing moves
+when it arrives _(from V1)_.
 
 ## In code
 
@@ -51,6 +133,9 @@ chose to change only the logo, ADR-097).
   the box with a height class (`h-9`); the width follows. Decorative by
   default: give `title` where the logo is the only label. Shown 36–48 px
   high, where the word is 13–17 px.
+- **Colours:** the tokens live in `src/app/globals.css` as CSS variables
+  and are used through Tailwind's theme, never as hex in a component
+  _(the dark set from V1)_.
 - **App icons:** `src/app/icon.png` (512 px) and `src/app/apple-icon.png`
   (180 px), the badge. The badge's ring runs to the edge, so the manifest's
   maskable icon is a separate file, `public/brand/icon-maskable.png`: the
@@ -58,10 +143,11 @@ chose to change only the logo, ADR-097).
   crop to.
 - **Favicon** (`src/app/favicon.ico`, 16/32/48 px): the badge, downsized.
   At 16 px it reads as a purple ring; the word is lost.
-- **Share image** (`opengraph-image`, ADR-092): a ticket stub. A charcoal
-  ticket, 44 px inside a **marigold ground**, with a perforation 845 px in:
-  the headline on the main part (Archivo ExtraBold, the only place that
-  face is used), and the badge, round, with `ryyvex.org` on the stub.
+- **Share image** (`opengraph-image`, ADR-042): a ticket stub. A surface
+  `#15131D` ticket, 44 px inside an **accent `#B47AFF` ground**, with a
+  perforation 845 px in: the headline on the main part (Archivo ExtraBold),
+  and the badge, round, with `ryyvex.org` on the stub. _(Until V1 it is a
+  charcoal ticket on marigold.)_
 - **Email header** (`public/brand/email-logo-ryyvex-neon.png`,
   `EMAIL_LOGO`): the banner, shown 40 px high and drawn at 3x. A hosted PNG
   because mail apps drop SVG. Its alt text, `Ryyvex`, is what shows with
@@ -91,5 +177,11 @@ and that nothing on the maskable icon falls outside its safe circle.
 - Redraw, recolour, stretch or rotate the logo, or add effects to it.
 - Use the badge where the word must be read under about 200 px; use the
   banner.
-- Put the logo on a coloured ground without its black tile.
+- Put the logo on a coloured ground without its black tile. On the dark
+  ground use `screen`, not a cut-out.
 - Set "RYYVEX" in live text in place of the logo.
+- Use marigold, or any colour outside the tables above.
+- Let an event's colour reach a button, a link or the focus ring.
+- Add an event colour by hand: add a swatch, with its four shades, and let
+  the test check it.
+- Ship an animation without its reduced-motion still.
