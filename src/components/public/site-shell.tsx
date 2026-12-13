@@ -139,7 +139,7 @@ const footerLink =
 /**
  * N12 in ADR-100's night: brand, blurb and the trust line; three named link
  * groups; the sponsor row (when there is one); then the engraved concert
- * (FooterArt), with © and the legal links laid over its foot.
+ * (FooterArt), with © and the legal links laid over its foot (under it below lg).
  * Phones: the brand takes a full row above two columns.
  */
 export function SiteFooter({

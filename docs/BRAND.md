@@ -121,11 +121,18 @@ Motion adds a little life and never hides content
 ## The footer art
 
 An engraving of a night concert in Dhaka, in violet on black, seen from
-behind the crowd (generated, then picked by the owner). It is drawn over
-the footer's night with `mix-blend-mode: screen`, and a light runs up its
-beams. Served as AVIF and WebP at several widths, loaded lazily near the
-footer, in a box of fixed height (`max(300px, 47.84cqi)`) so nothing moves
-when it arrives.
+behind the crowd: the stage between two truss towers, a fan of beams rising
+from each tower and crossing above it, the skyline behind and phones held
+up in the crowd (generated, then picked by the owner; replaced 2026-12-13).
+It is drawn over the footer's night with `mix-blend-mode: screen`, so its
+black must be true black: `pnpm brand:footer-art <art>` maps the paper's
+grain to 0, writes the sizes and cuts the beams-only copy the light runs
+up. Served as AVIF and WebP at several widths, loaded lazily near the
+footer, in a box of fixed height (`max(300px, 42.87cqi)`, the art's
+2986 x 1280 shape) so nothing moves when it arrives. From `lg` the © and
+legal row is one line, laid over the art's foot on a fade to the night.
+Below `lg` it stacks into three lines, taller than the gap under the stage,
+so it sits under the art instead and the stage stays in view.
 
 ## In code
 

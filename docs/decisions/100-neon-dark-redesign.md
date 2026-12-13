@@ -105,7 +105,8 @@ so no slice argues them again.
 - **The footer's art is a raster image:** an engraving of a night concert,
   generated in Ideogram and chosen by the owner. It is served at several
   sizes as AVIF and WebP, loaded lazily near the footer, and given a fixed
-  height (`max(300px, 47.84cqi)`) so nothing shifts when it arrives. The
+  height (`max(300px, 42.87cqi)`; 47.84cqi for the first art, replaced
+  2026-12-13 by a 2986 x 1280 one) so nothing shifts when it arrives. The
   light running up the beams is drawn over it on a canvas, under the same
   reduced-motion and off-screen rules.
 - **The same rules as before still apply:**

@@ -1,6 +1,6 @@
 import { test as base, type BrowserContext } from '@playwright/test';
 
-export { expect, type Page } from '@playwright/test';
+export { expect, type Locator, type Page } from '@playwright/test';
 
 /** Chrome's wording for every CSP block: scripts, images, WebAssembly, frames. */
 const CSP_MESSAGE = /Content Security Policy/;

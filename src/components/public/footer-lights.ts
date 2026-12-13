@@ -1,11 +1,12 @@
-import { FOOTER_ART, coverBottom } from '@/lib/brand/footer-art';
+import { FOOTER_ART, FOOTER_BEAM_ORIGINS, coverBottom } from '@/lib/brand/footer-art';
 
 /**
  * The light on the footer's engraving (ADR-100), drawn on a canvas laid over
  * the <picture> with `mix-blend-mode: screen`. Every effect comes from the
  * picture itself, so nothing drifts off the drawing:
- * - the beams breathe, and a band of light runs up them from the stage,
- *   drawn from a copy of the art holding only the beams' bright lines;
+ * - the beams breathe, and a band of light runs up both fans from their
+ *   origins on the truss towers, drawn from a copy of the art holding only
+ *   the beams' bright lines;
  * - the stage glows, rising and falling;
  * - phone screens found in the picture glow on and off, and now and then
  *   one fires a camera flash.
@@ -17,20 +18,23 @@ import { FOOTER_ART, coverBottom } from '@/lib/brand/footer-art';
  */
 
 const TAU = Math.PI * 2;
-/** Where the beams cross above the stage, and the lit stage opening (fractions of the art). */
-const APEX = [0.4992, 0.474] as const;
-const STAGE = [0.4992, 0.56] as const;
-/** Phone screens in the picture: x, y, size, as fractions of its width/height. */
+/** The lit stage opening (fractions of the art). The beams' origins are shared: FOOTER_BEAM_ORIGINS. */
+const STAGE = [0.5, 0.65] as const;
+/**
+ * Phone screens in the crowd: x, y, size, as fractions of its width (size)
+ * and height. Found in the picture as small near-white blobs below the
+ * stage (the performers, above y 0.72, left out).
+ */
 const PHONES: readonly (readonly [number, number, number])[] = [
-  [0.1278, 0.6533, 0.0088], [0.1595, 0.8534, 0.0064], [0.1935, 0.6307, 0.006], [0.25, 0.639, 0.0064],
-  [0.2989, 0.6223, 0.0056], [0.3233, 0.6457, 0.0072], [0.3546, 0.6541, 0.008], [0.377, 0.6248, 0.004],
-  [0.3962, 0.6399, 0.006], [0.405, 0.624, 0.0056], [0.4243, 0.6491, 0.008], [0.4924, 0.6566, 0.0092],
-  [0.528, 0.6357, 0.0056], [0.5513, 0.6633, 0.01], [0.5533, 0.7261, 0.0176], [0.5954, 0.6466, 0.008],
-  [0.6102, 0.6692, 0.0092], [0.6258, 0.6348, 0.0056], [0.649, 0.629, 0.0056], [0.6679, 0.6374, 0.0076],
-  [0.7079, 0.6281, 0.004], [0.7256, 0.6256, 0.006], [0.7508, 0.6374, 0.006], [0.7676, 0.624, 0.0048],
-  [0.7768, 0.6441, 0.0076], [0.7921, 0.624, 0.004], [0.8101, 0.6265, 0.006], [0.8153, 0.6374, 0.006],
-  [0.855, 0.624, 0.0056], [0.8718, 0.6248, 0.0064], [0.8998, 0.629, 0.0064], [0.9395, 0.7705, 0.0212],
-  [0.9447, 0.6281, 0.006], [0.9483, 0.6901, 0.0128],
+  [0.0276, 0.7711, 0.009], [0.1048, 0.8031, 0.0164], [0.1703, 0.7578, 0.0077], [0.2597, 0.7523, 0.0064],
+  [0.3021, 0.7359, 0.0037], [0.3389, 0.7414, 0.0044], [0.3702, 0.7305, 0.0044], [0.3858, 0.7469, 0.005],
+  [0.4064, 0.7535, 0.0047], [0.4511, 0.75, 0.0044], [0.4948, 0.7543, 0.0054], [0.5179, 0.7414, 0.0037],
+  [0.5332, 0.759, 0.006], [0.5347, 0.8047, 0.0111], [0.5599, 0.7348, 0.0023], [0.5616, 0.7473, 0.0054],
+  [0.571, 0.7645, 0.0067], [0.5815, 0.7379, 0.0033], [0.5963, 0.7348, 0.0033], [0.6085, 0.7402, 0.004],
+  [0.6455, 0.732, 0.0037], [0.6619, 0.7406, 0.0037], [0.6725, 0.7312, 0.003], [0.6773, 0.7305, 0.003],
+  [0.6785, 0.7457, 0.004], [0.6887, 0.7324, 0.0033], [0.6999, 0.732, 0.0037], [0.7036, 0.7414, 0.0037],
+  [0.7291, 0.7309, 0.0033], [0.7398, 0.7316, 0.004], [0.7584, 0.7348, 0.0047], [0.7838, 0.8359, 0.0131],
+  [0.7868, 0.7344, 0.0037], [0.7892, 0.7801, 0.0094], [0.8692, 0.7711, 0.009],
 ];
 
 /** A small seeded generator, so the phones twinkle the same way on every visit. */
@@ -114,9 +118,9 @@ export function startFooterLights(canvas: HTMLCanvasElement): () => void {
     c.globalAlpha = 1;
     const period = 3.6;
     const k = (time % period) / period;
-    const ax = X(APEX[0]);
-    const ay = Y(APEX[1]);
-    const run = k * dh * 0.5;
+    // The far tips sit about 0.48 of the art's height from their origin (0.53
+    // for the faintest): the band, 0.07 either side, leaves them as k reaches 1.
+    const run = k * dh * 0.55;
     const band = dh * 0.07;
     if (fx.width !== W || fx.height !== H) {
       fx.width = W;
@@ -127,15 +131,32 @@ export function startFooterLights(canvas: HTMLCanvasElement): () => void {
       f.setTransform(dpr, 0, 0, dpr, 0, 0);
       f.globalCompositeOperation = 'source-over';
       f.clearRect(0, 0, w, h);
+      // One ring per fan, centred on its origin, into a mask; then the beams
+      // are kept only where the mask is (source-in). The beams are one image,
+      // so a full circle from one tower would also sweep the other fan's base,
+      // half a cycle out of step: a second band, running across its beams.
+      // Each ring fills only its own side, up to the midpoint between towers.
+      // The origins share one height, so the two radii meet at the seam and it
+      // doesn't show (a unit test keeps them sorted and level).
+      f.globalCompositeOperation = 'lighter';
+      const fade = Math.sin(Math.PI * k); // in at the origin, out at the tips
+      const xs = FOOTER_BEAM_ORIGINS.map(([u]) => X(u));
+      FOOTER_BEAM_ORIGINS.forEach(([u, v], i) => {
+        const ax = X(u);
+        const ay = Y(v);
+        const prev = xs[i - 1];
+        const next = xs[i + 1];
+        const left = prev === undefined ? 0 : (prev + ax) / 2;
+        const right = next === undefined ? w : (next + ax) / 2;
+        const ring = f.createRadialGradient(ax, ay, Math.max(0, run - band), ax, ay, run + band);
+        ring.addColorStop(0, 'rgba(0,0,0,0)');
+        ring.addColorStop(0.5, `rgba(0,0,0,${(0.9 * fade).toFixed(3)})`);
+        ring.addColorStop(1, 'rgba(0,0,0,0)');
+        f.fillStyle = ring;
+        f.fillRect(left, 0, right - left, h);
+      });
+      f.globalCompositeOperation = 'source-in';
       f.drawImage(beamImg, dx, dy, dw, dh);
-      f.globalCompositeOperation = 'destination-in';
-      const fade = Math.sin(Math.PI * k); // in at the stage, out at the tips
-      const ring = f.createRadialGradient(ax, ay, Math.max(0, run - band), ax, ay, run + band);
-      ring.addColorStop(0, 'rgba(0,0,0,0)');
-      ring.addColorStop(0.5, `rgba(0,0,0,${(0.9 * fade).toFixed(3)})`);
-      ring.addColorStop(1, 'rgba(0,0,0,0)');
-      f.fillStyle = ring;
-      f.fillRect(0, 0, w, h);
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.drawImage(fx, 0, 0);
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
