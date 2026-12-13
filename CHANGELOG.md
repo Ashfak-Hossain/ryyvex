@@ -19,6 +19,10 @@ detailed history.
   page lists the prices and has one button, "Get tickets on" and the site's
   name, which opens that site in a new tab. Their cards name the site too.
   Nothing about these events can be bought or registered for here.
+- The site, the emails and the policies no longer name a person. The
+  About page, the FAQ, the Terms, the refund policy and the payment,
+  rejected and expired emails say "our team" checks each payment, in
+  English and Bangla. The Terms and the refund policy show the new date.
 
 ### For the organizer
 
@@ -27,6 +31,9 @@ detailed history.
   Its prices are added as display-only rows (name, price, optional note).
   It is left out of check-in, door passes, the verification queue and the
   reports. The setting can only change while the event is a draft.
+- Until an organizer name is first saved in Settings, the site shows
+  "Ryyvex" instead of a person's name. A name already saved there still
+  wins, so check it and save "Ryyvex" if it names a person.
 
 ## [2.0.0] - 2026-12-12
 

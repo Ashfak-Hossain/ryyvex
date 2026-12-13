@@ -7,7 +7,7 @@ describe('slugify', () => {
   });
 
   it('strips punctuation and collapses runs of separators', () => {
-    expect(slugify("Raj's  Launch -- Night!!")).toBe('raj-s-launch-night');
+    expect(slugify("Ryyvex's  Launch -- Night!!")).toBe('ryyvex-s-launch-night');
   });
 
   it('strips accents and trims leading/trailing dashes', () => {

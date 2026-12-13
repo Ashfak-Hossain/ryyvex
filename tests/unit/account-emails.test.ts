@@ -34,8 +34,8 @@ function deps(role: string | null, env: NodeJS.ProcessEnv = PROD_ENV) {
 describe('sendPasswordReset (ADR-038)', () => {
   it('queues the reset for an admin', async () => {
     const d = deps('admin');
-    await sendPasswordReset({ email: 'raj@example.com', url: URL_ }, d);
-    expect(d.sent).toEqual([{ kind: 'password-reset', to: 'raj@example.com', url: URL_ }]);
+    await sendPasswordReset({ email: 'admin@example.com', url: URL_ }, d);
+    expect(d.sent).toEqual([{ kind: 'password-reset', to: 'admin@example.com', url: URL_ }]);
   });
 
   it.each([['buyer'], [null]])(
@@ -50,7 +50,7 @@ describe('sendPasswordReset (ADR-038)', () => {
   it('a queue failure reaches the caller (the page must not say "sent")', async () => {
     const d = deps('admin');
     d.enqueue.mockRejectedValueOnce(new Error('redis down'));
-    await expect(sendPasswordReset({ email: 'raj@example.com', url: URL_ }, d)).rejects.toThrow(
+    await expect(sendPasswordReset({ email: 'admin@example.com', url: URL_ }, d)).rejects.toThrow(
       'redis down',
     );
   });
@@ -72,15 +72,15 @@ describe('sendNewEmailConfirmation (ADR-038)', () => {
 
 describe('the e2e link seam', () => {
   it('keeps the last link only under APP_ENV=test with the flag, once', async () => {
-    await sendPasswordReset({ email: 'Raj@Example.com', url: URL_ }, deps('admin', TEST_ENV));
-    expect(takeExposedAccountLink('password-reset', 'raj@example.com', TEST_ENV)).toBe(URL_);
-    expect(takeExposedAccountLink('password-reset', 'raj@example.com', TEST_ENV)).toBeNull();
+    await sendPasswordReset({ email: 'Admin@Example.com', url: URL_ }, deps('admin', TEST_ENV));
+    expect(takeExposedAccountLink('password-reset', 'admin@example.com', TEST_ENV)).toBe(URL_);
+    expect(takeExposedAccountLink('password-reset', 'admin@example.com', TEST_ENV)).toBeNull();
   });
 
   it('never keeps or shows a link in production, even with the flag set', async () => {
-    await sendPasswordReset({ email: 'raj@example.com', url: URL_ }, deps('admin', PROD_ENV));
-    expect(takeExposedAccountLink('password-reset', 'raj@example.com', TEST_ENV)).toBeNull();
-    expect(takeExposedAccountLink('password-reset', 'raj@example.com', PROD_ENV)).toBeNull();
+    await sendPasswordReset({ email: 'admin@example.com', url: URL_ }, deps('admin', PROD_ENV));
+    expect(takeExposedAccountLink('password-reset', 'admin@example.com', TEST_ENV)).toBeNull();
+    expect(takeExposedAccountLink('password-reset', 'admin@example.com', PROD_ENV)).toBeNull();
   });
 
   it('does not expose a link that was never sent (a buyer address)', async () => {

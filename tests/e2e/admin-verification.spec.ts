@@ -143,7 +143,7 @@ test.describe('verification (B7 → B8) and fulfilment', () => {
     expect(await ics.text()).toContain('BEGIN:VEVENT');
     expect((await page.request.get('/tickets/TKT-NOPE0000')).status()).toBe(404);
 
-    // The rename is in the order's audit trail for Raj.
+    // The rename is in the order's audit trail for the admin.
     await page.goto(orderAdminUrl);
     await expect(page.getByText('ticket.renamed')).toBeVisible();
     await expect(page.getByText(/Nusrat Jahan → Farhana Rahman/)).toBeVisible();

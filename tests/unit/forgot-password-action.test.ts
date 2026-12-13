@@ -41,34 +41,34 @@ beforeEach(() => {
 describe('forgot password: human check (ADR-048)', () => {
   it('a refused check keeps the address and sends nothing — no limiter, no reset', async () => {
     passesHumanCheck.mockResolvedValue(false);
-    const fd = form('raj@example.com');
+    const fd = form('admin@example.com');
     const state = await requestPasswordResetAction({}, fd);
-    expect(state).toEqual({ error: HUMAN_CHECK_FAILED, email: 'raj@example.com' });
+    expect(state).toEqual({ error: HUMAN_CHECK_FAILED, email: 'admin@example.com' });
     expect(passesHumanCheck).toHaveBeenCalledWith(fd, 'password-reset');
     expect(allow).not.toHaveBeenCalled();
     expect(requestPasswordReset).not.toHaveBeenCalled();
   });
 
   it('a passed check goes on to the throttle and the reset as before', async () => {
-    const state = await requestPasswordResetAction({}, form('  Raj@Example.com '));
-    expect(state).toMatchObject({ sentTo: 'raj@example.com' });
+    const state = await requestPasswordResetAction({}, form('  Admin@Example.com '));
+    expect(state).toMatchObject({ sentTo: 'admin@example.com' });
     expect(state.error).toBeUndefined();
     expect(allow).toHaveBeenCalledWith([
       expect.objectContaining({ scope: 'password-reset:ip', subject: '203.0.113.7' }),
-      expect.objectContaining({ scope: 'password-reset:email', subject: 'raj@example.com' }),
+      expect.objectContaining({ scope: 'password-reset:email', subject: 'admin@example.com' }),
     ]);
     expect(requestPasswordReset).toHaveBeenCalledWith(
       expect.objectContaining({
-        body: { email: 'raj@example.com', redirectTo: '/admin/reset-password' },
+        body: { email: 'admin@example.com', redirectTo: '/admin/reset-password' },
       }),
     );
   });
 
   it('a passed check still meets the limiter', async () => {
     allow.mockResolvedValue(false);
-    const state = await requestPasswordResetAction({}, form('raj@example.com'));
+    const state = await requestPasswordResetAction({}, form('admin@example.com'));
     expect(state.error).toMatch(/Too many reset requests/);
-    expect(state.email).toBe('raj@example.com');
+    expect(state.email).toBe('admin@example.com');
     expect(requestPasswordReset).not.toHaveBeenCalled();
   });
 

@@ -42,7 +42,7 @@ function form(extra: Record<string, string> = {}): FormData {
 }
 
 beforeEach(() => {
-  requireAdmin.mockReset().mockResolvedValue({ email: 'raj@example.com', role: 'admin' });
+  requireAdmin.mockReset().mockResolvedValue({ email: 'admin@example.com', role: 'admin' });
   issueComplimentaryTickets.mockReset();
 });
 
@@ -65,7 +65,7 @@ describe('issueComplimentaryTicketsAction', () => {
       guestName: 'Tahmina Akter',
       guestEmail: 'tahmina@dhakapress.com',
       reason: 'Press review',
-      actor: 'raj@example.com',
+      actor: 'admin@example.com',
     });
   });
 

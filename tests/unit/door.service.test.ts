@@ -66,7 +66,7 @@ async function setup(over: Partial<EventRecord> = {}, deps: Pick<DoorServiceDeps
     inventory,
     runInTransaction: db.runInTransaction,
     onTicketsIssued: async () => {},
-  }).approveOrder(order.id, { actor: 'raj@example.com', verifiedTrxId: TRX });
+  }).approveOrder(order.id, { actor: 'admin@example.com', verifiedTrxId: TRX });
 
   const events: EventRecord[] = [
     event({ startsAt: new Date(NOW.getTime() + HOUR), ...over }),
@@ -89,8 +89,8 @@ async function setup(over: Partial<EventRecord> = {}, deps: Pick<DoorServiceDeps
     passCode: () => codes.shift() ?? 'ZZZZZZZZZZZZ',
     ...deps,
   });
-  const gateA = await svc.createPass('ev-1', 'Gate A', 'raj@example.com');
-  const gateB = await svc.createPass('ev-1', 'Gate B', 'raj@example.com');
+  const gateA = await svc.createPass('ev-1', 'Gate A', 'admin@example.com');
+  const gateB = await svc.createPass('ev-1', 'Gate B', 'admin@example.com');
   const ctx = async (code: string): Promise<DoorContext> => {
     const c = await svc.authenticate(code);
     if (!c) throw new Error('pass not active');
@@ -125,7 +125,7 @@ describe('doorService.authenticate', () => {
     expect(await svc.authenticate(CODE_A)).toBeNull();
     clock.at = new Date(NOW.getTime() + 5_000);
 
-    await svc.revokePass('ev-1', gateA.id, 'raj@example.com');
+    await svc.revokePass('ev-1', gateA.id, 'admin@example.com');
     expect(await svc.authenticate(CODE_A)).toBeNull();
   });
 
@@ -260,7 +260,7 @@ describe('doorService.scan', () => {
   it('refuses a scan whose pass was revoked while it was in flight', async () => {
     const { svc, db, ctx, tickets, gateA } = await setup();
     const signedIn = await ctx(CODE_A); // authenticated before the revoke
-    await svc.revokePass('ev-1', gateA.id, 'raj');
+    await svc.revokePass('ev-1', gateA.id, 'admin');
     await expect(svc.scan(signedIn, typed(tickets[0]!.code))).rejects.toBeInstanceOf(
       DoorPassRevokedError,
     );
@@ -477,7 +477,7 @@ describe('doorService undo', () => {
         orderId,
         expectedScanId,
         reason: 'Scanned the wrong one of the group',
-        actor: 'raj@example.com',
+        actor: 'admin@example.com',
       });
     await expect(undo('order-x', shown.scanId)).rejects.toBeInstanceOf(TicketNotFoundError);
     // A stale page: the check-in it showed is not the current one.
@@ -489,7 +489,7 @@ describe('doorService undo', () => {
     expect(db.state.tickets[0]!.checkedInAt).toBeNull();
     expect(db.state.events.at(-1)).toMatchObject({
       action: 'ticket.check_in_undone',
-      actor: 'raj@example.com',
+      actor: 'admin@example.com',
       // Which check-in was taken back: 16:00 Dhaka at Gate A.
       note: `${tickets[0]!.code} (in 4:00 PM · Gate A): Scanned the wrong one of the group`,
     });
@@ -499,13 +499,13 @@ describe('doorService undo', () => {
     const { svc, db, ctx, tickets, gateA } = await setup();
     await svc.scan(await ctx(CODE_A), typed(tickets[0]!.code));
     await svc.scan(await ctx(CODE_A), typed(tickets[1]!.code));
-    await expect(svc.revokeAndUndo('ev-2', gateA.id, 'leak', 'raj')).rejects.toBeInstanceOf(
+    await expect(svc.revokeAndUndo('ev-2', gateA.id, 'leak', 'admin')).rejects.toBeInstanceOf(
       DoorPassNotFoundError,
     );
 
-    expect(await svc.revokeAndUndo('ev-1', gateA.id, 'Posted in a group', 'raj@example.com')).toBe(
-      2,
-    );
+    expect(
+      await svc.revokeAndUndo('ev-1', gateA.id, 'Posted in a group', 'admin@example.com'),
+    ).toBe(2);
     expect(db.state.tickets.every((t) => t.checkedInAt === null)).toBe(true);
     expect(db.state.events.filter((e) => e.action === 'ticket.check_in_undone')).toHaveLength(2);
     expect(await svc.authenticate(CODE_A)).toBeNull();
@@ -530,7 +530,7 @@ describe('doorService undo', () => {
         checkedInAt: new Date(),
       },
     ]);
-    expect(await svc.revokeAndUndo('ev-1', gateA.id, 'leak', 'raj')).toBe(0);
+    expect(await svc.revokeAndUndo('ev-1', gateA.id, 'leak', 'admin')).toBe(0);
     expect(db.state.tickets[0]).toMatchObject({
       checkedInBy: 'Gate B',
       checkedInScanId: byB.scanId,
@@ -542,12 +542,12 @@ describe('doorService passes and status', () => {
   it('makes passes only for a published event whose window has not ended', async () => {
     const { svc, events, clock } = await setup();
     events[0] = { ...events[0]!, status: 'draft' };
-    await expect(svc.createPass('ev-1', 'Gate C', 'raj')).rejects.toMatchObject({
+    await expect(svc.createPass('ev-1', 'Gate C', 'admin')).rejects.toMatchObject({
       reason: 'not_published',
     });
     events[0] = { ...events[0]!, status: 'published' };
     clock.at = new Date(NOW.getTime() + 14 * HOUR);
-    await expect(svc.createPass('ev-1', 'Gate C', 'raj')).rejects.toBeInstanceOf(
+    await expect(svc.createPass('ev-1', 'Gate C', 'admin')).rejects.toBeInstanceOf(
       DoorPassNotAllowedError,
     );
   });
@@ -555,7 +555,7 @@ describe('doorService passes and status', () => {
   it('makes no pass for a listed-only event: it is checked in elsewhere (ADR-098)', async () => {
     const { svc, events } = await setup();
     events[0] = { ...events[0]!, externalTicketUrl: 'https://quicket.com.bd/e/khar-14' };
-    await expect(svc.createPass('ev-1', 'Gate C', 'raj')).rejects.toMatchObject({
+    await expect(svc.createPass('ev-1', 'Gate C', 'admin')).rejects.toMatchObject({
       reason: 'listed',
     });
   });
@@ -578,9 +578,9 @@ describe('doorService passes and status', () => {
       now: () => NOW,
       passCode: () => codes.shift()!,
     });
-    await svc.createPass('ev-1', 'Gate A', 'raj');
-    expect((await svc.createPass('ev-1', 'Gate B', 'raj')).code).toBe(CODE_B);
-    await expect(svc.createPass('ev-1', 'Gate C', 'raj')).rejects.toBeInstanceOf(
+    await svc.createPass('ev-1', 'Gate A', 'admin');
+    expect((await svc.createPass('ev-1', 'Gate B', 'admin')).code).toBe(CODE_B);
+    await expect(svc.createPass('ev-1', 'Gate C', 'admin')).rejects.toBeInstanceOf(
       DoorPassCodeCollisionError,
     );
   });
@@ -950,7 +950,7 @@ describe('doorService and the gate relay (ADR-058)', () => {
     const { relay, told } = fakeRelay();
     const { svc, ctx, tickets, gateA } = await setup({}, { relay });
     const c = await ctx(CODE_A);
-    await svc.revokePass('ev-1', gateA.id, 'raj@example.com');
+    await svc.revokePass('ev-1', gateA.id, 'admin@example.com');
     told.length = 0;
     await expect(svc.scan(c, typed(tickets[0]!.code))).rejects.toBeInstanceOf(DoorPassRevokedError);
     expect(told).toEqual([]);
@@ -968,7 +968,7 @@ describe('doorService and the gate relay (ADR-058)', () => {
       orderId: order.id,
       expectedScanId: second.scanId,
       reason: 'Wrong one',
-      actor: 'raj@example.com',
+      actor: 'admin@example.com',
     });
     expect(told.map((t) => t.message.kind)).toEqual(['in', 'undo', 'in', 'undo']);
     expect(told[1]!.message).toEqual({ kind: 'undo', ticketId: tickets[0]!.id, at: firstIn.at });
@@ -985,14 +985,14 @@ describe('doorService and the gate relay (ADR-058)', () => {
     const a = await svc.scan(await ctx(CODE_A), typed(tickets[0]!.code));
     const b = await svc.scan(await ctx(CODE_A), typed(tickets[1]!.code));
     told.length = 0;
-    await svc.revokeAndUndo('ev-1', gateA.id, 'Posted in a group', 'raj@example.com');
+    await svc.revokeAndUndo('ev-1', gateA.id, 'Posted in a group', 'admin@example.com');
     expect(told.map((t) => t.message)).toEqual([
       { kind: 'revoke', passId: gateA.id, until },
       { kind: 'undo', ticketId: tickets[0]!.id, at: a.at },
       { kind: 'undo', ticketId: tickets[1]!.id, at: b.at },
     ]);
     told.length = 0;
-    await svc.revokePass('ev-1', gateB.id, 'raj@example.com');
+    await svc.revokePass('ev-1', gateB.id, 'admin@example.com');
     expect(told).toEqual([
       { eventId: 'ev-1', message: { kind: 'revoke', passId: gateB.id, until } },
     ]);

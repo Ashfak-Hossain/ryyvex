@@ -213,7 +213,7 @@ export default async function AdminOrderPage({ params, searchParams }: Props) {
             <p className="text-[13px]">Not shown to the guest. No bKash payment.</p>
           </section>
         ) : (
-          /* Tinted: the only column Raj compares against another screen. */
+          /* Tinted: the only column the admin compares against another screen. */
           <Card title="bKash" tinted>
             <Row label="Transaction ID" mono>
               {order.bkashTrxId ?? '—'}

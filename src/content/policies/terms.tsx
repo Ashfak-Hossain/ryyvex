@@ -14,7 +14,7 @@ export const terms: PolicyDoc = {
   contactTitle: 'Questions about these terms?',
   shortVersion: [
     'A ticket admits one named person to one event. The price you see is the price you pay — no added fees.',
-    `Registering holds your tickets for ${HOLD_MINUTES} minutes while you pay by bKash. A person checks every payment before tickets are issued.`,
+    `Registering holds your tickets for ${HOLD_MINUTES} minutes while you pay by bKash. Our team checks every payment before tickets are issued.`,
     `You can change the name on a ticket until registration closes, ${REGISTRATION_CLOSES_DAYS_BEFORE} days before the event.`,
     'Issued tickets are non-refundable, except as the refund policy sets out. Refunds are made by bKash, outside the app.',
     'Our responsibility is limited to the price of the tickets you bought.',
@@ -76,7 +76,7 @@ export const terms: PolicyDoc = {
       body: (
         <p>
           Payment is a bKash transfer to the number shown on your order page, followed by entering
-          the transaction ID (TrxID) and the number you sent from. A person checks each payment
+          the transaction ID (TrxID) and the number you sent from. Our team checks each payment
           against the bKash statement before tickets are issued. Tickets are issued once that check
           has passed; they appear on your order page and are emailed to you.
         </p>
@@ -116,7 +116,7 @@ export const terms: PolicyDoc = {
             the <Link href="/refund#ticket-cancelled">refund policy</Link> describes.
           </p>
           <Callout label="Refunds" title="No refunds through the site">
-            When money is due back, a person sends it by bKash transfer, outside the app.
+            When money is due back, our team sends it by bKash transfer, outside the app.
           </Callout>
         </>
       ),

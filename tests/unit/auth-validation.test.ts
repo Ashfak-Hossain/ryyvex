@@ -4,12 +4,12 @@ import { loginSchema } from '@/lib/validation/auth';
 describe('loginSchema', () => {
   it('accepts valid input and normalises the email', () => {
     const result = loginSchema.safeParse({
-      email: '  Raj@Example.com ',
+      email: '  Admin@Example.com ',
       password: 'correct-horse',
     });
     expect(result.success).toBe(true);
     if (result.success) {
-      expect(result.data.email).toBe('raj@example.com');
+      expect(result.data.email).toBe('admin@example.com');
     }
   });
 
@@ -24,14 +24,14 @@ describe('loginSchema', () => {
   });
 
   it('rejects a password shorter than 8 characters', () => {
-    expect(loginSchema.safeParse({ email: 'raj@example.com', password: 'short' }).success).toBe(
+    expect(loginSchema.safeParse({ email: 'admin@example.com', password: 'short' }).success).toBe(
       false,
     );
   });
 
   it('rejects missing fields', () => {
     expect(loginSchema.safeParse({}).success).toBe(false);
-    expect(loginSchema.safeParse({ email: 'raj@example.com' }).success).toBe(false);
+    expect(loginSchema.safeParse({ email: 'admin@example.com' }).success).toBe(false);
     expect(loginSchema.safeParse({ password: 'correct-horse' }).success).toBe(false);
   });
 

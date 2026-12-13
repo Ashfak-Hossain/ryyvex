@@ -42,7 +42,7 @@ describe('resolveSettings', () => {
       supportPhone: '01712 000000',
       facebookPageUrl: 'https://facebook.com/x',
       verificationPromise: 'usually within 4 hours, always within a day',
-      organizerName: 'Raj',
+      organizerName: 'Ryyvex',
       organizerAddress: null,
       updatedAt: null,
       updatedBy: null,
@@ -52,7 +52,7 @@ describe('resolveSettings', () => {
       bkashReceiveNumber: null,
       supportEmail: null,
       verificationPromise: 'usually within 4 hours, always within a day',
-      organizerName: 'Raj',
+      organizerName: 'Ryyvex',
     });
   });
 
@@ -64,7 +64,7 @@ describe('resolveSettings', () => {
         bkashReceiveNumber: '01999 111222',
         bkashAccountType: 'merchant',
         verificationPromise: 'within the hour',
-        updatedBy: 'raj@example.com',
+        updatedBy: 'admin@example.com',
       }),
       env({
         BKASH_RECEIVE_NUMBER: '01712 345678',
@@ -77,8 +77,8 @@ describe('resolveSettings', () => {
     expect(s.verificationPromise).toBe('within the hour');
     expect(s.supportEmail).toBeNull(); // cleared — env does not creep back
     expect(s.facebookPageUrl).toBeNull();
-    expect(s.organizerName).toBe('Raj'); // required on the form; constant only for a legacy row
-    expect(s.updatedBy).toBe('raj@example.com');
+    expect(s.organizerName).toBe('Ryyvex'); // required on the form; constant only for a legacy row
+    expect(s.updatedBy).toBe('admin@example.com');
     expect(s.updatedAt?.toISOString()).toBe('2026-09-21T10:00:00.000Z');
   });
 });
@@ -94,13 +94,13 @@ describe('formatBdMobile', () => {
 describe('settingsFormSchema', () => {
   const valid = {
     bkashReceiveNumber: '01712-345678',
-    bkashAccountName: ' Rajibul Karim ',
+    bkashAccountName: ' Ryyvex Events ',
     bkashAccountType: 'merchant',
     supportEmail: ' Hello@Example.com ',
     supportPhone: '+880 1912 345678',
     facebookPageUrl: 'https://facebook.com/ryyvex',
     verificationPromise: 'usually within 4 hours',
-    organizerName: 'Raj',
+    organizerName: 'Ryyvex',
     organizerAddress: '',
   };
 
@@ -108,13 +108,13 @@ describe('settingsFormSchema', () => {
     const out = settingsFormSchema.parse(valid);
     expect(out).toEqual({
       bkashReceiveNumber: '01712 345678',
-      bkashAccountName: 'Rajibul Karim',
+      bkashAccountName: 'Ryyvex Events',
       bkashAccountType: 'merchant',
       supportEmail: 'Hello@Example.com',
       supportPhone: '01912 345678',
       facebookPageUrl: 'https://facebook.com/ryyvex',
       verificationPromise: 'usually within 4 hours',
-      organizerName: 'Raj',
+      organizerName: 'Ryyvex',
       organizerAddress: null,
     });
     // Every optional field blank is a valid "none" submission; the two
@@ -123,7 +123,7 @@ describe('settingsFormSchema', () => {
       ...Object.fromEntries(Object.keys(valid).map((k) => [k, ''])),
       bkashAccountType: 'personal',
       verificationPromise: 'within a day',
-      organizerName: 'Raj',
+      organizerName: 'Ryyvex',
     });
     expect(blank.bkashReceiveNumber).toBeNull();
     expect(blank.facebookPageUrl).toBeNull();
@@ -194,10 +194,10 @@ describe('settingsService', () => {
         supportPhone: '',
         facebookPageUrl: '',
         verificationPromise: 'within the hour',
-        organizerName: 'Rajibul',
+        organizerName: 'Ryyvex Live',
         organizerAddress: '',
       }),
-      'raj@example.com',
+      'admin@example.com',
     );
     expect(after).toMatchObject({
       bkashReceiveNumber: '01999 111222',
@@ -205,12 +205,12 @@ describe('settingsService', () => {
       supportEmail: 'hello@example.com',
       supportPhone: null, // blank → none
       verificationPromise: 'within the hour',
-      organizerName: 'Rajibul',
-      updatedBy: 'raj@example.com',
+      organizerName: 'Ryyvex Live',
+      updatedBy: 'admin@example.com',
     });
     expect(repo.upsert).toHaveBeenCalledWith(
       expect.objectContaining({ supportPhone: null, organizerAddress: null }),
-      'raj@example.com',
+      'admin@example.com',
     );
     expect((await svc.get()).bkashReceiveNumber).toBe('01999 111222');
   });

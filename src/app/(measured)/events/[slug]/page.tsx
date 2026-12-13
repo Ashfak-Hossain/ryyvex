@@ -164,7 +164,7 @@ export default async function PublicEventPage({ params }: Props) {
           <>
             <span>{t('namedTickets')}</span>
             <span>{t('bkash')}</span>
-            <span>{t('checkedByPerson')}</span>
+            <span>{t('checkedByTeam')}</span>
           </>
         )}
       </p>

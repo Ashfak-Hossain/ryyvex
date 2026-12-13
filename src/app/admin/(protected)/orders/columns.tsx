@@ -28,7 +28,7 @@ export interface OrderRow {
   matchedField: MatchedField | null;
 }
 
-/** The cell that made this row a hit is tinted, so Raj sees why it matched. */
+/** The cell that made this row a hit is tinted, so the admin sees why it matched. */
 const hit = 'rounded bg-accent px-1 -mx-1';
 
 const col = adminColumnHelper<OrderRow>();

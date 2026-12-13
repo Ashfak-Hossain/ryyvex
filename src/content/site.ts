@@ -27,15 +27,18 @@ export const REFUND_WORKING_DAYS = 3;
 /** Registration (and therefore ticket renaming) closes this many days before the event. */
 export const REGISTRATION_CLOSES_DAYS_BEFORE = 5;
 
-/** How the organizer is addressed in copy — fallback for `settings.organizerName`. */
-export const ORGANIZER_NAME = 'Raj';
+/**
+ * How the organizer is named in copy — fallback for `settings.organizerName`.
+ * The brand, never a person's name: the public site names no individual.
+ */
+export const ORGANIZER_NAME = 'Ryyvex';
 
 /** Reply-time promise on the contact card. */
 export const REPLY_PROMISE = 'replies within a day';
 
 /** "Last updated" per policy page — bump when the wording changes. (About shows none.) */
 export const LAST_UPDATED = {
-  terms: new Date('2026-09-25T00:00:00+06:00'),
+  terms: new Date('2026-12-13T00:00:00+06:00'),
   privacy: new Date('2026-10-15T00:00:00+06:00'),
-  refund: new Date('2026-09-25T00:00:00+06:00'),
+  refund: new Date('2026-12-13T00:00:00+06:00'),
 } as const;

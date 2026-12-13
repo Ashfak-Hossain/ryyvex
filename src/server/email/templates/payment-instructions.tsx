@@ -78,7 +78,7 @@ export function PaymentInstructionsEmail({ v }: { v: EmailView }) {
       </Text>
       <Text style={styles.small}>
         Find the TrxID in the bKash app: History → tap the transaction → TrxID. It is ten letters
-        and numbers. A person checks every payment, {v.verificationPromise}. Stuck? Reply to this
+        and numbers. Our team checks every payment, {v.verificationPromise}. Stuck? Reply to this
         email{v.contactPhone ? ` or message ${v.organizerName} on ${v.contactPhone}` : ''}.
       </Text>
     </EmailLayout>

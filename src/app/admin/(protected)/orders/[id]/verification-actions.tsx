@@ -49,7 +49,7 @@ interface Props {
 
 /**
  * B8 actions bar for a `pending_verification` order. Approve restates the
- * amount, trxID and sender because that trio is what Raj is checking
+ * amount, trxID and sender because that trio is what the admin is checking
  * against the bKash app; Reject requires a reason from the fixed list so
  * the buyer's page and email can be written for him.
  */

@@ -97,7 +97,7 @@ const view: EmailView = {
   bkashNumber: seed.bkashReceiveNumber ?? '01712 345678',
   contactEmail: seed.supportEmail ?? 'support@ryyvex.org',
   contactPhone: seed.supportPhone ?? '01712 345678',
-  bkashAccountName: 'Rajibul Karim',
+  bkashAccountName: 'Ryyvex Events',
   bkashAccountType: seed.bkashAccountType,
   verificationPromise: seed.verificationPromise,
   organizerName: seed.organizerName,

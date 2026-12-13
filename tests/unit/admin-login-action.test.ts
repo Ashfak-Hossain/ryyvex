@@ -37,7 +37,7 @@ const { HUMAN_CHECK_FAILED } = await import('@/lib/human-check');
 function form(extra: Record<string, string> = {}): FormData {
   const f = new FormData();
   for (const [k, v] of Object.entries({
-    email: ' Raj@Example.com ',
+    email: ' Admin@Example.com ',
     password: 'correct horse battery',
     ...extra,
   })) {
@@ -62,7 +62,11 @@ describe('admin sign-in — human check (ADR-048)', () => {
     passesHumanCheck.mockResolvedValue(false);
     const f = form();
     const state = await signInAction({}, f);
-    expect(state).toEqual({ error: HUMAN_CHECK_FAILED, email: ' Raj@Example.com ', refused: true });
+    expect(state).toEqual({
+      error: HUMAN_CHECK_FAILED,
+      email: ' Admin@Example.com ',
+      refused: true,
+    });
     expect(JSON.stringify(state)).not.toContain('correct horse battery');
     expect(passesHumanCheck).toHaveBeenCalledWith(f, 'admin-login');
     expect(allow).not.toHaveBeenCalled();
@@ -82,7 +86,7 @@ describe('admin sign-in — human check (ADR-048)', () => {
   it('a passed check signs in as before and goes to the console', async () => {
     await expect(signInAction({}, form())).rejects.toThrow('redirect /admin');
     expect(signInEmail).toHaveBeenCalledWith({
-      body: { email: 'raj@example.com', password: 'correct horse battery' },
+      body: { email: 'admin@example.com', password: 'correct horse battery' },
       headers: expect.any(Headers),
     });
   });
@@ -102,7 +106,7 @@ describe('admin sign-in — human check (ADR-048)', () => {
   it('wrong credentials keep the generic answer', async () => {
     signInEmail.mockRejectedValue(new APIError('UNAUTHORIZED'));
     const state = await signInAction({}, form());
-    expect(state).toEqual({ error: 'Invalid email or password', email: ' Raj@Example.com ' });
+    expect(state).toEqual({ error: 'Invalid email or password', email: ' Admin@Example.com ' });
   });
 
   it('an infrastructure failure is not disguised as a bad password', async () => {
@@ -119,7 +123,7 @@ describe('admin sign-in — throttle', () => {
   const IP_RULE = { scope: 'admin-login:ip', subject: '203.0.113.7', limit: 10, windowSeconds: 60 };
   const FAILED_RULE = {
     scope: 'admin-login:failed',
-    subject: '203.0.113.7:raj@example.com',
+    subject: '203.0.113.7:admin@example.com',
     limit: 5,
     windowSeconds: 15 * 60,
   };
@@ -153,7 +157,7 @@ describe('admin sign-in — throttle', () => {
     const state = await signInAction({}, form());
     expect(state).toEqual({
       error: 'Too many sign-in attempts. Please wait a few minutes and try again.',
-      email: ' Raj@Example.com ',
+      email: ' Admin@Example.com ',
       refused: true,
     });
     expect(signInEmail).not.toHaveBeenCalled();

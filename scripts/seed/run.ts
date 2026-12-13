@@ -128,7 +128,7 @@ async function main(): Promise<void> {
     await settingsRepository.upsert(
       {
         bkashReceiveNumber: '01712 345678',
-        bkashAccountName: 'Rajibul Karim',
+        bkashAccountName: 'Ryyvex Events',
         bkashAccountType: 'personal',
         supportEmail: 'support@ryyvex.org',
         supportPhone: '01712 345678',

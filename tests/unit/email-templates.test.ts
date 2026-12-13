@@ -82,7 +82,8 @@ function view(over: Partial<EmailView> = {}): EmailView {
     bkashAccountName: null,
     bkashAccountType: 'personal',
     verificationPromise: 'usually within 4 hours',
-    organizerName: 'Raj',
+    // Not the brand: proves the name is read from the settings.
+    organizerName: 'Dhaka Live',
     organizerAddress: null,
     availableNow: 124,
     at: T0,
@@ -122,8 +123,8 @@ describe('email templates', () => {
     expect(joined(r.html)).toContain('Send Money');
     expect(joined(r.html)).toContain('a personal account');
     expect(joined(r.html)).toContain('usually within 4 hours');
-    expect(joined(r.html)).toContain('message Raj on 01712 345678');
-    expect(joined(r.html)).toContain('Raj 01712 345678');
+    expect(joined(r.html)).toContain('message Dhaka Live on 01712 345678');
+    expect(joined(r.html)).toContain('Dhaka Live 01712 345678');
   });
 
   // B14: the bKash wording and the sender follow the settings, not the code.
@@ -134,7 +135,7 @@ describe('email templates', () => {
         order: { ...view().order, status: 'pending_payment' },
         bkashAccountType: 'merchant',
         bkashAccountName: 'Echo Events Ltd',
-        organizerName: 'Rajibul',
+        organizerName: 'Ryyvex Live',
         organizerAddress: 'House 42, Banani, Dhaka',
         verificationPromise: 'within the hour',
       }),
@@ -144,9 +145,9 @@ describe('email templates', () => {
     expect(html).not.toContain('Send Money');
     expect(html).toContain('(Echo Events Ltd)');
     expect(html).toContain('within the hour');
-    expect(html).toContain('message Rajibul on 01712 345678');
+    expect(html).toContain('message Ryyvex Live on 01712 345678');
     expect(html).toContain('House 42, Banani, Dhaka');
-    expect(html).not.toContain('Raj ');
+    expect(html).not.toContain('Dhaka Live');
   });
 
   it('C2 lists every ticket with its code, name (Bengali intact), position and link', async () => {
@@ -236,6 +237,8 @@ describe('email templates', () => {
     expect(joined(r.html)).toContain('No matching credit in the bKash statement');
     expect(joined(r.html)).toContain('No credit of ৳2,400.00 appears for 9AB12CD34E.');
     expect(joined(r.html)).toContain('124 General tickets are still available');
+    // N1: the team, not one person, answers.
+    expect(joined(r.html)).toContain('Talk to our team');
     expect(r.text).toContain('No credit of ৳2,400.00 appears for 9AB12CD34E.');
   });
 
@@ -247,6 +250,7 @@ describe('email templates', () => {
       '৳2,400.00 unpaid',
       '124 General tickets',
       'Do not send it again',
+      'our team will match it',
     ]) {
       expect(joined(r.html)).toContain(s);
     }
@@ -326,7 +330,7 @@ describe('admin account emails (ADR-038)', () => {
     siteUrl: 'https://ryyvex.org',
     contactEmail: 'support@ryyvex.org',
     contactPhone: null,
-    organizerName: 'Raj',
+    organizerName: 'Ryyvex',
     organizerAddress: null,
   };
   const url =
@@ -335,7 +339,7 @@ describe('admin account emails (ADR-038)', () => {
   it('the reset email carries the link, its lifetime and what to do if it was not you', async () => {
     const r = await renderAccountEmail({
       kind: 'password-reset',
-      to: 'raj@example.com',
+      to: 'admin@example.com',
       url,
       ...sender,
       ttlMinutes: 60,
@@ -360,7 +364,7 @@ describe('admin account emails (ADR-038)', () => {
 
     const notice = await renderAccountEmail({
       kind: 'email-change-notice',
-      to: 'raj@example.com',
+      to: 'admin@example.com',
       newEmail: 'new@example.com',
       ...sender,
       ttlMinutes: 60,
@@ -374,7 +378,7 @@ describe('admin account emails (ADR-038)', () => {
   it('escapes an address that tries to inject markup', async () => {
     const notice = await renderAccountEmail({
       kind: 'email-change-notice',
-      to: 'raj@example.com',
+      to: 'admin@example.com',
       newEmail: '<script>x</script>@evil.test',
       ...sender,
       ttlMinutes: 60,

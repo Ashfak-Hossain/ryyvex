@@ -31,7 +31,7 @@ export function organizerContactEmail(env: NodeJS.ProcessEnv = process.env): str
   return raw ? raw : null;
 }
 
-/** Organizer's phone for emails and order pages ("Raj · 01712 345678"). Displayed as typed. */
+/** Organizer's phone for emails and order pages ("Ryyvex · 01712 345678"). Displayed as typed. */
 export function organizerPhone(env: NodeJS.ProcessEnv = process.env): string | null {
   const raw = env.ORGANIZER_PHONE?.trim();
   return raw ? raw : null;

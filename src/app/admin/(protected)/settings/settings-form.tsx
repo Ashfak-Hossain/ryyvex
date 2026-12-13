@@ -66,7 +66,7 @@ export function SettingsForm({ action, defaultValues, saved }: Props) {
             id="bkashAccountName"
             name="bkashAccountName"
             maxLength={ACCOUNT_NAME_MAX}
-            placeholder="Rajibul Karim"
+            placeholder="Ryyvex Events"
             defaultValue={values.bkashAccountName}
             className={invalid('bkashAccountName')}
           />
@@ -121,7 +121,7 @@ export function SettingsForm({ action, defaultValues, saved }: Props) {
         <Field
           label="Support phone"
           htmlFor="supportPhone"
-          hint="Contact card, email footers and the check-in sheet — “message Raj on …”."
+          hint="Contact card, email footers and the check-in sheet — “message Ryyvex on …”."
         >
           <Input
             id="supportPhone"
@@ -154,7 +154,7 @@ export function SettingsForm({ action, defaultValues, saved }: Props) {
           htmlFor="verificationPromise"
           hint={
             <>
-              Appears on the payment page, the FAQ and in the instructions email: “A person checks
+              Appears on the payment page, the FAQ and in the instructions email: “Our team checks
               your transaction — <em>{values.verificationPromise || 'usually within 4 hours'}</em>.”
               Keep it a promise you can keep at 2am.
             </>
@@ -180,7 +180,7 @@ export function SettingsForm({ action, defaultValues, saved }: Props) {
             name="organizerName"
             required
             maxLength={ORGANIZER_NAME_MAX}
-            placeholder="Raj"
+            placeholder="Ryyvex"
             defaultValue={values.organizerName}
             className={invalid('organizerName')}
           />

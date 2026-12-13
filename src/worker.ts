@@ -279,7 +279,7 @@ async function main(): Promise<void> {
       { jobId: job?.id, name: job?.name, attempt: job?.attemptsMade, err },
       throttled ? 'job throttled, will retry' : 'job failed',
     );
-    // Final attempt of an email: leave the trace where Raj will look.
+    // Final attempt of an email: leave the trace where the admin will look.
     const kind = job ? emailKindOf(job.name) : null;
     const data = emailJobData.safeParse(job?.data);
     const orderId = data.success ? data.data.orderId : null;

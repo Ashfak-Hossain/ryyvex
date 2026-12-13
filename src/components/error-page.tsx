@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 /**
  * A8 "something broke". Reassures about money and tickets first, then
  * two ways out. The reference is Next's error `digest` (also printed in
- * the server log), so what the buyer quotes is what Raj can grep for.
+ * the server log), so what the buyer quotes is what the admin can grep for.
  * Plain markup, no hooks: rendered by the client error boundaries and by
  * `global-error.tsx`, which has no layout around it.
  */

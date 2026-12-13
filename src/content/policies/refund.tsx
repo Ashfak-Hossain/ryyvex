@@ -16,7 +16,7 @@ export const refund: PolicyDoc = {
     'Event cancelled: every verified order is refunded in full. You do not need to ask.',
     'Event postponed: your tickets stay valid. If you cannot make the new date, message the organizer before the original date for a full refund.',
     `Payment rejected but the money left your account: it is returned within ${REFUND_WORKING_DAYS} working days.`,
-    'Refunds are sent by a person, by bKash, to the number the payment came from. No fee is deducted.',
+    'Refunds are sent by our team, by bKash, to the number the payment came from. No fee is deducted.',
   ],
   intro: (
     <p>
@@ -31,8 +31,8 @@ export const refund: PolicyDoc = {
       body: (
         <p>
           Nothing was taken by us. If the money did leave your bKash account, send the receipt to
-          the organizer and it will be returned by bKash transfer, by hand, within{' '}
-          {REFUND_WORKING_DAYS} working days.
+          the organizer and it will be returned by bKash transfer within {REFUND_WORKING_DAYS}{' '}
+          working days.
         </p>
       ),
     },
@@ -110,11 +110,11 @@ export const refund: PolicyDoc = {
       body: (
         <>
           <Callout label="Refunds" title="Refunds are not processed in the app">
-            There is no refund button. A person sends the money back by bKash.
+            There is no refund button. Our team sends the money back by bKash.
           </Callout>
           <p>
             Refunds are not processed in the app. They are sent as a bKash transfer to the number
-            the payment came from, by a person, and you get a message when it is done. There is no
+            the payment came from, by our team, and you get a message when it is done. There is no
             fee deducted from a refund.
           </p>
         </>

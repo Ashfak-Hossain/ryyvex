@@ -36,7 +36,7 @@ describe('doorService (Postgres)', () => {
   // The offline fixtures ride a second order: an order holds at most 10.
   const offlineOrderId = randomUUID();
   const OFFLINE_FROM = 7;
-  const ACTOR = 'raj@example.com';
+  const ACTOR = 'admin@example.com';
   // Codes from the unambiguous alphabet: a 4-char tag keeps runs apart.
   const tag = randomUUID()
     .replace(/[^a-hj-km-np-z2-9]/gi, '')

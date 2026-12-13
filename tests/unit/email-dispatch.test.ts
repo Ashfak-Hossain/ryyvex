@@ -21,7 +21,7 @@ const FALLBACK_SETTINGS: SiteSettings = {
   supportPhone: null,
   facebookPageUrl: null,
   verificationPromise: 'usually within 4 hours, always within a day',
-  organizerName: 'Raj',
+  organizerName: 'Ryyvex',
   organizerAddress: null,
   updatedAt: null,
   updatedBy: null,
@@ -116,7 +116,7 @@ describe('after-commit email hooks', () => {
     expect(hooks.created).toEqual([order.id]);
 
     await orders.submitPayment(order.id, { trxId: TRX, senderMsisdn: '+8801712345678' });
-    await fulfilment.approveOrder(order.id, { actor: 'raj@example.com', verifiedTrxId: TRX });
+    await fulfilment.approveOrder(order.id, { actor: 'admin@example.com', verifiedTrxId: TRX });
     expect(hooks.issuedHook).toEqual([order.id]);
 
     const other = await orders.createOrder({
@@ -129,7 +129,10 @@ describe('after-commit email hooks', () => {
       attendeeNames: ['Tanvir Alam'],
     });
     await orders.submitPayment(other.id, { trxId: 'ZZ99ZZ99ZZ', senderMsisdn: '+8801712345678' });
-    await fulfilment.rejectOrder(other.id, { actor: 'raj@example.com', reason: 'duplicate_order' });
+    await fulfilment.rejectOrder(other.id, {
+      actor: 'admin@example.com',
+      reason: 'duplicate_order',
+    });
     expect(hooks.rejectedHook).toEqual([other.id]);
 
     const third = await orders.createOrder({
@@ -200,7 +203,7 @@ describe('emailDispatcher.dispatch', () => {
     expect(sent).toHaveLength(0);
 
     await orders.submitPayment(order.id, { trxId: TRX, senderMsisdn: '+8801712345678' });
-    await fulfilment.approveOrder(order.id, { actor: 'raj@example.com', verifiedTrxId: TRX });
+    await fulfilment.approveOrder(order.id, { actor: 'admin@example.com', verifiedTrxId: TRX });
     await dispatcher.dispatch('tickets-issued', order.id);
     expect(renderPdf).toHaveBeenCalledTimes(1);
     expect(sent[0]?.attachments).toEqual([
@@ -224,7 +227,7 @@ describe('emailDispatcher.dispatch', () => {
       guestName: 'Tahmina Akter',
       guestEmail: 'tahmina@dhakapress.com',
       reason: 'Press',
-      actor: 'raj@example.com',
+      actor: 'admin@example.com',
     });
     expect(hooks.issuedHook).toEqual([order.id]);
     const row = db.state.events.find(
@@ -247,7 +250,7 @@ describe('emailDispatcher.dispatch', () => {
     );
     await orders.submitPayment(order.id, { trxId: TRX, senderMsisdn: '+8801712345678' });
     await fulfilment.rejectOrder(order.id, {
-      actor: 'raj@example.com',
+      actor: 'admin@example.com',
       reason: 'amount_mismatch',
       note: 'You sent ৳2,000.00.',
     });
@@ -359,7 +362,7 @@ describe('after-commit ordering (Invariant 7)', () => {
     seq.length = 0;
     await orders.submitPayment(a.id, { trxId: 'REJ0000001', senderMsisdn: '+8801712345678' });
     seq.length = 0;
-    await fulfilment.rejectOrder(a.id, { actor: 'raj', reason: 'duplicate_order' });
+    await fulfilment.rejectOrder(a.id, { actor: 'admin', reason: 'duplicate_order' });
     expect(seq).toEqual(['commit', 'rejected-hook']);
 
     await mk('B');
@@ -384,15 +387,15 @@ describe('fulfilmentService.resendTicketsEmail', () => {
         asked.push(id);
       },
     });
-    await expect(svc.resendTicketsEmail(order.id, 'raj@example.com')).rejects.toBeInstanceOf(
+    await expect(svc.resendTicketsEmail(order.id, 'admin@example.com')).rejects.toBeInstanceOf(
       OrderStatusConflictError,
     );
     await orders.submitPayment(order.id, { trxId: TRX, senderMsisdn: '+8801712345678' });
-    await svc.approveOrder(order.id, { actor: 'raj@example.com', verifiedTrxId: TRX });
-    await svc.resendTicketsEmail(order.id, 'raj@example.com');
+    await svc.approveOrder(order.id, { actor: 'admin@example.com', verifiedTrxId: TRX });
+    await svc.resendTicketsEmail(order.id, 'admin@example.com');
     expect(asked).toEqual([order.id]);
     expect(db.state.events.at(-1)).toMatchObject({
-      actor: 'raj@example.com',
+      actor: 'admin@example.com',
       action: 'email.resend_requested',
     });
 
@@ -407,7 +410,7 @@ describe('fulfilmentService.resendTicketsEmail', () => {
         throw new Error('redis down');
       },
     });
-    await expect(broken.resendTicketsEmail(order.id, 'raj@example.com')).rejects.toThrow(
+    await expect(broken.resendTicketsEmail(order.id, 'admin@example.com')).rejects.toThrow(
       'redis down',
     );
     // The request is still on record — the audit row went in first.

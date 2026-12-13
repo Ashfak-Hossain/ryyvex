@@ -1,6 +1,7 @@
 import type { CheckInShow } from '@/server/lib/check-in';
 import type { EventRecord } from '@/server/repositories/events.repository';
 import type { SiteSettings } from '@/server/services/settings.service';
+import { ORGANIZER_NAME } from '@/content/site';
 import { formatDhaka, formatDhakaLong } from '@/lib/time';
 import type { CheckInRowData } from './columns';
 
@@ -112,7 +113,11 @@ export function CheckInPrintSheet({ event, rows, total, query, show, asOf, setti
           can change until registration closes — reprint on the day if in doubt.
         </p>
         <p className="shrink-0">
-          ryyvex · {settings.organizerName}
+          ryyvex
+          {/* The organizer is usually the brand itself; don't print it twice. */}
+          {settings.organizerName.trim().toLowerCase() === ORGANIZER_NAME.toLowerCase()
+            ? ''
+            : ` · ${settings.organizerName}`}
           {phone ? ` · ${phone}` : ''}
         </p>
       </footer>

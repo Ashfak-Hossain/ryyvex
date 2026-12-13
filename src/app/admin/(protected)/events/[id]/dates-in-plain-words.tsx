@@ -3,7 +3,7 @@ import { publicVenueLine } from '@/server/lib/venue';
 import { formatDhakaShort } from '@/lib/time';
 
 /**
- * B5 side panel: the three dates that matter, as a sentence, so Raj can sanity
+ * B5 side panel: the three dates that matter, as a sentence, so the admin can sanity
  * check what the form says without decoding four datetime fields.
  */
 function Strong({ children }: { children: React.ReactNode }) {

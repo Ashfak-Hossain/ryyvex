@@ -30,7 +30,7 @@ export const faqItems = (verificationPromise: string): FaqEntry[] => [
     question: 'How long until my tickets arrive?',
     answer: (
       <p>
-        A person checks your bKash transaction against the statement — {verificationPromise}. When
+        Our team checks your bKash transaction against the statement — {verificationPromise}. When
         it matches, the tickets are emailed straight away and your order page updates itself. If
         something is wrong you get an email explaining what to do.
       </p>
@@ -105,7 +105,7 @@ export const faqItems = (verificationPromise: string): FaqEntry[] => [
       <p>
         This is a small operation. bKash is what nearly everyone here already has, it settles
         instantly, and it lets us keep ticket prices where they are instead of adding a card
-        processor&apos;s fee. A person checks each payment, which is also why tickets take a little
+        processor&apos;s fee. Our team checks each payment, which is also why tickets take a little
         while to arrive.
       </p>
     ),

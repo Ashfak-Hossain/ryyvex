@@ -62,7 +62,7 @@ describe('complimentary tickets (Postgres)', () => {
       guestName: 'Tahmina Akter',
       guestEmail: 'tahmina@dhakapress.com',
       reason: 'Press review',
-      actor: 'raj@example.com',
+      actor: 'admin@example.com',
     });
 
   beforeAll(async () => {
@@ -244,7 +244,7 @@ describe('complimentary tickets (Postgres)', () => {
     for (const t of tickets) {
       await fulfilment.cancelTicket(t.id, {
         orderId: order.id,
-        actor: 'raj@example.com',
+        actor: 'admin@example.com',
         reason: 'Guest cannot come',
       });
     }
