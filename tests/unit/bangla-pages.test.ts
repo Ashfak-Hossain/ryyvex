@@ -7,7 +7,7 @@ import { phaseChipLabel } from '@/lib/phase-chip-label';
 import { buildEventMetadata, buildHomeMetadata } from '@/lib/seo';
 import { formatDhakaDate, formatDhakaDayMonth, formatDhakaMonth } from '@/lib/time';
 import { SiteFooter } from '@/components/public/site-shell';
-import { countdownLabel } from '@/app/(measured)/home/countdown';
+import { countdownLabel } from '@/components/public/countdown';
 import { howItWorksSteps } from '@/app/(measured)/home/how-it-works';
 import { useTestLocale } from './setup/intl';
 
@@ -125,7 +125,7 @@ describe('Bangla public pages (ADR-061)', () => {
     );
     expect(html).toContain('সামনের ইভেন্ট');
     expect(html).toContain('সাইন ইন');
-    expect(html).toMatch(/© [০-৯]{4} ryyvex · ঢাকা, বাংলাদেশ/);
+    expect(html).toMatch(/© [০-৯]{4} Ryyvex · ঢাকা, বাংলাদেশ/);
     expect(html).toContain('id="footer-tickets"');
   });
 });

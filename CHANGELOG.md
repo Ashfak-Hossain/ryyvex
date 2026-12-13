@@ -11,6 +11,12 @@ detailed history.
 
 ### For buyers
 
+- Every upcoming event's page counts down to the start ("Starts in 4d 7h
+  8m"), in English and Bangla. On the home page, a sold-out or closed
+  event, or one sold on another site, counts down to its start too. The
+  clock goes once the event starts.
+- The name is written "Ryyvex" everywhere: page titles, search results,
+  the footer, emails and the ticket PDF.
 - The client's own Ryyvex logo, the purple "RYYVEX" with a swoosh, replaces
   the "r" logo on the site, the browser tab and app icons, the share image,
   the ticket emails and the ticket PDF. It shows larger in the header so

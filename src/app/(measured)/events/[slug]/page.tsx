@@ -8,10 +8,11 @@ import { eventsService } from '@/server/container';
 import { EventNotFoundError } from '@/server/lib/errors';
 import { eventListing } from '@/server/lib/event-listing';
 import { offerSummary } from '@/server/lib/event-offer';
-import { eventPhase } from '@/server/lib/event-phase';
+import { eventPhase, startCountdownTarget } from '@/server/lib/event-phase';
 import { MAX_TICKETS_PER_ORDER } from '@/server/lib/order-rules';
 import { formatBDT } from '@/server/lib/money';
 import { publicVenue, publicVenueLine } from '@/server/lib/venue';
+import { Countdown } from '@/components/public/countdown';
 import { PhaseChip } from '@/components/public/phase-chip';
 import { PresentedBy } from '@/components/public/sponsors/presented-by';
 import { JsonLd } from '@/components/json-ld';
@@ -98,6 +99,9 @@ export default async function PublicEventPage({ params }: Props) {
     ? (sponsors.find((s) => s.id === event.presentingSponsorId) ?? null)
     : null;
   const past = phase === 'past';
+  // P7: every upcoming event counts down to its start; at zero the clock
+  // refreshes the page, which then renders as past, without it.
+  const startsIn = startCountdownTarget({ phase, startsAt: event.startsAt, now });
 
   const dateLine = hero('inDhaka', { when: formatDhakaLong(event.startsAt, locale) });
   // The event came through forPublic: a private venue is already gone.
@@ -262,6 +266,15 @@ export default async function PublicEventPage({ params }: Props) {
               </p>
             ) : null}
           </div>
+          {startsIn ? (
+            <div className="pt-1">
+              <Countdown
+                key={startsIn.toISOString()}
+                label={hero('countdownStart')}
+                target={startsIn.toISOString()}
+              />
+            </div>
+          ) : null}
           {presenter ? <PresentedBy sponsor={presenter} /> : null}
         </div>
       </section>

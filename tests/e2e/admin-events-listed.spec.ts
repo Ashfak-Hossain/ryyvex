@@ -97,6 +97,8 @@ test.describe('listed-only events (tickets sold elsewhere)', () => {
     await expect(cta).toHaveAttribute('target', '_blank');
     await expect(cta).toHaveAttribute('rel', 'noopener');
     await expect(page.getByRole('link', { name: /register|buy tickets/i })).toHaveCount(0);
+    // P7: no sale dates here, but the show itself is still counted down to.
+    await expect(page.getByRole('timer')).toHaveAttribute('aria-label', /^Starts in \d+ days/);
 
     const rows = page.getByTestId('listed-ticket-list').filter({ visible: true });
     await expect(rows.getByRole('listitem')).toHaveCount(2);

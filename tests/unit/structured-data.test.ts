@@ -74,7 +74,7 @@ describe('Event JSON-LD (ADR-042)', () => {
         name: 'ICCB Hall 4, Bashundhara, Dhaka',
         address: { addressLocality: 'Dhaka', addressCountry: 'BD' },
       },
-      organizer: { '@type': 'Organization', url: site },
+      organizer: { '@type': 'Organization', name: 'Ryyvex', url: site },
     });
   });
 
@@ -207,7 +207,7 @@ describe('Organization + WebSite JSON-LD', () => {
     expect(org).toMatchObject({
       '@type': 'Organization',
       '@id': `${site}/#organization`,
-      name: 'ryyvex',
+      name: 'Ryyvex',
       logo: `${site}/icon.png`,
       sameAs: ['https://facebook.com/ryyvex'],
       contactPoint: { email: 'support@ryyvex.org', telephone: '01712 345678' },

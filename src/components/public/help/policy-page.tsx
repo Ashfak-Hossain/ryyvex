@@ -29,7 +29,7 @@ export function PolicyPage({
   return (
     <HelpMain>
       <p className="mb-6 hidden border-b border-black pb-2 text-xs print:block">
-        ryyvex · {host}
+        Ryyvex · {host}
         {page.path}
       </p>
       <PolicySwitcher current={doc.key} />

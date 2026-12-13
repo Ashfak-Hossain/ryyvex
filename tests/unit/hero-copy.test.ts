@@ -143,27 +143,27 @@ describe('heroCopy', () => {
     });
   });
 
-  it('sold out: holds can expire, so the sentence says so; no countdown, no price', () => {
+  it('sold out: holds can expire, so the sentence says so; counts to the start, no price', () => {
     const now = at('2026-10-05T06:00:00Z');
     expect(copy({ phase: 'sold_out', availableTotal: 0, now })).toEqual({
       ticketSite: null,
       phaseWord: 'Sold out.',
       sentence:
         'Every ticket for this show has been sold or is held. If a hold expires, tickets come back on sale here.',
-      countdown: null,
+      countdown: { label: 'Starts in', target: event.startsAt },
       priceLabel: null,
       leftLabel: null,
       canBuy: false,
     });
   });
 
-  it('registration closed: when the show starts; no countdown, no price', () => {
+  it('registration closed: when the show starts, counting down to it; no price', () => {
     const now = at('2026-10-14T06:00:00Z');
     expect(copy({ phase: 'closed', availableTotal: 30, now })).toEqual({
       ticketSite: null,
       phaseWord: 'Closed.',
       sentence: 'Registration for this show has closed. It starts Sat 17 Oct, 7:00 PM (Dhaka).',
-      countdown: null,
+      countdown: { label: 'Starts in', target: event.startsAt },
       priceLabel: null,
       leftLabel: null,
       canBuy: false,
@@ -198,6 +198,38 @@ describe('heroCopy', () => {
   it('never counts down to a moment already passed', () => {
     const now = at('2026-10-12T18:00:00Z'); // a minute after the close
     expect(copy({ phase: 'open', now }).countdown).toBeNull();
+    // The start itself, or a moment after it (phase not yet recomputed): no clock.
+    for (const phase of ['closed', 'sold_out', 'listed'] as const) {
+      expect(copy({ phase, now: event.startsAt }).countdown).toBeNull();
+      expect(copy({ phase, now: at('2026-10-17T13:00:01Z') }).countdown).toBeNull();
+    }
+  });
+
+  // P7: the hero always counts to the next moment that matters, and only one.
+  it('counts to the start only once nothing earlier is left to count to', () => {
+    const before = at('2026-10-01T06:00:00Z');
+    const targets = (['not_open', 'open', 'closing_soon'] as const).map(
+      (phase) => copy({ phase, now: at('2026-09-20T06:00:00Z') }).countdown?.label,
+    );
+    expect(targets).toEqual([
+      'Tickets go on sale in',
+      'Registration closes in',
+      'Registration closes in',
+    ]);
+    for (const phase of ['sold_out', 'closed', 'listed'] as const) {
+      expect(copy({ phase, now: before }).countdown).toEqual({
+        label: 'Starts in',
+        target: event.startsAt,
+      });
+    }
+  });
+
+  it('labels the start clock in Bangla on /bn', () => {
+    const now = at('2026-10-14T06:00:00Z');
+    expect(copy({ phase: 'closed', now, locale: 'bn' }).countdown).toEqual({
+      label: 'শুরু হতে বাকি',
+      target: event.startsAt,
+    });
   });
 
   // ADR-055: an event that hides its counts never shows one in the hero.
@@ -246,6 +278,7 @@ describe('heroCopy', () => {
     expect(COUNTDOWN_LABELS).toEqual({
       close: 'Registration closes in',
       open: 'Tickets go on sale in',
+      start: 'Starts in',
     });
   });
 
@@ -259,7 +292,8 @@ describe('heroCopy', () => {
     expect(copy({ phase: 'listed', now, listing, availableTotal: 0 })).toEqual({
       phaseWord: 'Tickets elsewhere.',
       sentence: 'Tickets for this show are sold on quicket.com.bd, not here.',
-      countdown: null,
+      // P7: no sale dates of ours, so the clock counts to the show.
+      countdown: { label: 'Starts in', target: event.startsAt },
       priceLabel: 'From ৳300.00',
       leftLabel: null,
       canBuy: false,

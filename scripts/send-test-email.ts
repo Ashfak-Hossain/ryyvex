@@ -13,7 +13,7 @@ async function main(): Promise<void> {
   const mailer = selectMailer({ ...process.env, MAILER: provider });
   const { messageId } = await mailer.send({
     to,
-    subject: 'ryyvex test email',
+    subject: 'Ryyvex test email',
     html: '<p>If you can read this, the mailer is configured and DKIM is signing.</p>',
     text: 'If you can read this, the mailer is configured and DKIM is signing.',
   });

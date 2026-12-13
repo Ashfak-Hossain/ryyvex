@@ -24,7 +24,7 @@ export function BackupCodesList({ codes }: { codes: string[] }) {
 
   function download() {
     const text = [
-      'ryyvex organizer console: two-factor backup codes',
+      'Ryyvex organizer console: two-factor backup codes',
       'Each code works once. Keep them somewhere safe, away from your phone.',
       '',
       ...codes,

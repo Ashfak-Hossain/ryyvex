@@ -12,7 +12,7 @@ const en = {
     bn: 'বাংলা',
   },
   shell: {
-    home: 'ryyvex, home',
+    home: 'Ryyvex, home',
     site: 'Site',
     getTickets: 'Get tickets',
     myOrders: 'My orders',
@@ -50,7 +50,7 @@ const en = {
     help: 'Help',
     faq: 'FAQ',
     refund: 'Refund policy',
-    copyright: '© {year} ryyvex · Dhaka, Bangladesh',
+    copyright: '© {year} Ryyvex · Dhaka, Bangladesh',
     legal: 'Legal',
     terms: 'Terms of sale',
     privacy: 'Privacy policy',
@@ -59,6 +59,7 @@ const en = {
     eyebrow: 'Next show',
     countdownClose: 'Registration closes in',
     countdownOpen: 'Tickets go on sale in',
+    countdownStart: 'Starts in',
     inDhaka: '{when} (Dhaka)',
     from: 'From {price}',
     fromEarlyBird: 'From {price} · {name}',
@@ -106,14 +107,14 @@ const en = {
     dormantEyebrow: 'Between shows',
     dormantTitle: 'No shows on sale right now.',
     dormantBody:
-      'ryyvex puts on a handful of small live-music nights a year in Dhaka. New shows are posted on Facebook.',
+      'Ryyvex puts on a handful of small live-music nights a year in Dhaka. New shows are posted on Facebook.',
     followFacebook: 'Follow on Facebook',
     newTab: ' (opens in a new tab)',
     seePastArrow: 'See past events →',
     lastShow: 'Last show · {when}',
     followTitle: 'Follow for new shows',
     followBody:
-      'New nights are posted on the ryyvex Facebook page. There is no mailing list to join.',
+      'New nights are posted on the Ryyvex Facebook page. There is no mailing list to join.',
     pastTitle: 'Past events',
     seeAllPast: 'See all past events →',
     upcomingTitle: 'Also upcoming',
@@ -145,7 +146,7 @@ const en = {
   },
   events: {
     metaTitle: 'Upcoming events',
-    metaDescription: 'Every ryyvex show on sale or coming up, soonest first.',
+    metaDescription: 'Every Ryyvex show on sale or coming up, soonest first.',
     eyebrow: 'Upcoming',
     title: 'Upcoming events',
     lead: 'Every show on sale or coming up, soonest first.',
@@ -156,7 +157,7 @@ const en = {
   },
   archive: {
     metaTitle: 'Past events',
-    metaDescription: 'Every ryyvex show so far.',
+    metaDescription: 'Every Ryyvex show so far.',
     eyebrow: 'Archive',
     title: 'Past events',
     /** `n` is `count` formatted for the language; `since` is a year. */
@@ -273,7 +274,7 @@ const en = {
     messageOrganizer: 'Message the organizer',
   },
   seo: {
-    homeTitle: 'ryyvex · Live events and tickets in Dhaka',
+    homeTitle: 'Ryyvex · Live events and tickets in Dhaka',
     tagline: 'Small live-music shows in Dhaka, a few times a year.',
     next: 'Next: {title} — {when}{venue}. {tagline}',
     ticketsFrom: 'tickets from {price}',

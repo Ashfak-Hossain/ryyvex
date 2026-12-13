@@ -203,6 +203,10 @@ flowchart LR
         a012 -.-> a096
         a092 -.-> a097
         a042 -.-> a097
+        a099["`**ADR-099**
+        The name as "Ryyvex"`"]
+        a092 --> a099
+        a097 -.-> a099
     end
 
     subgraph listed ["Listed-only events"]
@@ -383,6 +387,7 @@ flowchart LR
 | 079 | [The measured pages get a root layout of their own](079-separate-root-for-measured-pages.md)                                                          | Accepted                                                                | 2026-10-16 |
 | 097 | [The client's logo, as their PNG: a badge and a banner cut from it](097-client-logo-png.md)                                                           | Accepted                                                                | 2026-12-13 |
 | 098 | [Listed-only events: shown here, tickets sold elsewhere](098-listed-only-events.md)                                                                   | Accepted                                                                | 2026-12-13 |
+| 099 | [The name is written "Ryyvex" wherever a person reads it](099-ryyvex-capitalised.md)                                                                  | Accepted                                                                | 2026-12-13 |
 
 ### Localisation
 
@@ -460,7 +465,7 @@ flowchart LR
 | 087 | [Open source under AGPL-3.0; the name, the logo and event content left out](087-open-source-agpl.md)             | Superseded by [ADR-091](091-rights-reserved.md)                                          | 2026-10-26 |
 | 090 | [Squash merges only: one pull request, one commit on main](090-squash-merges.md)                                 | Accepted                                                                                 | 2026-11-08 |
 | 091 | [All rights reserved again: the repository stays public to be read, not reused](091-rights-reserved.md)          | Accepted                                                                                 | 2026-12-09 |
-| 092 | [The rename to Ryyvex: code and docs first, live resources slice by slice](092-ryyvex-rename.md)                 | Accepted                                                                                 | 2026-12-09 |
+| 092 | [The rename to Ryyvex: code and docs first, live resources slice by slice](092-ryyvex-rename.md)                 | Partly superseded by [ADR-099](099-ryyvex-capitalised.md)                                | 2026-12-09 |
 
 ## Adding an ADR
 

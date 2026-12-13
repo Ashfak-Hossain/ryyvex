@@ -6,7 +6,7 @@ import { publicVenue } from '@/server/lib/venue';
 import type { HomeEvent } from '@/server/services/events.service';
 import { PhaseChip } from '@/components/public/phase-chip';
 import { formatDhakaLong } from '@/lib/time';
-import { Countdown } from './countdown';
+import { Countdown } from '@/components/public/countdown';
 import { BAND_COVER_SIZES, CoverPlaceholder, bandCover } from './cover-placeholder';
 import { LockIcon } from './icons';
 

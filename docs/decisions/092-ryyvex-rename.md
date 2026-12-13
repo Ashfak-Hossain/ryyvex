@@ -2,13 +2,17 @@
 id: ADR-092
 title: 'The rename to Ryyvex: code and docs first, live resources slice by slice'
 date: 2026-12-09
-status: accepted
+status: partly-superseded
 area: Code structure and tooling
 supersedes: []
 extends: [ADR-089, ADR-091]
 ---
 
 # ADR-092 — The rename to Ryyvex: code and docs first, live resources slice by slice
+
+The rule that the name stays lowercase in the UI is replaced by
+[ADR-099](099-ryyvex-capitalised.md): wherever a person reads it, the name
+is "Ryyvex". The rest of the rename's decisions remain in force.
 
 **Context:** The client renamed the product from Echo & Aura to Ryyvex, on
 the new domain ryyvex.org. The old server died after 2026-11-26 and

@@ -47,6 +47,26 @@ export function eventPhase({ event, availableTotal, now }: EventPhaseInput): Eve
   return 'open';
 }
 
+/**
+ * P7: what the event page's "Starts in" clock counts down to. Every
+ * upcoming event gets one, whatever its sale phase (selling, sold out,
+ * closed, or listed on another site): the show starting is news to all of
+ * them. Null once it has started, and never a target behind `now`, which
+ * would count up from zero.
+ */
+export function startCountdownTarget({
+  phase,
+  startsAt,
+  now,
+}: {
+  phase: EventPhase;
+  startsAt: Date;
+  now: Date;
+}): Date | null {
+  if (phase === 'past') return null;
+  return startsAt.getTime() > now.getTime() ? startsAt : null;
+}
+
 /** Availability wording for one ticket row (A2). */
 export type TicketAvailability =
   | { kind: 'left'; count: number }

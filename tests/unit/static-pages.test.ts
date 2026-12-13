@@ -76,7 +76,7 @@ describe('policy content (Canvas 5)', () => {
       expect(page.split(`href="#${s.id}"`).length - 1).toBeGreaterThanOrEqual(2); // TOCs + anchor
       expect(page).toContain(`Copy link to section ${i + 1}`);
     }
-    expect(page).toContain('ryyvex · ryyvex.org/terms'); // the print-only line
+    expect(page).toContain('Ryyvex · ryyvex.org/terms'); // the print-only line
     expect(page.match(/role="note"/g)).toHaveLength(4); // names, door, hold, refunds
   });
 
