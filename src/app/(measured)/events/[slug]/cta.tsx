@@ -18,6 +18,13 @@ interface Props {
   now: Date;
   /** A listed-only event's ticket page and its site's name (ADR-098). */
   ticketSite?: { url: string; host: string } | null;
+  /**
+   * The line under the button. Off in the phone's sticky bar, which must stay
+   * a slim strip (V1b). The page still says it elsewhere: the close time in
+   * the PhaseNotice and the title band's chip, the ticket site in the panel's
+   * footer.
+   */
+  withNote?: boolean;
 }
 
 const disabled =
@@ -38,16 +45,18 @@ export function EventCta({
   facebookUrl,
   now,
   ticketSite = null,
+  withNote = true,
 }: Props) {
   const t = useTranslations('cta');
   const hero = useTranslations('hero');
   const locale = useLocale();
   const inDhaka = (date: Date) => hero('inDhaka', { when: formatDhakaLong(date, locale) });
-  const note = (text: string) => (
-    <p className="text-center text-[13px] leading-snug text-muted-foreground tabular lg:text-left">
-      {text}
-    </p>
-  );
+  const note = (text: string) =>
+    withNote ? (
+      <p className="text-center text-[13px] leading-snug text-muted-foreground tabular lg:text-left">
+        {text}
+      </p>
+    ) : null;
   const secondary = (href: string, label: string, external = false) => (
     <ButtonLink
       href={external ? href : localisedPath(href, locale)}

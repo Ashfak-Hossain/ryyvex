@@ -22,9 +22,23 @@ async function contrastViolations(page: Page) {
   );
 }
 
-const STATIC = ['/', '/events', '/archive', '/faq', '/contact', '/about', '/terms', '/privacy', '/refund', '/orders/find', '/account/sign-in'];
+const STATIC = [
+  '/',
+  '/events',
+  '/archive',
+  '/faq',
+  '/contact',
+  '/about',
+  '/terms',
+  '/privacy',
+  '/refund',
+  '/orders/find',
+  '/account/sign-in',
+];
 
 test.describe('colour contrast on the dark site (axe)', () => {
+  // Full motion on purpose: the scroll reveals (V1b) only move a card, never
+  // fade it, so the frame a reader sees at the fold is the one axe judges.
   for (const locale of ['', '/bn']) {
     test(`static pages${locale || ' (en)'}`, async ({ page }) => {
       const found: string[] = [];
@@ -48,9 +62,15 @@ test.describe('colour contrast on the dark site (axe)', () => {
     await expect(page).toHaveURL(/\/admin\/events\/[0-9a-f-]{36}\/edit$/);
     const slug = await page.getByLabel(/^URL slug/).inputValue();
     const tab = (name: string) =>
-      page.getByRole('navigation', { name: /event sections/i }).getByRole('link', { name }).click();
+      page
+        .getByRole('navigation', { name: /event sections/i })
+        .getByRole('link', { name })
+        .click();
     await tab('Ticket types');
-    await page.getByRole('link', { name: /add ticket type/i }).first().click();
+    await page
+      .getByRole('link', { name: /add ticket type/i })
+      .first()
+      .click();
     await page.getByLabel('Name', { exact: true }).fill('General');
     await page.getByLabel(/^Price/).fill('1200');
     await page.getByLabel('Quantity', { exact: true }).fill('50');
@@ -80,6 +100,74 @@ test.describe('colour contrast on the dark site (axe)', () => {
     await expect(page).toHaveURL(/\/orders\/[0-9a-f-]{36}$/);
     found.push(...(await contrastViolations(page)).map((v) => `order: ${v}`));
 
+    expect(found).toEqual([]);
+  });
+
+  // V1b: the event page's other two faces. A listed event links out from its
+  // panel (ADR-098); a past one is grey, with no panel to act on.
+  test('a listed event page and a past one, in English and Bangla', async ({ page }) => {
+    await signInAsAdmin(page);
+    const stamp = Date.now();
+    const tab = (name: string) =>
+      page
+        .getByRole('navigation', { name: /event sections/i })
+        .getByRole('link', { name })
+        .click();
+
+    await page.goto('/admin/events/new');
+    await page.getByLabel('Title', { exact: true }).fill(`Contrast Listed ${stamp}`);
+    await page
+      .getByLabel('Venue', { exact: true })
+      .fill('Australian International School, 300 Feet');
+    await page.getByLabel(/^Starts at/).fill('2030-12-18T17:30');
+    await page.getByLabel(/tickets sold elsewhere/i).check();
+    await page.getByLabel('Ticket page link').fill('https://www.quicket.com/events/e2e-contrast');
+    await page.getByRole('button', { name: /create event/i }).click();
+    await expect(page).toHaveURL(/\/admin\/events\/[0-9a-f-]{36}\/edit$/);
+    const listed = await page.getByLabel(/^URL slug/).inputValue();
+    await tab('Ticket types');
+    await page
+      .getByRole('link', { name: /add ticket type/i })
+      .first()
+      .click();
+    await page.getByLabel('Name', { exact: true }).fill('Standing');
+    await page.getByLabel(/^Price/).fill('300');
+    await page.getByRole('button', { name: /add ticket type/i }).click();
+    await expect(page).toHaveURL(/tab=ticket-types$/);
+    await tab('Cover image');
+    await page.getByTestId('cover-file').setInputFiles(COVER);
+    await expect(page.getByTestId('cover-image')).toBeVisible();
+    await tab('Publish');
+    await page.getByRole('button', { name: /^publish$/i }).click();
+    await expect(page.getByTestId('event-status')).toHaveText('published');
+
+    await page.goto('/admin/events/new');
+    await page.getByLabel('Title', { exact: true }).fill(`Contrast Past ${stamp}`);
+    await page.getByLabel('Venue', { exact: true }).fill('ICCB Hall 4, Dhaka');
+    await page.getByLabel(/^Starts at/).fill('2020-01-01T19:00');
+    await page.getByRole('button', { name: /create event/i }).click();
+    await expect(page).toHaveURL(/\/admin\/events\/[0-9a-f-]{36}\/edit$/);
+    const past = await page.getByLabel(/^URL slug/).inputValue();
+    await tab('Cover image');
+    await page.getByTestId('cover-file').setInputFiles(COVER);
+    await expect(page.getByTestId('cover-image')).toBeVisible();
+    await tab('Publish');
+    await page.getByRole('button', { name: /^archive$/i }).click();
+    await page
+      .getByRole('alertdialog')
+      .getByRole('button', { name: /archive event/i })
+      .click();
+    await expect(page.getByTestId('event-status')).toHaveText('archived');
+
+    const found: string[] = [];
+    for (const locale of ['', '/bn']) {
+      for (const slug of [listed, past]) {
+        await page.goto(`${locale}/events/${slug}`);
+        found.push(
+          ...(await contrastViolations(page)).map((v) => `${locale}/events/${slug}: ${v}`),
+        );
+      }
+    }
     expect(found).toEqual([]);
   });
 });

@@ -185,12 +185,12 @@ const en = {
     venue: 'Venue',
     venuePrivate: 'Private',
     venueTba: 'To be announced',
-    maps: 'Maps ↗',
     openInMaps: 'Open in Maps ↗',
     entry: 'Entry',
     qrTicket: 'QR ticket',
     entryNote: 'Scanned at the door · name + code works too',
     aboutNight: 'About the night',
+    details: 'Event details',
     goodToKnow: 'Good to know',
     namedRule:
       'Tickets are named. You can change the name on a ticket until registration closes, {days} days before the show.',

@@ -419,6 +419,59 @@
   }
 }
 
+/* ADR-100: an event's colour, set on its hero only (the event page's title
+   band; the home hero from V1c). Violet is the default and, until the event
+   colour slice adds a column, the only swatch. A swatch is four shades:
+   the accent as an RGB triplet (so the glow and chips can take an alpha),
+   a text shade for night, a deep shade for the poster's ground and an ink
+   for text on that ground. theme-tokens.test checks the pairs. It never
+   reaches a button, a link or the focus ring: those stay brand purple. */
+.event-hue {
+  --ev-rgb: 180 122 255;
+  --ev-text: #c9a3ff;
+  --ev-deep: #1a0d2e;
+  --ev-ink: #f3e8ff;
+}
+.event-band {
+  background:
+    radial-gradient(55% 90% at 80% 50%, rgb(var(--ev-rgb) / 0.16), transparent 70%), var(--night);
+}
+.event-chip {
+  background: rgb(var(--ev-rgb) / 0.12);
+  border: 1px solid rgb(var(--ev-rgb) / 0.32);
+}
+.event-poster {
+  background: var(--ev-deep);
+  color: var(--ev-ink);
+  box-shadow:
+    0 24px 64px -16px rgb(var(--ev-rgb) / 0.45),
+    0 0 0 1px rgb(var(--ev-rgb) / 0.25);
+}
+
+/* ADR-100: reveals on scroll are CSS only. Without scroll-driven animations
+   the content is simply there, never hidden waiting for a script; the
+   reduced-motion block above turns the animation off. The card only rises:
+   no opacity, because a card caught at the fold would sit half faded (below
+   AA contrast) until the reader scrolled, and one who never does would read
+   it that way (decided 2026-12-13). */
+@supports (animation-timeline: view()) {
+  @media screen {
+    [data-theme='dark'] .reveal {
+      animation: reveal-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+@keyframes reveal-rise {
+  from {
+    transform: translateY(16px);
+  }
+  to {
+    transform: none;
+  }
+}
+
 /* The footer art (footer-art.tsx). The plate etches in from the stage the
    first time it scrolls into view; "armed" is set only while it is off
    screen, so nothing visible is ever hidden. Its top fades into the night so
