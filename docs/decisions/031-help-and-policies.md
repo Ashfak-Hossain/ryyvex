@@ -2,7 +2,7 @@
 id: ADR-031
 title: 'Help & policies (Canvas 5): content as data, repo copy wins, an accessible focus ring'
 date: 2026-09-25
-status: accepted
+status: partly-superseded
 area: Public site
 supersedes: []
 extends: []
@@ -10,7 +10,9 @@ extends: []
 
 # ADR-031 — Help & policies (Canvas 5): content as data, repo copy wins, an accessible focus ring
 
-**Date:** 2026-09-25 · **Status:** Accepted
+**Date:** 2026-09-25 · **Status:** Accepted — the focus ring's colours
+(marigold with a charcoal fill) superseded by
+[ADR-100](100-neon-dark-redesign.md); the 3:1 rule for the ring stands
 
 **Context:** The static pages (Terms, Privacy, Refunds, FAQ, About, Contact)
 were redesigned in Claude Design as Canvas 5 ("A7 evolved"): a policy

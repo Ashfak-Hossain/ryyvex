@@ -283,6 +283,13 @@ flowchart LR
         a031 -.-> a032
         a032 --> a033
         a007 -.-> a033
+        a100["`**ADR-100**
+        The site goes dark`"]
+        a020 --> a100
+        a031 --> a100
+        a097 --> a100
+        a007 -.-> a100
+        a042 -.-> a100
     end
 
     subgraph door ["The door scanner"]
@@ -372,22 +379,23 @@ flowchart LR
 
 ### Public site
 
-| ADR | Decision                                                                                                                                              | Status                                                                  | Date       |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ---------- |
-| 009 | [Public event page: phase as a pure function, archived pages stay live, OG from server metadata, e2e on a production build](009-public-event-page.md) | Partly superseded by [ADR-030](030-gate-scanner-slice-a.md)             | 2026-09-18 |
-| 018 | [Static pages: copy in TSX, contact from env, a native accordion](018-static-pages.md)                                                                | Accepted                                                                | 2026-09-20 |
-| 019 | [Archive read model, error reference from Next's digest, auth limiter off only in e2e](019-archive-and-error-reference.md)                            | Partly superseded by [ADR-048](048-bot-check-turnstile.md)              | 2026-09-21 |
-| 020 | [Public design pass to the approved canvas](020-public-design-pass.md)                                                                                | Partly superseded by [ADR-032](032-home-navigation-sponsors.md)         | 2026-09-21 |
-| 029 | [Private venue: stripped from the public read models, revealed to ticket holders](029-private-venue.md)                                               | Accepted                                                                | 2026-09-23 |
-| 031 | [Help & policies (Canvas 5): content as data, repo copy wins, an accessible focus ring](031-help-and-policies.md)                                     | Accepted                                                                | 2026-09-25 |
-| 032 | [Home, navigation & sponsors (Canvas 6): logos through the server, one offer rule, a path-aware header](032-home-navigation-sponsors.md)              | Partly superseded by [ADR-033](033-covers-through-next-image.md)        | 2026-09-25 |
-| 042 | [Discoverability: structured data, sitemap, robots, a generated share image](042-discoverability.md)                                                  | Accepted                                                                | 2026-09-29 |
-| 055 | [Per-event option to hide how many tickets are left](055-hide-tickets-left.md)                                                                        | Accepted                                                                | 2026-10-04 |
-| 077 | [Cloudflare Web Analytics: our own nonce, an allowlist of pages, a full page load out of them](077-web-analytics.md)                                  | Partly superseded by [ADR-079](079-separate-root-for-measured-pages.md) | 2026-10-15 |
-| 079 | [The measured pages get a root layout of their own](079-separate-root-for-measured-pages.md)                                                          | Accepted                                                                | 2026-10-16 |
-| 097 | [The client's logo, as their PNG: a badge and a banner cut from it](097-client-logo-png.md)                                                           | Accepted                                                                | 2026-12-13 |
-| 098 | [Listed-only events: shown here, tickets sold elsewhere](098-listed-only-events.md)                                                                   | Accepted                                                                | 2026-12-13 |
-| 099 | [The name is written "Ryyvex" wherever a person reads it](099-ryyvex-capitalised.md)                                                                  | Accepted                                                                | 2026-12-13 |
+| ADR | Decision                                                                                                                                              | Status                                                                                                | Date       |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------- |
+| 009 | [Public event page: phase as a pure function, archived pages stay live, OG from server metadata, e2e on a production build](009-public-event-page.md) | Partly superseded by [ADR-030](030-gate-scanner-slice-a.md)                                           | 2026-09-18 |
+| 018 | [Static pages: copy in TSX, contact from env, a native accordion](018-static-pages.md)                                                                | Accepted                                                                                              | 2026-09-20 |
+| 019 | [Archive read model, error reference from Next's digest, auth limiter off only in e2e](019-archive-and-error-reference.md)                            | Partly superseded by [ADR-048](048-bot-check-turnstile.md)                                            | 2026-09-21 |
+| 020 | [Public design pass to the approved canvas](020-public-design-pass.md)                                                                                | Partly superseded by [ADR-032](032-home-navigation-sponsors.md), [ADR-100](100-neon-dark-redesign.md) | 2026-09-21 |
+| 029 | [Private venue: stripped from the public read models, revealed to ticket holders](029-private-venue.md)                                               | Accepted                                                                                              | 2026-09-23 |
+| 031 | [Help & policies (Canvas 5): content as data, repo copy wins, an accessible focus ring](031-help-and-policies.md)                                     | Partly superseded by [ADR-100](100-neon-dark-redesign.md)                                             | 2026-09-25 |
+| 032 | [Home, navigation & sponsors (Canvas 6): logos through the server, one offer rule, a path-aware header](032-home-navigation-sponsors.md)              | Partly superseded by [ADR-033](033-covers-through-next-image.md)                                      | 2026-09-25 |
+| 042 | [Discoverability: structured data, sitemap, robots, a generated share image](042-discoverability.md)                                                  | Accepted                                                                                              | 2026-09-29 |
+| 055 | [Per-event option to hide how many tickets are left](055-hide-tickets-left.md)                                                                        | Accepted                                                                                              | 2026-10-04 |
+| 077 | [Cloudflare Web Analytics: our own nonce, an allowlist of pages, a full page load out of them](077-web-analytics.md)                                  | Partly superseded by [ADR-079](079-separate-root-for-measured-pages.md)                               | 2026-10-15 |
+| 079 | [The measured pages get a root layout of their own](079-separate-root-for-measured-pages.md)                                                          | Accepted                                                                                              | 2026-10-16 |
+| 097 | [The client's logo, as their PNG: a badge and a banner cut from it](097-client-logo-png.md)                                                           | Partly superseded by [ADR-100](100-neon-dark-redesign.md)                                             | 2026-12-13 |
+| 098 | [Listed-only events: shown here, tickets sold elsewhere](098-listed-only-events.md)                                                                   | Accepted                                                                                              | 2026-12-13 |
+| 099 | [The name is written "Ryyvex" wherever a person reads it](099-ryyvex-capitalised.md)                                                                  | Accepted                                                                                              | 2026-12-13 |
+| 100 | [The public site goes dark: the logo's purple, one colour per event, motion that stops when asked](100-neon-dark-redesign.md)                         | Accepted                                                                                              | 2026-12-13 |
 
 ### Localisation
 

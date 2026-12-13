@@ -2,13 +2,19 @@
 id: ADR-097
 title: "The client's logo, as their PNG: a badge and a banner cut from it"
 date: 2026-12-13
-status: accepted
+status: partly-superseded
 area: Public site
 supersedes: []
 extends: [ADR-042, ADR-092]
 ---
 
 # ADR-097 — The client's logo, as their PNG: a badge and a banner cut from it
+
+The choice to keep the site's light charcoal and marigold look, and the
+share card's marigold ground, are replaced by
+[ADR-100](100-neon-dark-redesign.md): the public site goes dark in the
+logo's purple, and the banner sits on it without its black tile. The cuts,
+the files and how they are made remain in force.
 
 **Context:** The rename (ADR-092) came with a logo of our own, Pulse r: a
 lowercase r, an echo of it and a marigold dot, drawn as SVG paths. On
