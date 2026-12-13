@@ -16,6 +16,7 @@ import {
   PromoCodeNotValidError,
   TooManyOpenOrdersError,
 } from '@/server/lib/errors';
+import { isListed } from '@/server/lib/event-listing';
 import { eventPhase } from '@/server/lib/event-phase';
 import { HOLD_MINUTES, holdEndsAt, holdLapsed, lapsedBefore } from '@/server/lib/hold';
 import { logger } from '@/server/lib/logger';
@@ -305,6 +306,11 @@ export function createOrdersService({
       // 1. The event must be live and inside its registration window.
       const event = await events.findBySlug(input.eventSlug);
       if (!event || event.status !== 'published') throw new EventNotFoundError(input.eventSlug);
+      // ADR-098: a listed-only event's tickets are sold elsewhere. Refused
+      // before anything is read or held, even though it can't have a ticket
+      // type and its phase is never a selling one: Ryyvex must never take
+      // money for a ticket it can't honour.
+      if (isListed(event)) throw new RegistrationClosedError('listed');
 
       // 2. The ticket type must be this event's and on sale. Its price is the
       //    only price that exists (Invariant 5). Both checks run before the

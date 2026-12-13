@@ -10,12 +10,30 @@ const base = {
     startsAt: at(24 * 13), // 13 days out
     registrationOpensAt: at(-24 * 7),
     registrationClosesAt: at(24 * 8),
+    externalTicketUrl: null as string | null,
   },
   availableTotal: 100,
   now,
 };
 
 describe('eventPhase', () => {
+  it('is listed for a listed-only event, whatever its window or stock (ADR-098)', () => {
+    const listed = { ...base.event, externalTicketUrl: 'https://quicket.com.bd/e/1' };
+    expect(eventPhase({ ...base, event: listed })).toBe('listed');
+    expect(
+      eventPhase({
+        ...base,
+        availableTotal: 0,
+        event: { ...listed, registrationOpensAt: null, registrationClosesAt: null },
+      }),
+    ).toBe('listed');
+  });
+
+  it('a listed event that has started is past, like any other', () => {
+    const listed = { ...base.event, externalTicketUrl: 'https://quicket.com.bd/e/1' };
+    expect(eventPhase({ ...base, event: { ...listed, startsAt: at(-1) } })).toBe('past');
+  });
+
   it('is open in the middle of a healthy window', () => {
     expect(eventPhase(base)).toBe('open');
   });

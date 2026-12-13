@@ -47,6 +47,11 @@ export interface StructuredTicketType {
 export interface EventJsonLdInput {
   event: StructuredEvent;
   ticketTypes: readonly StructuredTicketType[];
+  /**
+   * ADR-098: a listed-only event's ticket page and display prices. Its
+   * offers point there, with no availability: we don't know it.
+   */
+  listing?: { url: string; rows: readonly { name: string; pricePaisa: number }[] } | null;
   coverUrl: string | null;
   siteUrl: string;
   now: Date;
@@ -76,6 +81,7 @@ function availability(
 export function buildEventJsonLd({
   event,
   ticketTypes,
+  listing = null,
   coverUrl,
   siteUrl,
   now,
@@ -109,9 +115,13 @@ export function buildEventJsonLd({
     },
     organizer: organizationRef(siteUrl),
     // A past event is no longer for sale: offers would only confuse.
-    ...(past || ticketTypes.length === 0
+    ...(past
       ? {}
-      : {
+      : listing
+        ? { offers: listedOffers(listing) }
+        : ticketTypes.length === 0
+          ? {}
+          : {
           offers: ticketTypes.map((t) => {
             const validFrom = t.salesStartsAt ?? event.registrationOpensAt;
             const validThrough = t.salesEndsAt ?? event.registrationClosesAt;
@@ -129,6 +139,19 @@ export function buildEventJsonLd({
           }),
         }),
   };
+}
+
+/** A listed-only event's offers: one per listed price, or the bare link (ADR-098). */
+function listedOffers(listing: NonNullable<EventJsonLdInput['listing']>): JsonLd[] {
+  if (listing.rows.length === 0) return [{ '@type': 'Offer', url: listing.url }];
+  return listing.rows.map((row) => ({
+    '@type': 'Offer',
+    name: row.name,
+    // Through money.ts (Invariant 1), like every other price here.
+    price: formatDecimalBDT(row.pricePaisa),
+    priceCurrency: 'BDT',
+    url: listing.url,
+  }));
 }
 
 export interface OrganizationInput {

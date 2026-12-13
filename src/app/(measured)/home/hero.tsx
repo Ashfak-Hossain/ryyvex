@@ -26,12 +26,13 @@ const bandButton =
  * is the one action, never a disabled button.
  */
 export function Hero({ featured, now }: { featured: HomeEvent; now: Date }) {
-  const { event, phase, offer, availableTotal, coverUrl } = featured;
+  const { event, phase, offer, availableTotal, coverUrl, listing } = featured;
   const locale = useLocale();
   const t = useTranslations('hero');
   const shell = useTranslations('shell');
+  const cta = useTranslations('cta');
   const venueText = useTranslations('venue');
-  const copy = heroCopy({ phase, event, offer, availableTotal, now, locale });
+  const copy = heroCopy({ phase, event, offer, availableTotal, now, locale, listing });
   // The event came through forPublic: a private venue is already gone.
   const venue = publicVenue(event);
   const href = `/events/${event.slug}`;
@@ -56,6 +57,7 @@ export function Hero({ featured, now }: { featured: HomeEvent; now: Date }) {
                 earlyBirdOnSale={offer.earlyBirdOnSale}
                 variant="hero"
                 className="gap-2 text-sm"
+                ticketSite={listing?.host}
               />
             </div>
             <h1
@@ -111,7 +113,24 @@ export function Hero({ featured, now }: { featured: HomeEvent; now: Date }) {
           ) : null}
 
           <div className="flex flex-wrap items-center gap-2">
-            {copy.canBuy ? (
+            {copy.ticketSite ? (
+              // ADR-098: tickets are on another site; say which before leaving.
+              <>
+                <a
+                  href={copy.ticketSite.url}
+                  target="_blank"
+                  rel="noopener"
+                  className={`${bandButton} flex-auto border border-foreground bg-marigold px-7 text-foreground hover:bg-[#e2962c] lg:flex-none`}
+                >
+                  {cta('ticketsOn', { site: copy.ticketSite.host })}
+                  <span aria-hidden="true">&nbsp;↗</span>
+                  <span className="sr-only">{cta('newTab', { site: copy.ticketSite.host })}</span>
+                </a>
+                <Link href={href} className={`${bandButton} px-4 text-[#fbfaf8] hover:bg-wash`}>
+                  {t('detailsArrow')}
+                </Link>
+              </>
+            ) : copy.canBuy ? (
               <>
                 <Link
                   href={`${href}/register`}

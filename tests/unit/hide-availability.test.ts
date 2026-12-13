@@ -133,6 +133,7 @@ describe('Hero (home page)', () => {
             offer: offerSummary(types, ev, OPEN_NOW),
             availableTotal: 437,
             coverUrl: null,
+            listing: null,
           },
           now: OPEN_NOW,
         }),

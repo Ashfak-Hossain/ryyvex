@@ -1,11 +1,13 @@
 import { asc, eq, inArray, sql } from 'drizzle-orm';
 import { db } from '@/db/client';
-import { ticketTypes } from '@/db/schema';
+import { events, ticketTypes } from '@/db/schema';
 import {
+  EventIsListedError,
   EventNotFoundError,
   TicketTypeCapacityTooLowError,
   TicketTypeInUseError,
 } from '@/server/lib/errors';
+import { isListed } from '@/server/lib/event-listing';
 import { isCheckViolation, isForeignKeyViolation } from '@/server/lib/pg-errors';
 
 /**
@@ -49,7 +51,10 @@ export interface TicketTypesRepository {
    */
   capacityByEvent(eventIds: string[]): Promise<EventCapacity[]>;
   findById(id: string): Promise<TicketTypeRecord | null>;
-  /** @throws EventNotFoundError when `eventId` does not exist (FK). */
+  /**
+   * @throws EventNotFoundError when `eventId` does not exist,
+   *   EventIsListedError when the event is listed only (ADR-098).
+   */
   insert(values: NewTicketType): Promise<TicketTypeRecord>;
   /**
    * Resolves null when no row has this id.
@@ -112,9 +117,22 @@ export const ticketTypesRepository: TicketTypesRepository = {
 
   async insert(values) {
     try {
-      const [row] = await db.insert(ticketTypes).values(values).returning();
-      if (!row) throw new Error('insert returned no row');
-      return row;
+      return await db.transaction(async (tx) => {
+        // ADR-098: a listed-only event must never get a ticket type Ryyvex
+        // could sell. FOR SHARE on the event conflicts with the FOR NO KEY UPDATE
+        // that a listing change takes (events.repository `update` with a
+        // guard), so the two can't interleave and both succeed.
+        const [event] = await tx
+          .select({ externalTicketUrl: events.externalTicketUrl })
+          .from(events)
+          .where(eq(events.id, values.eventId))
+          .for('share');
+        if (!event) throw new EventNotFoundError(values.eventId);
+        if (isListed(event)) throw new EventIsListedError(values.eventId);
+        const [row] = await tx.insert(ticketTypes).values(values).returning();
+        if (!row) throw new Error('insert returned no row');
+        return row;
+      });
     } catch (err: unknown) {
       if (isForeignKeyViolation(err, EVENT_FK)) throw new EventNotFoundError(values.eventId);
       throw err;

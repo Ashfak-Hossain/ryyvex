@@ -59,6 +59,7 @@ const view: EmailView = {
     status: 'published',
     imageKey: null,
     presentingSponsorId: null,
+    externalTicketUrl: null,
     createdAt: T0,
     updatedAt: T0,
   },

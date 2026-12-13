@@ -4,6 +4,7 @@ import type { Locale } from '@/i18n/locales';
 import en from '@/messages/en';
 import { groupDigits } from '@/server/lib/digits';
 import type { OfferSummary } from '@/server/lib/event-offer';
+import type { EventListing } from '@/server/lib/event-listing';
 import type { EventPhase } from '@/server/lib/event-phase';
 import { formatBDT } from '@/server/lib/money';
 import { dhakaDay, formatDhakaShort } from '@/lib/time';
@@ -38,6 +39,8 @@ export interface HeroCopyInput {
   now: Date;
   /** ADR-061: the page's language (English by default). */
   locale?: Locale;
+  /** Set for a listed-only event (ADR-098): its ticket site and display prices. */
+  listing?: EventListing | null;
 }
 
 export interface HeroCopy {
@@ -52,6 +55,8 @@ export interface HeroCopy {
   leftLabel: string | null;
   /** Show "Get tickets"; otherwise "Event details" is the only action. */
   canBuy: boolean;
+  /** A listed-only event's "Get tickets on quicket.com" link (ADR-098); never with canBuy. */
+  ticketSite: { url: string; host: string } | null;
 }
 
 /** Whole Dhaka calendar days from `from` to `to` (Sat 23:59 → Thu 19:00 is 5). */
@@ -70,6 +75,7 @@ export function heroCopy({
   availableTotal,
   now,
   locale = 'en',
+  listing = null,
 }: HeroCopyInput): HeroCopy {
   const t = createTranslator({ locale, messages: catalogue(locale), namespace: 'hero' });
   const inDhaka = (date: Date) => t('inDhaka', { when: formatDhakaShort(date, locale) });
@@ -88,7 +94,7 @@ export function heroCopy({
     canBuy && availableTotal > 0 && !event.hideAvailability
       ? t('left', { count: availableTotal, n: groupDigits(availableTotal, locale) })
       : null;
-  const common = { priceLabel, leftLabel, canBuy };
+  const common = { priceLabel, leftLabel, canBuy, ticketSite: null };
   // A target already behind us would count up from zero; drop it instead.
   const countdown = (label: string, target: Date | null) =>
     target && target.getTime() > now.getTime() ? { label, target } : null;
@@ -156,6 +162,21 @@ export function heroCopy({
         sentence: t('closed', { when: inDhaka(event.startsAt) }),
         countdown: null,
       };
+    case 'listed': {
+      // ADR-098: sold elsewhere. The price shown is the listed one, for
+      // display only; nothing here can be bought, so no count and no clock.
+      const site = listing?.host ?? '';
+      const from = listing?.fromPricePaisa ?? null;
+      return {
+        priceLabel: from === null ? null : t('from', { price: formatBDT(from, locale) }),
+        leftLabel: null,
+        canBuy: false,
+        ticketSite: listing ? { url: listing.url, host: listing.host } : null,
+        phaseWord: t('listedWord'),
+        sentence: t('listed', { site }),
+        countdown: null,
+      };
+    }
     case 'past':
       // The hero never features a past show; this keeps the function total.
       return {

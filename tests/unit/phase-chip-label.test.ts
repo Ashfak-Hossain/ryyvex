@@ -57,4 +57,15 @@ describe('phaseChipLabel', () => {
       dot: false,
     });
   });
+
+  it('names the ticket site for a listed-only event, with no live dot (ADR-098)', () => {
+    expect(phaseChipLabel('listed', { ...card, ticketSite: 'quicket.com.bd' })).toEqual({
+      tone: 'info',
+      label: 'Tickets on quicket.com.bd',
+      dot: false,
+    });
+    expect(
+      phaseChipLabel('listed', { ...card, ticketSite: 'quicket.com.bd', locale: 'bn' }).label,
+    ).toBe('quicket.com.bd-এ টিকিট');
+  });
 });

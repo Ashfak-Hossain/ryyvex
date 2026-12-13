@@ -28,6 +28,7 @@ const event: EventRecord = {
   status: 'published',
   imageKey: null,
   presentingSponsorId: null,
+  externalTicketUrl: null,
   createdAt: NOW,
   updatedAt: NOW,
 };
@@ -100,6 +101,16 @@ describe('reportsService.salesReport', () => {
   it('throws EventNotFoundError for an unknown event', async () => {
     const service = createReportsService(deps({}, false), { now: () => NOW });
     await expect(service.salesReport('nope', '14')).rejects.toBeInstanceOf(EventNotFoundError);
+  });
+
+  it('refuses a listed-only event like an unknown one: it sells nothing here (ADR-098)', async () => {
+    const base = deps();
+    const listed = { ...event, externalTicketUrl: 'https://quicket.com.bd/e/x' };
+    const service = createReportsService(
+      { ...base, events: { ...base.events, findById: async () => listed } },
+      { now: () => NOW },
+    );
+    await expect(service.salesReport(event.id, '14')).rejects.toBeInstanceOf(EventNotFoundError);
   });
 
   it('assembles seats, money, pending, deltas and the series for the window', async () => {
@@ -260,5 +271,16 @@ describe('reportsService.overview', () => {
   it('is empty with no events', async () => {
     const service = createReportsService(deps({}, false), { now: () => NOW });
     expect(await service.overview()).toEqual([]);
+  });
+
+  it('leaves out listed-only events: they sell nothing here (ADR-098)', async () => {
+    const base = deps();
+    const listed = { ...event, id: 'ev-listed', externalTicketUrl: 'https://quicket.com.bd/e/x' };
+    const service = createReportsService(
+      { ...base, events: { ...base.events, list: async () => [event, listed] } },
+      { now: () => NOW },
+    );
+    const rows = await service.overview();
+    expect(rows.map((r) => r.event.id)).toEqual([event.id]);
   });
 });

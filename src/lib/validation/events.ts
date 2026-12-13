@@ -1,4 +1,9 @@
 import { z } from 'zod';
+import {
+  EXTERNAL_TICKET_URL_MAX,
+  isValidExternalTicketUrl,
+  normalizeExternalTicketUrl,
+} from '@/server/lib/event-listing';
 import { SLUG_MAX_LENGTH, SLUG_PATTERN } from '@/server/lib/slug';
 import { DATETIME_LOCAL_PATTERN, fromDhakaInput } from '@/lib/time';
 
@@ -89,8 +94,33 @@ export const eventFormSchema = z
       .optional()
       .pipe(z.uuid({ error: 'Choose a presenting sponsor from the list' }).optional())
       .transform((v) => v ?? null),
+    // Checkbox (ADR-098): "Tickets sold elsewhere" — a listed-only event.
+    ticketsElsewhere: z
+      .literal('on')
+      .optional()
+      .transform((v) => v === 'on'),
+    externalTicketUrl: z
+      .string()
+      .trim()
+      .transform((v) => (v === '' ? undefined : v))
+      .optional(),
   })
   .superRefine((v, ctx) => {
+    if (v.ticketsElsewhere) {
+      if (!v.externalTicketUrl) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['externalTicketUrl'],
+          message: 'Add the link to the page where the tickets are sold',
+        });
+      } else if (!isValidExternalTicketUrl(v.externalTicketUrl)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['externalTicketUrl'],
+          message: `The ticket link must be a full https:// address, at most ${EXTERNAL_TICKET_URL_MAX} characters`,
+        });
+      }
+    }
     // Ticket holders are promised the venue; a private one must exist.
     if (v.venueHidden && !v.venue) {
       ctx.addIssue({
@@ -106,6 +136,8 @@ export const eventFormSchema = z
         message: 'End must be after start',
       });
     }
+    // A listed-only event keeps no registration window (the service drops it).
+    if (v.ticketsElsewhere) return;
     if (v.registrationOpensAt && v.registrationClosesAt) {
       if (v.registrationOpensAt >= v.registrationClosesAt) {
         ctx.addIssue({
@@ -122,6 +154,17 @@ export const eventFormSchema = z
         message: 'Registration must close on or before the event start',
       });
     }
-  });
+  })
+  // The checkbox decides: unticked, any typed link is dropped, so a stale
+  // value can never make an event listed by accident.
+  // Stored normalised (the browser's own href), so the DB CHECK, the link and
+  // the named host all see one string. superRefine has refused anything invalid.
+  .transform(({ ticketsElsewhere, externalTicketUrl, ...rest }) => ({
+    ...rest,
+    externalTicketUrl:
+      ticketsElsewhere && externalTicketUrl && isValidExternalTicketUrl(externalTicketUrl)
+        ? normalizeExternalTicketUrl(externalTicketUrl)
+        : null,
+  }));
 
 export type EventFormInput = z.infer<typeof eventFormSchema>;

@@ -81,6 +81,8 @@ const en = {
       'Every ticket for this show has been sold or is held. If a hold expires, tickets come back on sale here.',
     closedWord: 'Closed.',
     closed: 'Registration for this show has closed. It starts {when}.',
+    listedWord: 'Tickets elsewhere.',
+    listed: 'Tickets for this show are sold on {site}, not here.',
     pastWord: 'Past.',
     past: 'This show was on {when}.',
     when: 'When',
@@ -138,6 +140,7 @@ const en = {
     notOpen: 'Not on sale yet',
     soldOut: 'Sold out',
     closed: 'Registration closed',
+    listed: 'Tickets on {site}',
     past: 'Past',
   },
   events: {
@@ -192,6 +195,9 @@ const en = {
       'Tickets are named. You can change the name on a ticket until registration closes, {days} days before the show.',
     payRule: 'Pay by bKash after registering; a person checks it, {promise}.',
     refundRule: 'No refunds through the app — see the refund policy for cancellations.',
+    soldOn: 'Sold on {site}',
+    entryListed: 'Your {site} ticket',
+    listedRule: 'Tickets, refunds and entry for this show are handled by {site}, not by us.',
     fromLower: 'from {price}',
   },
   cta: {
@@ -208,6 +214,9 @@ const en = {
     soldOut: 'Sold out',
     nextShow: 'Tell me about the next show',
     closed: 'Registration closed',
+    ticketsOn: 'Get tickets on {site}',
+    newTab: '(opens {site} in a new tab)',
+    listedNote: "We don't sell tickets for this show. You buy them on {site}.",
     seeUpcoming: 'See upcoming events',
   },
   notice: {
@@ -239,6 +248,7 @@ const en = {
     left: '{n} left',
     soldOut: 'Sold out',
     closed: 'Closed',
+    listedNone: 'See prices on {site}.',
     notYet: 'Not yet',
   },
   sponsors: {

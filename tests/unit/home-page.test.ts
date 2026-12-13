@@ -68,6 +68,7 @@ function featured(over: Partial<HomeEvent> & { at?: Date } = {}): HomeEvent {
     offer: offerSummary([general], ev, when),
     availableTotal: 112,
     coverUrl: 'https://cdn.test/events/ev-1/cover-a.png',
+    listing: null,
     ...rest,
   };
 }
@@ -274,6 +275,7 @@ const past = (over: Partial<EventRecord> = {}): HomeEvent => ({
   offer: offerSummary([], show, NOW),
   availableTotal: 0,
   coverUrl: 'https://cdn.test/events/ev-past/cover-b.png',
+  listing: null,
 });
 
 describe('DormantHero', () => {

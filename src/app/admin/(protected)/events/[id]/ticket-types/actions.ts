@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { ticketTypesService } from '@/server/container';
 import {
+  EventIsListedError,
   EventNotFoundError,
   TicketTypeCapacityTooLowError,
   TicketTypeInUseError,
@@ -116,6 +117,9 @@ function toMessage(err: unknown): string {
   }
   if (err instanceof TicketTypeNotFoundError) return 'This ticket type no longer exists';
   if (err instanceof EventNotFoundError) return 'This event no longer exists';
+  if (err instanceof EventIsListedError) {
+    return "This event's tickets are sold elsewhere, so it can't have ticket types for sale here.";
+  }
   // Infrastructure failure — never disguise it as a form problem.
   console.error('ticket-types action: unexpected error', err);
   return 'Could not save the ticket type. Please try again.';

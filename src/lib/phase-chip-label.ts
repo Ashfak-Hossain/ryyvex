@@ -29,11 +29,13 @@ export interface PhaseChipOptions {
   variant: 'hero' | 'card';
   /** ADR-061: the page's language (English by default). */
   locale?: Locale;
+  /** A listed-only event's ticket site, "quicket.com" (ADR-098). */
+  ticketSite?: string | null;
 }
 
 export function phaseChipLabel(
   phase: EventPhase,
-  { registrationOpensAt, earlyBirdOnSale, variant, locale = 'en' }: PhaseChipOptions,
+  { registrationOpensAt, earlyBirdOnSale, variant, locale = 'en', ticketSite }: PhaseChipOptions,
 ): PhaseChipLabel {
   const t = createTranslator({ locale, messages: catalogue(locale), namespace: 'chips' });
   switch (phase) {
@@ -60,5 +62,8 @@ export function phaseChipLabel(
       return { tone: 'neutral', label: t('closed'), dot: false };
     case 'past':
       return { tone: 'neutralStrong', label: t('past'), dot: false };
+    case 'listed':
+      // Not a live state here: nothing sells on Ryyvex, so no dot.
+      return { tone: 'info', label: t('listed', { site: ticketSite ?? '…' }), dot: false };
   }
 }

@@ -1,3 +1,4 @@
+import { isListed } from '@/server/lib/event-listing';
 import { EventNotFoundError } from '@/server/lib/errors';
 import { REVENUE_STATUSES, holdsInventory } from '@/server/lib/order-status';
 import { averagePaisa } from '@/server/lib/money';
@@ -109,7 +110,9 @@ export function createReportsService(
      */
     async salesReport(eventId: string, range?: ReportRange): Promise<SalesReport> {
       const event = await events.findById(eventId);
-      if (!event) throw new EventNotFoundError(eventId);
+      // ADR-098: a listed-only event sells nothing here, so it has no report
+      // (nor CSV); a link naming one is treated like an unknown event.
+      if (!event || isListed(event)) throw new EventNotFoundError(eventId);
 
       const [sales, dailyRows, allByStatus, timings, weekdayHour, sizes, cancelledTickets, comp] =
         await Promise.all([
@@ -214,9 +217,12 @@ export function createReportsService(
       };
     },
 
-    /** Every event, newest first, with its seats and money at a glance. */
+    /**
+     * Every event that sells here, newest first, with its seats and money at
+     * a glance. Listed-only events (ADR-098) sell elsewhere and are left out.
+     */
     async overview(): Promise<EventOverviewRow[]> {
-      const all = await events.list();
+      const all = (await events.list()).filter((e) => !isListed(e));
       if (all.length === 0) return [];
       const [capacity, totals] = await Promise.all([
         ticketTypes.capacityByEvent(all.map((e) => e.id)),

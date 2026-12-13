@@ -6,6 +6,7 @@ import Link from '@/i18n/link';
 import { notFound } from 'next/navigation';
 import { eventsService } from '@/server/container';
 import { EventNotFoundError } from '@/server/lib/errors';
+import { eventListing } from '@/server/lib/event-listing';
 import { offerSummary } from '@/server/lib/event-offer';
 import { eventPhase } from '@/server/lib/event-phase';
 import { MAX_TICKETS_PER_ORDER } from '@/server/lib/order-rules';
@@ -26,6 +27,7 @@ import { EventCta } from './cta';
 import { CalendarIcon, PinIcon } from '../../home/icons';
 import { PhaseNotice } from '@/components/public/phase-notice';
 import { ShareRow } from './share-row';
+import { ListedTicketList } from './listed-ticket-list';
 import { TicketList } from './ticket-list';
 
 interface Props {
@@ -44,14 +46,21 @@ async function load(slug: string) {
 /** Open Graph from the server HTML — this is what Facebook reads. */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const [{ event, ticketTypes }, locale] = await Promise.all([load(slug), getLocale()]);
+  const [{ event, ticketTypes, listedTicketTypes }, locale] = await Promise.all([
+    load(slug),
+    getLocale(),
+  ]);
+  const listing = eventListing(event, listedTicketTypes);
   return buildEventMetadata({
     locale,
     event,
     coverUrl: eventsService.coverImageUrl(event),
     // Same from-price rule as the page and the home cards (ADR-032): a share
     // preview must never quote an Early Bird that has ended or sold out.
-    fromPricePaisa: offerSummary(ticketTypes, event, new Date()).fromPricePaisa,
+    // A listed-only event quotes its listed price (ADR-098).
+    fromPricePaisa: listing
+      ? listing.fromPricePaisa
+      : offerSummary(ticketTypes, event, new Date()).fromPricePaisa,
     siteUrl: siteUrl(),
   });
 }
@@ -61,8 +70,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // sticky tickets card on desktop / a sticky CTA bar on mobile.
 export default async function PublicEventPage({ params }: Props) {
   const { slug } = await params;
-  const { event, ticketTypes } = await load(slug);
+  const { event, ticketTypes, listedTicketTypes } = await load(slug);
   const now = new Date();
+  // ADR-098: set for a listed-only event; its tickets are sold on another site.
+  const listing = eventListing(event, listedTicketTypes);
 
   const availableTotal = ticketTypes.reduce(
     (n, t) => n + Math.max(0, t.quantityTotal - t.quantitySold - t.quantityReserved),
@@ -112,6 +123,7 @@ export default async function PublicEventPage({ params }: Props) {
       hideAvailability={event.hideAvailability}
       facebookUrl={facebook}
       now={now}
+      ticketSite={listing}
     />
   );
 
@@ -126,23 +138,35 @@ export default async function PublicEventPage({ params }: Props) {
         <h2 id="tickets-heading" className="font-heading text-[20px] font-semibold lg:text-[24px]">
           {phase === 'not_open' ? t('prices') : t('tickets')}
         </h2>
-        <span className="text-[13px] text-muted-foreground">
-          {t('perOrder', { max: groupDigits(MAX_TICKETS_PER_ORDER, locale) })}
-        </span>
+        {listing ? null : (
+          <span className="text-[13px] text-muted-foreground">
+            {t('perOrder', { max: groupDigits(MAX_TICKETS_PER_ORDER, locale) })}
+          </span>
+        )}
       </div>
-      <TicketList
-        ticketTypes={ticketTypes}
-        phase={phase}
-        now={now}
-        compact
-        highlightId={offer.highlightId}
-        hideCounts={event.hideAvailability}
-      />
+      {listing ? (
+        <ListedTicketList rows={listedTicketTypes} site={listing.host} compact />
+      ) : (
+        <TicketList
+          ticketTypes={ticketTypes}
+          phase={phase}
+          now={now}
+          compact
+          highlightId={offer.highlightId}
+          hideCounts={event.hideAvailability}
+        />
+      )}
       {withCta ? <div className="flex flex-col gap-2">{cta}</div> : null}
       <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 border-t border-border pt-3 text-center text-[12px] text-muted-foreground">
-        <span>{t('namedTickets')}</span>
-        <span>{t('bkash')}</span>
-        <span>{t('checkedByPerson')}</span>
+        {listing ? (
+          <span>{t('soldOn', { site: listing.host })}</span>
+        ) : (
+          <>
+            <span>{t('namedTickets')}</span>
+            <span>{t('bkash')}</span>
+            <span>{t('checkedByPerson')}</span>
+          </>
+        )}
       </p>
     </section>
   );
@@ -150,7 +174,16 @@ export default async function PublicEventPage({ params }: Props) {
   return (
     <article className="flex flex-1 flex-col" data-phase={phase}>
       {/* ADR-042: what search engines and AI assistants read about this event. */}
-      <JsonLd data={buildEventJsonLd({ event, ticketTypes, coverUrl, siteUrl: siteUrl(), now })} />
+      <JsonLd
+        data={buildEventJsonLd({
+          event,
+          ticketTypes,
+          listing: listing ? { url: listing.url, rows: listedTicketTypes } : null,
+          coverUrl,
+          siteUrl: siteUrl(),
+          now,
+        })}
+      />
       {/* Title band: the cover as a darkened backdrop on desktop, on top on mobile */}
       <section className={cn('relative overflow-hidden bg-[#14120f] text-background')}>
         <div
@@ -206,6 +239,7 @@ export default async function PublicEventPage({ params }: Props) {
               earlyBirdOnSale={offer.earlyBirdOnSale}
               variant="card"
               size="sm"
+              ticketSite={listing?.host}
             />
             {selling && event.registrationClosesAt ? (
               <span className="text-[12px] tracking-[0.08em] text-[#c9c3b7] uppercase tabular">
@@ -290,12 +324,14 @@ export default async function PublicEventPage({ params }: Props) {
               <dt className="text-[10px] font-medium tracking-[0.12em] text-muted-foreground uppercase lg:text-xs">
                 {t('entry')}
               </dt>
-              <dd className="font-heading text-[15px] font-semibold lg:text-[20px]">
-                {t('qrTicket')}
+              <dd className="font-heading text-[15px] font-semibold text-pretty lg:text-[20px]">
+                {listing ? t('entryListed', { site: listing.host }) : t('qrTicket')}
               </dd>
-              <dd className="hidden text-[13px] text-muted-foreground lg:block">
-                {t('entryNote')}
-              </dd>
+              {listing ? null : (
+                <dd className="hidden text-[13px] text-muted-foreground lg:block">
+                  {t('entryNote')}
+                </dd>
+              )}
             </div>
           </dl>
 
@@ -320,11 +356,20 @@ export default async function PublicEventPage({ params }: Props) {
                 {t('goodToKnow')}
               </h2>
               <ul className="list-disc space-y-1 pl-5 text-[14px] leading-relaxed text-[#4a4640] lg:text-[15px]">
-                <li>
-                  {t('namedRule', { days: groupDigits(REGISTRATION_CLOSES_DAYS_BEFORE, locale) })}
-                </li>
-                <li>{t('payRule', { promise: settings.verificationPromise })}</li>
-                <li>{t('refundRule')}</li>
+                {listing ? (
+                  // Our ticket rules don't apply: the ticket site's do.
+                  <li>{t('listedRule', { site: listing.host })}</li>
+                ) : (
+                  <>
+                    <li>
+                      {t('namedRule', {
+                        days: groupDigits(REGISTRATION_CLOSES_DAYS_BEFORE, locale),
+                      })}
+                    </li>
+                    <li>{t('payRule', { promise: settings.verificationPromise })}</li>
+                    <li>{t('refundRule')}</li>
+                  </>
+                )}
               </ul>
             </section>
           ) : null}
@@ -344,6 +389,11 @@ export default async function PublicEventPage({ params }: Props) {
           close time under it (A2 closing-soon frame); beside the price it
           pushed a 390px page sideways. */}
       <div className="sticky bottom-0 mt-auto flex items-center gap-3 border-t border-border bg-background/95 px-4 pt-3 pb-5 shadow-[0_-4px_12px_rgb(28_26_23/0.08)] backdrop-blur lg:hidden">
+        {listing && listing.fromPricePaisa !== null ? (
+          <span className="shrink-0 text-[15px] font-bold tabular">
+            {t('fromLower', { price: formatBDT(listing.fromPricePaisa, locale) })}
+          </span>
+        ) : null}
         {offer.fromPricePaisa !== null && phase === 'open' ? (
           <div className="flex shrink-0 flex-col">
             <span className="text-[15px] font-bold tabular">

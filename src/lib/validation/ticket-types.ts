@@ -11,7 +11,7 @@ import { DATETIME_LOCAL_PATTERN, fromDhakaInput } from '@/lib/time';
 
 export const TICKET_TYPE_MAX_QUANTITY = 100_000;
 
-const TAKA_PATTERN = /^\d{1,9}(?:\.\d{1,2})?$/;
+export const TAKA_PATTERN = /^\d{1,9}(?:\.\d{1,2})?$/;
 const INTEGER_PATTERN = /^\d{1,7}$/;
 
 const dhakaDateTime = z

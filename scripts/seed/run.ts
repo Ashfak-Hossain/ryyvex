@@ -16,6 +16,7 @@ import { db, queryClient } from '@/db/client';
 import { events, orderEvents, orders, promoCodes, sponsors, tickets } from '@/db/schema';
 import { eventsRepository } from '@/server/repositories/events.repository';
 import { inventoryRepository } from '@/server/repositories/inventory.repository';
+import { listedTicketTypesRepository } from '@/server/repositories/listed-ticket-types.repository';
 import { ordersRepository } from '@/server/repositories/orders.repository';
 import { promoCodesRepository } from '@/server/repositories/promo-codes.repository';
 import { settingsRepository } from '@/server/repositories/settings.repository';
@@ -53,9 +54,13 @@ async function main(): Promise<void> {
   const runInTransaction = <T>(fn: Parameters<typeof db.transaction<T>>[0]) => db.transaction(fn);
 
   const storage = createS3ObjectStorage(readStorageEnv());
-  const eventsService = createEventsService(eventsRepository, ticketTypesRepository, storage, {
-    now,
-  });
+  const eventsService = createEventsService(
+    eventsRepository,
+    ticketTypesRepository,
+    listedTicketTypesRepository,
+    storage,
+    { now },
+  );
   const ticketTypesService = createTicketTypesService(ticketTypesRepository);
   const inventory = createInventoryService(inventoryRepository);
   const ordersService = createOrdersService({

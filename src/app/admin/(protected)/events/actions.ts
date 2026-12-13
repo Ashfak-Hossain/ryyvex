@@ -4,7 +4,12 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import type { z } from 'zod';
 import { eventsService } from '@/server/container';
-import { EventNotFoundError, EventSlugTakenError, SponsorNotFoundError } from '@/server/lib/errors';
+import {
+  EventListingChangeError,
+  EventNotFoundError,
+  EventSlugTakenError,
+  SponsorNotFoundError,
+} from '@/server/lib/errors';
 import { eventFormSchema } from '@/lib/validation/events';
 import type { EventFormValues } from './event-form';
 import { requireAdmin } from '@/lib/session';
@@ -38,6 +43,8 @@ function submittedValues(formData: FormData): EventFormValues {
     registrationOpensAt: str('registrationOpensAt'),
     registrationClosesAt: str('registrationClosesAt'),
     presentingSponsorId: str('presentingSponsorId'),
+    ticketsElsewhere: formData.get('ticketsElsewhere') === 'on',
+    externalTicketUrl: str('externalTicketUrl'),
   };
 }
 
@@ -106,6 +113,17 @@ export async function updateEventAction(
 function toMessage(err: unknown): string {
   if (err instanceof EventSlugTakenError) return 'That URL slug is already in use';
   if (err instanceof EventNotFoundError) return 'This event no longer exists';
+  if (err instanceof EventListingChangeError) {
+    // ADR-098: the switch moves only on a draft with no ticket types of the other kind.
+    switch (err.reason) {
+      case 'not_draft':
+        return '“Tickets sold elsewhere” can only change while the event is a draft. Unpublish it first.';
+      case 'has_ticket_types':
+        return 'This event has ticket types for sale here. Delete them before choosing “Tickets sold elsewhere”.';
+      case 'has_listed_ticket_types':
+        return 'This event lists prices for tickets sold elsewhere. Delete them before selling tickets here.';
+    }
+  }
   // Infrastructure failure — never disguise it as a form problem.
   console.error('events action: unexpected error', err);
   return 'Could not save the event. Please try again.';

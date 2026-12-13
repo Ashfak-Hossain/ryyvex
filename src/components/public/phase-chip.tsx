@@ -19,6 +19,7 @@ export function PhaseChip({
   variant,
   size = 'default',
   className,
+  ticketSite,
 }: {
   phase: EventPhase;
   registrationOpensAt: Date | null;
@@ -28,9 +29,17 @@ export function PhaseChip({
   variant: 'hero' | 'card';
   size?: 'default' | 'sm';
   className?: string;
+  /** A listed-only event's ticket site: "Tickets on quicket.com" (ADR-098). */
+  ticketSite?: string | null;
 }) {
   const locale = useLocale();
-  const chip = phaseChipLabel(phase, { registrationOpensAt, earlyBirdOnSale, variant, locale });
+  const chip = phaseChipLabel(phase, {
+    registrationOpensAt,
+    earlyBirdOnSale,
+    variant,
+    locale,
+    ticketSite,
+  });
   const hero = variant === 'hero';
   return (
     <Chip tone={chip.tone} dot={!hero && chip.dot} size={size} className={className}>

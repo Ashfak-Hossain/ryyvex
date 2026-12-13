@@ -55,7 +55,9 @@ export function EventCard({
   /** 3 under a section heading (home); 2 when the cards sit right under the page's h1 (/events). */
   headingLevel?: 2 | 3;
 }) {
-  const { event, phase, offer, coverUrl } = item;
+  const { event, phase, offer, coverUrl, listing } = item;
+  // ADR-098: a listed-only event's price is its listed one, shown only.
+  const fromPricePaisa = listing ? listing.fromPricePaisa : offer.fromPricePaisa;
   const wide = variant === 'wide';
   const Title = headingLevel === 2 ? 'h2' : 'h3';
   // The event came through forPublic: a private venue is already gone.
@@ -101,6 +103,7 @@ export function EventCard({
           earlyBirdOnSale={offer.earlyBirdOnSale}
           variant="card"
           className="self-start text-sm"
+          ticketSite={listing?.host}
         />
         <Title
           className={cn(
@@ -122,9 +125,9 @@ export function EventCard({
             </span>
           ) : null}
         </div>
-        {offer.fromPricePaisa !== null ? (
+        {fromPricePaisa !== null ? (
           <span className="text-base font-semibold tabular">
-            {hero('from', { price: formatBDT(offer.fromPricePaisa, locale) })}
+            {hero('from', { price: formatBDT(fromPricePaisa, locale) })}
           </span>
         ) : null}
       </div>

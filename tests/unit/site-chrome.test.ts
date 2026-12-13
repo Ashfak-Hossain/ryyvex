@@ -171,6 +171,7 @@ describe('featuredCta', () => {
     offer,
     availableTotal: 100,
     coverUrl: null,
+    listing: null,
   });
   const home = (item: HomeEvent | null) => ({
     featured: item,
