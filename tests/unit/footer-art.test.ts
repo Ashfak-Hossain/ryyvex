@@ -1,8 +1,10 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   FOOTER_ART,
+  FOOTER_ART_SIZES,
   FOOTER_ART_WIDTHS,
+  FOOTER_BEAM_ORIGINS,
   coverBottom,
   footerArtPath,
   footerArtSrcSet,
@@ -25,7 +27,7 @@ describe('the footer art files (ADR-100)', () => {
 
 describe('coverBottom: where the art lands, so the light sits on its lines', () => {
   it('fills a box of the art\'s own shape exactly', () => {
-    const box = coverBottom(1248, 597);
+    const box = coverBottom(FOOTER_ART.width / 2, FOOTER_ART.height / 2);
     expect(box.scale).toBeCloseTo(0.5, 5);
     expect(box.dx).toBeCloseTo(0, 5);
     expect(box.dy).toBeCloseTo(0, 5);
@@ -45,5 +47,37 @@ describe('coverBottom: where the art lands, so the light sits on its lines', () 
     expect(box.dx).toBeCloseTo(0, 5);
     expect(box.dy).toBeLessThan(0);
     expect(box.dy + FOOTER_ART.height * box.scale).toBeCloseTo(600, 5);
+  });
+});
+
+describe('the footer box matches the art (ADR-100: no shift when it arrives)', () => {
+  it('is as tall as the art at its width: the cqi in the class is height / width', () => {
+    const tsx = readFileSync('src/components/public/footer-art.tsx', 'utf8');
+    const cqi = /h-\[max\(300px,([\d.]+)cqi\)\]/.exec(tsx)?.[1];
+    expect(Number(cqi)).toBeCloseTo((FOOTER_ART.height / FOOTER_ART.width) * 100, 2);
+  });
+
+  it('asks a phone for the width the art is drawn at when 300px tall', () => {
+    const phone = Math.round((300 * FOOTER_ART.width) / FOOTER_ART.height);
+    expect(FOOTER_ART_SIZES).toBe(`(max-width: ${phone}px) ${phone}px, 100vw`);
+  });
+
+  it('keeps the beam origins inside the art and the phone crop', () => {
+    // A phone shows the middle 390 of 700 px: both fans must stay in it.
+    const shown = 390 / ((300 * FOOTER_ART.width) / FOOTER_ART.height);
+    for (const [u, v] of FOOTER_BEAM_ORIGINS) {
+      expect(Math.abs(u - 0.5)).toBeLessThan(shown / 2);
+      expect(v).toBeGreaterThan(0);
+      expect(v).toBeLessThan(1);
+    }
+  });
+
+  it('keeps the beam origins sorted left to right and level', () => {
+    // footer-lights.ts splits the canvas at the midpoints between origins:
+    // that needs them in order, and level so the two rings meet at the seam.
+    const us = FOOTER_BEAM_ORIGINS.map(([u]) => u);
+    expect(us).toEqual([...us].sort((a, b) => a - b));
+    const v0 = FOOTER_BEAM_ORIGINS[0]?.[1];
+    for (const [, v] of FOOTER_BEAM_ORIGINS) expect(v).toBe(v0);
   });
 });

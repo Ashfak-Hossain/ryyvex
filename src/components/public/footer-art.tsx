@@ -79,7 +79,7 @@ export function FooterArt({ children }: { children: ReactNode }) {
     <div
       ref={scene}
       data-testid="footer-art"
-      className="footer-scene relative h-[max(300px,47.84cqi)] overflow-hidden"
+      className="footer-scene relative h-[max(300px,42.87cqi)] overflow-hidden"
     >
       <div className="footer-plate absolute inset-0" aria-hidden="true">
         <picture>

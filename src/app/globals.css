@@ -481,17 +481,17 @@
   mask-image: linear-gradient(to bottom, transparent, #000 16%);
 }
 .footer-scene[data-etch='armed'] .footer-plate {
-  clip-path: ellipse(0% 0% at 50% 61%);
+  clip-path: ellipse(0% 0% at 50% 65%);
 }
 .footer-scene[data-etch='run'] .footer-plate {
   animation: footer-etch 2.6s cubic-bezier(0.33, 1, 0.68, 1) both;
 }
 @keyframes footer-etch {
   from {
-    clip-path: ellipse(0% 0% at 50% 61%);
+    clip-path: ellipse(0% 0% at 50% 65%);
   }
   to {
-    clip-path: ellipse(150% 100% at 50% 61%);
+    clip-path: ellipse(150% 100% at 50% 65%);
   }
 }
 

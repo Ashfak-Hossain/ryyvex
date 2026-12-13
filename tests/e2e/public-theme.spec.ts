@@ -77,8 +77,8 @@ test.describe('footer art (ADR-100)', () => {
     await expect(img).toHaveAttribute('loading', 'lazy');
     const before = await scene.evaluate((el) => el.getBoundingClientRect().height);
     const width = await page.locator('footer').evaluate((el) => el.clientWidth);
-    // max(300px, 47.84cqi): the art's own shape at this width.
-    expect(before).toBeCloseTo(Math.max(300, width * 0.4784), 0);
+    // max(300px, 42.87cqi): the art's own shape (2986 x 1280) at this width.
+    expect(before).toBeCloseTo(Math.max(300, (width * 1280) / 2986), 0);
 
     await scene.scrollIntoViewIfNeeded();
     await expect

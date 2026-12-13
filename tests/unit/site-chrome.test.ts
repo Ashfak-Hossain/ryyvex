@@ -150,7 +150,7 @@ describe('SiteFooter (N12)', () => {
 
   it('lays the engraved concert under the links, lazy and without alt text', () => {
     const out = footer();
-    expect(out).toMatch(/data-testid="footer-art" class="[^"]*h-\[max\(300px,47\.84cqi\)\]/);
+    expect(out).toMatch(/data-testid="footer-art" class="[^"]*h-\[max\(300px,42\.87cqi\)\]/);
     expect(out).toMatch(/<source type="image\/avif" srcSet="\/brand\/footer-art-768\.avif 768w/);
     expect(out).toMatch(/<img [^>]*alt=""[^>]*loading="lazy"/);
     // © and the legal links sit over the art's foot.
