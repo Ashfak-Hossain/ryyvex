@@ -37,11 +37,8 @@ const STATIC = [
 ];
 
 test.describe('colour contrast on the dark site (axe)', () => {
-  // The scroll reveals (V1b) fade a card in as it crosses the fold, so a card
-  // caught there is half transparent and axe would judge a frame of the
-  // animation. Reduced motion shows every card as it ends: the colours.
-  test.use({ reducedMotion: 'reduce' });
-
+  // Full motion on purpose: the scroll reveals (V1b) only move a card, never
+  // fade it, so the frame a reader sees at the fold is the one axe judges.
   for (const locale of ['', '/bn']) {
     test(`static pages${locale || ' (en)'}`, async ({ page }) => {
       const found: string[] = [];

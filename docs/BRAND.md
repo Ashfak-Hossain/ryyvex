@@ -107,8 +107,10 @@ Motion adds a little life and never hides content
   phone's own scroll.
 - **Effects that need JavaScript** (the poster tilting with the pointer,
   and, from V1c, the hero flattening on scroll): Motion, through `LazyMotion`.
-- **Reveals on scroll:** CSS only (`animation-timeline: view()`). Without
-  support, the content is simply there.
+- **Reveals on scroll:** CSS only (`animation-timeline: view()`). A card
+  rises into place and never fades: text at the fold stays at full contrast
+  even if the reader never scrolls. Without support, the content is simply
+  there.
 - **Canvases** (the light on the footer art; the hero's rings _from V1c_) stop
   drawing off screen and in a hidden tab.
 - **Reduced motion is a still frame.** With `prefers-reduced-motion`, no

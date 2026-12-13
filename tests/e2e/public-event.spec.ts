@@ -431,6 +431,12 @@ test.describe('event page design (V1b)', () => {
         angles(await tilt.evaluate((el) => el.style.transform)).some((a) => a !== 0),
       )
       .toBe(true);
+    // The reveals only rise: a card caught at the fold is never half faded.
+    const opacities = await m
+      .locator('.reveal')
+      .evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity));
+    expect(opacities.length).toBeGreaterThan(0);
+    expect(opacities.every((o) => o === '1'), `faded: ${opacities.join(', ')}`).toBe(true);
     await mouse.close();
 
     for (const options of [
