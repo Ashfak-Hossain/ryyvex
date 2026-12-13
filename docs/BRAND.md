@@ -129,7 +129,10 @@ black must be true black: `pnpm brand:footer-art <art>` maps the paper's
 grain to 0, writes the sizes and cuts the beams-only copy the light runs
 up. Served as AVIF and WebP at several widths, loaded lazily near the
 footer, in a box of fixed height (`max(300px, 42.87cqi)`, the art's
-2986 x 1280 shape) so nothing moves when it arrives.
+2986 x 1280 shape) so nothing moves when it arrives. From `lg` the © and
+legal row is one line, laid over the art's foot on a fade to the night.
+Below `lg` it stacks into three lines, taller than the gap under the stage,
+so it sits under the art instead and the stage stays in view.
 
 ## In code
 

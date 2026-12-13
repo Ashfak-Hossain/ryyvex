@@ -1,4 +1,7 @@
-import { expect, test, type Page } from './test';
+import { expect, test, type Locator, type Page } from './test';
+
+const topOf = (l: Locator) => l.evaluate((el) => el.getBoundingClientRect().top);
+const bottomOf = (l: Locator) => l.evaluate((el) => el.getBoundingClientRect().bottom);
 
 // ADR-100 (V1a): the public site's dark theme, its header and footer, and
 // the motion rules. No data needed: every assertion holds on any page.
@@ -91,15 +94,32 @@ test.describe('footer art (ADR-100)', () => {
     );
   });
 
-  test('on a phone it is 300px tall and the legal links stay on top of it', async ({ page }) => {
+  test('on a phone it is 300px tall and the legal links sit under it, clear of the stage', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/faq');
     const scene = page.getByTestId('footer-art');
     expect(await scene.evaluate((el) => el.getBoundingClientRect().height)).toBe(300);
     await scene.scrollIntoViewIfNeeded();
-    await expect(
-      scene.getByRole('navigation', { name: 'Legal' }).getByRole('link', { name: 'Terms' }),
-    ).toBeVisible();
+    // Stacked in three lines the row is taller than the gap under the stage,
+    // so below lg it leaves the art whole and sits on the plain night.
+    const legal = page.getByRole('navigation', { name: 'Legal' });
+    await expect(legal.getByRole('link', { name: 'Terms' })).toBeVisible();
+    const art = await bottomOf(scene);
+    expect(await topOf(legal)).toBeGreaterThanOrEqual(art);
+  });
+
+  test('on a desktop the one-line legal row is laid over the art foot', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/faq');
+    const scene = page.getByTestId('footer-art');
+    await scene.scrollIntoViewIfNeeded();
+    const legal = page.getByRole('navigation', { name: 'Legal' });
+    await expect(legal.getByRole('link', { name: 'Terms' })).toBeVisible();
+    // Inside the art's box, in its foot.
+    expect(await topOf(legal)).toBeGreaterThan(await topOf(scene));
+    expect(await bottomOf(legal)).toBeLessThanOrEqual(await bottomOf(scene));
   });
 });
 

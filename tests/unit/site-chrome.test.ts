@@ -153,7 +153,7 @@ describe('SiteFooter (N12)', () => {
     expect(out).toMatch(/data-testid="footer-art" class="[^"]*h-\[max\(300px,42\.87cqi\)\]/);
     expect(out).toMatch(/<source type="image\/avif" srcSet="\/brand\/footer-art-768\.avif 768w/);
     expect(out).toMatch(/<img [^>]*alt=""[^>]*loading="lazy"/);
-    // © and the legal links sit over the art's foot.
+    // © and the legal links come after the art: over its foot from lg, under it below.
     expect(out.indexOf('aria-label="Legal"')).toBeGreaterThan(
       out.indexOf('data-testid="footer-art"'),
     );
