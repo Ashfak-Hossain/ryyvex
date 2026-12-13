@@ -12,7 +12,8 @@ extends: []
 
 **Date:** 2026-09-21 · **Status:** Accepted — the home page and header
 parts superseded by
-[ADR-032](032-home-navigation-sponsors.md)
+[ADR-032](032-home-navigation-sponsors.md); the light palette and the
+marigold "deal" tint superseded by [ADR-100](100-neon-dark-redesign.md)
 
 **Context:** The public site was functionally complete but read as a
 demo: a hero in a card, a grid of six identical cards, three empty trust
