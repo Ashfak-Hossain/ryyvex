@@ -141,7 +141,7 @@ describe('SiteFooter (N12)', () => {
   it('carries the trust line, the Dhaka line, and the sponsor row when given', () => {
     const out = footer({ sponsorRow: createElement('div', { 'data-testid': 'sponsor-row' }) });
     expect(out).toContain('Payments by bKash · verified by our team · no refunds through the app');
-    expect(out).toMatch(/© \d{4} ryyvex · Dhaka, Bangladesh/);
+    expect(out).toMatch(/© \d{4} Ryyvex · Dhaka, Bangladesh/);
     expect(out).toMatch(/class="site-chrome [^"]*print:hidden/);
     // Between the columns and the legal line.
     expect(out.indexOf('data-testid="sponsor-row"')).toBeGreaterThan(out.indexOf('footer-help'));

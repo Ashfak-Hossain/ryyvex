@@ -344,7 +344,7 @@ describe('admin account emails (ADR-038)', () => {
       ...sender,
       ttlMinutes: 60,
     });
-    expect(r.subject).toBe('Reset your ryyvex admin password');
+    expect(r.subject).toBe('Reset your Ryyvex admin password');
     expect(r.html).toContain(url.replace(/&/g, '&amp;'));
     expect(r.text).toContain(url);
     expect(joined(r.html)).toContain('expires in 60 minutes');
@@ -359,7 +359,7 @@ describe('admin account emails (ADR-038)', () => {
       ...sender,
       ttlMinutes: 60,
     });
-    expect(confirm.subject).toBe('Confirm your new ryyvex admin email');
+    expect(confirm.subject).toBe('Confirm your new Ryyvex admin email');
     expect(confirm.text).toContain(url);
 
     const notice = await renderAccountEmail({
@@ -369,7 +369,7 @@ describe('admin account emails (ADR-038)', () => {
       ...sender,
       ttlMinutes: 60,
     });
-    expect(notice.subject).toBe('Your ryyvex admin email is being changed');
+    expect(notice.subject).toBe('Your Ryyvex admin email is being changed');
     expect(notice.text).toContain('new@example.com');
     expect(notice.text).toMatch(/if this was not you/i);
     expect(notice.html).not.toContain('/api/auth/');

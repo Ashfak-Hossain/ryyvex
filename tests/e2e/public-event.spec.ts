@@ -107,6 +107,11 @@ test.describe('public event page (A2)', () => {
     await expect(page.getByText('1 Oct 2030, 7:00 PM (Dhaka)')).toBeVisible();
     await expect(page.getByText('ICCB Hall 4, Dhaka').first()).toBeVisible();
     await expect(page.getByTestId('event-cover')).toBeVisible();
+    // P7: the title band counts down to the start, named to the minute.
+    await expect(page.getByRole('timer')).toHaveAttribute(
+      'aria-label',
+      /^Starts in \d+ days, \d+ hours?, \d+ minutes?$/,
+    );
     // The description is rich text (ADR-010): rendered as a paragraph, not raw markup.
     await expect(page.locator('.rich-text p')).toHaveText(
       'Four acts, one night, no support slots.',
@@ -138,7 +143,7 @@ test.describe('public event page (A2)', () => {
       'href',
       `${SITE}/events/${slug}`,
     );
-    await expect(page).toHaveTitle(`${title} · ryyvex`);
+    await expect(page).toHaveTitle(`${title} · Ryyvex`);
   });
 
   test('before registration opens: prices shown, quantities hidden, CTA states the wait', async ({
@@ -206,6 +211,67 @@ test.describe('public event page (A2)', () => {
     }
   });
 
+  // P7: the "Starts in" clock. The server sends placeholder cells the same
+  // size as the filled ones, so hydration moves nothing; with scripting off
+  // the cells could only show dashes, so they are hidden.
+  test('the start countdown fills in without moving, and hides without JS', async ({
+    page,
+    browser,
+  }) => {
+    await signInAsAdmin(page);
+    const slug = await createPublishableEvent(page, `Countdown ${Date.now()}`, {
+      registrationOpensAt: '2026-01-01T10:00',
+    });
+    await publish(page);
+
+    // 320: the smallest phone; the 2030 event shows four-digit days.
+    for (const width of [320, 390, 1280]) {
+      const viewport = { width, height: 900 };
+      // Scripts blocked, scripting on: what a visitor sees before hydration.
+      const before = await browser.newContext({ viewport });
+      // Scripts only: the stylesheets sit in the same folder and must load.
+      await before.route(/\.js(\?|$)/, (route) => route.abort());
+      const raw = await before.newPage();
+      await raw.goto(`/events/${slug}`);
+      const placeholder = raw.getByRole('timer');
+      await expect(placeholder).toBeVisible();
+      await expect(placeholder).toContainText('–');
+      const unfilled = (await placeholder.boundingBox())!;
+      await before.close();
+
+      const live = await browser.newContext({ viewport });
+      const p = await live.newPage();
+      await p.goto(`/events/${slug}`);
+      const timer = p.getByRole('timer');
+      await expect(timer).toHaveAttribute('aria-label', /^Starts in \d+ days/);
+      await expect(timer).not.toContainText('–');
+      // Each number fits inside its own cell (overflow would not scroll the page).
+      for (const digits of await timer.locator('.font-mono').all()) {
+        expect(
+          await digits.evaluate((el) => el.scrollWidth <= el.clientWidth),
+          `a countdown number overflows its cell at ${width}px`,
+        ).toBe(true);
+      }
+      const filled = (await timer.boundingBox())!;
+      expect(filled, `the countdown moved at ${width}px`).toEqual(unfilled);
+      expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      await live.close();
+    }
+
+    const noJs = await browser.newContext({ javaScriptEnabled: false });
+    const plain = await noJs.newPage();
+    await plain.goto(`/events/${slug}`);
+    await expect(plain.getByRole('heading', { level: 1 })).toBeVisible();
+    // Rendered, so the page is the same for every visitor, but not shown.
+    // (A CSS locator: getByRole never sees an element that is display:none.)
+    const hiddenTimer = plain.locator('[role="timer"]');
+    await expect(hiddenTimer).toHaveCount(1);
+    await expect(hiddenTimer).toBeHidden();
+    // The exact start is still on the page, in words.
+    await expect(plain.getByText('1 Oct 2030, 7:00 PM (Dhaka)')).toBeVisible();
+    await noJs.close();
+  });
+
   test('a past (archived) event keeps its page without a CTA', async ({ page }) => {
     await signInAsAdmin(page);
     const slug = await createPublishableEvent(page, `Past Event ${Date.now()}`, {
@@ -222,6 +288,8 @@ test.describe('public event page (A2)', () => {
 
     await page.goto(`/events/${slug}`);
     await expect(page.getByText(/^Happened /)).toBeVisible();
+    // P7: nothing to count down to once it has happened.
+    await expect(page.getByRole('timer')).toHaveCount(0);
     await expect(page.getByRole('link', { name: /^register/i })).toHaveCount(0);
     await expect(page.getByRole('link', { name: /see upcoming events/i }).first()).toBeVisible();
   });

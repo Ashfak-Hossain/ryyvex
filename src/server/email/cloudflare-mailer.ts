@@ -51,7 +51,7 @@ export function readCloudflareEmailEnv(env: NodeJS.ProcessEnv = process.env): Cl
   return { accountId, apiToken };
 }
 
-/** `ryyvex <tickets@ryyvex.org>` → the API's named-address object. */
+/** `Ryyvex <tickets@ryyvex.org>` → the API's named-address object. */
 export function parseAddress(raw: string): string | { address: string; name: string } {
   const named = raw.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/);
   if (!named) return raw.trim();

@@ -47,7 +47,7 @@ const { startSetupAction, confirmSetupAction } =
 const { regenerateBackupCodesAction } = await import('@/app/admin/(protected)/account/actions');
 
 const SECRET = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
-const TOTP_URI = `otpauth://totp/ryyvex:admin%40example.com?secret=${SECRET}&issuer=ryyvex&digits=6&period=30`;
+const TOTP_URI = `otpauth://totp/Ryyvex:admin%40example.com?secret=${SECRET}&issuer=Ryyvex&digits=6&period=30`;
 const CODES = Array.from({ length: 10 }, (_, i) => `Ab3dE-9fGh${i}`);
 const ADMIN: Session = {
   email: 'admin@example.com',

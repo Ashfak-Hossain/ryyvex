@@ -25,8 +25,8 @@ vi.mock('@/server/container', () => ({
 }));
 
 const { Hero } = await import('@/app/(measured)/home/hero');
-const { Countdown, countdownLabel, countdownParts } =
-  await import('@/app/(measured)/home/countdown');
+const { Countdown, cellDigitClass, countdownLabel, countdownParts } =
+  await import('@/components/public/countdown');
 const { DormantHero } = await import('@/app/(measured)/home/dormant-hero');
 const { BAND_COVER_SIZES } = await import('@/app/(measured)/home/cover-placeholder');
 const { UpcomingGrid } = await import('@/app/(measured)/home/upcoming-grid');
@@ -129,13 +129,14 @@ describe('Hero (N7)', () => {
     expect(links(out).map(([href]) => href)).toContain('/events/winter-night-dhaka/register');
   });
 
-  it('sold out: no countdown, no price, and "Event details" is the only action', () => {
+  it('sold out: a countdown to the start, no price, and "Event details" is the only action', () => {
     const out = hero(featured({ phase: 'sold_out', availableTotal: 0 }));
     expect(out).toMatch(/bg-current"><\/span>Sold out</);
     expect(text(out)).toContain(
       'Sold out. Every ticket for this show has been sold or is held. If a hold expires, tickets come back on sale here.',
     );
-    expect(out).not.toContain('role="timer"');
+    // P7: nothing left to buy, so the clock counts to the show.
+    expect(out).toContain('role="timer" aria-live="off" aria-label="Starts in"');
     expect(text(out)).not.toContain('From ৳');
     expect(links(out)).toEqual([['/events/winter-night-dhaka', 'Event details']]);
   });
@@ -169,14 +170,15 @@ describe('Hero (N7)', () => {
     expect(links(out)).toEqual([['/events/winter-night-dhaka', 'Event details']]);
   });
 
-  it('registration closed: when the show starts, no countdown, no price', () => {
+  it('registration closed: when the show starts, a countdown to it, no price', () => {
     const now = at('2026-10-14T06:00:00Z');
     const out = hero(featured({ phase: 'closed', availableTotal: 30, at: now }), now);
     expect(out).toMatch(/bg-current"><\/span>Registration closed</);
     expect(text(out)).toContain(
       'Closed. Registration for this show has closed. It starts Sat 17 Oct, 7:00 PM (Dhaka).',
     );
-    expect(out).not.toContain('role="timer"');
+    // P7: nothing left to buy, so the clock counts to the show.
+    expect(out).toContain('role="timer" aria-live="off" aria-label="Starts in"');
     expect(text(out)).not.toContain('From ৳');
     expect(links(out)).toEqual([['/events/winter-night-dhaka', 'Event details']]);
   });
@@ -248,7 +250,27 @@ describe('Countdown (N6)', () => {
     ).toBe('Tickets go on sale in 1 day, 1 hour, 1 minute');
   });
 
+  // P7: a show 100+ days out has three-digit days; a 320 px cell holds two.
+  it('shrinks long numbers, never the line they sit on', () => {
+    const big = cellDigitClass('17');
+    expect(cellDigitClass('–')).toBe(big);
+    expect(cellDigitClass('০৯')).toBe(big);
+    expect(cellDigitClass('120')).not.toBe(big);
+    expect(cellDigitClass('১২০')).toBe(cellDigitClass('120'));
+    expect(cellDigitClass('1385')).not.toBe(cellDigitClass('120'));
+    for (const v of ['–', '17', '120', '1385']) expect(cellDigitClass(v)).not.toMatch(/leading/);
+  });
+
   it('server-renders placeholder cells (no clock on the server, no hydration mismatch)', () => {
+    const out = html(
+      createElement(Countdown, { label: 'Registration closes in', target: '2026-10-12T17:59:00Z' }),
+    );
+    // Hidden with scripting off; the line height is fixed for every digit size.
+    expect(out).toContain('noscript:hidden');
+    expect(out).toContain('leading-[24px]');
+  });
+
+  it('server-renders the same placeholder cells for any label', () => {
     const out = html(
       createElement(Countdown, { label: 'Registration closes in', target: '2026-10-12T17:59:00Z' }),
     );

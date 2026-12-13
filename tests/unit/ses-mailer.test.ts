@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { MailerPermanentError, MailerThrottledError, readMailerEnv } from '@/server/email/mailer';
 import { buildRawMime, createSesMailer, readSesEnv } from '@/server/email/ses-mailer';
 
-const env = { from: 'ryyvex <tickets@ryyvex.org>', replyTo: 'support@ryyvex.org' };
+const env = { from: 'Ryyvex <tickets@ryyvex.org>', replyTo: 'support@ryyvex.org' };
 const ses = { region: 'ap-south-1', accessKeyId: 'AKIA', secretAccessKey: 'secret' };
 const message = {
   to: 'nusrat@example.com',

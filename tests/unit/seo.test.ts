@@ -120,7 +120,7 @@ describe('buildHomeMetadata', () => {
       siteUrl: site,
     });
     expect(m.title).toEqual({ absolute: HOME_TITLE });
-    expect(HOME_TITLE).toBe('ryyvex · Live events and tickets in Dhaka');
+    expect(HOME_TITLE).toBe('Ryyvex · Live events and tickets in Dhaka');
     expect(m.description).toContain('Next: Ryyvex Live — Dhaka — Thu 1 Oct 2026, 7:00 PM (Dhaka)');
     expect(m.description!.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
     expect(m.alternates?.canonical).toBe(site);

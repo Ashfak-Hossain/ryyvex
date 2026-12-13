@@ -121,7 +121,7 @@ export function EmailLayout({ preview, sender, children, footerNote }: LayoutPro
           </Section>
           <Text style={styles.footer}>
             <Link href={siteUrl} style={{ color: '#6b6558' }}>
-              ryyvex
+              Ryyvex
             </Link>
             {contact ? ` · ${contact}` : ''}
             {footerNote ? ` · ${footerNote}` : ''}

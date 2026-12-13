@@ -113,7 +113,7 @@ export function CheckInPrintSheet({ event, rows, total, query, show, asOf, setti
           can change until registration closes — reprint on the day if in doubt.
         </p>
         <p className="shrink-0">
-          ryyvex
+          Ryyvex
           {/* The organizer is usually the brand itself; don't print it twice. */}
           {settings.organizerName.trim().toLowerCase() === ORGANIZER_NAME.toLowerCase()
             ? ''

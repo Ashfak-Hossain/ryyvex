@@ -57,22 +57,37 @@ export function countdownLabel(
 /** Before hydration: same cells, same size, no numbers — nothing jumps when they fill in. */
 const PLACEHOLDER = '–';
 const pad = (n: number) => String(n).padStart(2, '0');
+
+/**
+ * Digit size by length: a 320 px phone's cell holds two 24 px digits, so a
+ * show 100+ days out gets smaller ones. The line height stays fixed, so the
+ * cell is the same height before and after the numbers fill in.
+ */
+export function cellDigitClass(value: string): string {
+  if (value.length <= 2) return 'text-[24px] lg:text-[30px]';
+  if (value.length === 3) return 'text-[16px] lg:text-[24px]';
+  return 'text-[13px] lg:text-[20px]';
+}
 /** Waits between refreshes once the countdown has reached zero. */
 const RETRY_DELAYS_MS = [0, 3_000, 10_000, 30_000];
 
 /**
- * N6 countdown, a client island inside the hero's phase panel. The server
- * renders placeholder cells; the phase sentence above already carries the
- * exact Dhaka time, so a blocked script or a paused tab never hides the
- * deadline.
+ * N6 countdown, a client island in the home hero's phase panel and (P7) the
+ * event page's title band. The server renders placeholder cells; the text
+ * beside it already carries the exact Dhaka time, so a blocked script or a
+ * paused tab never hides the moment. With scripting off the cells could only
+ * ever show dashes, so they are hidden.
  *
  * Ticks every second while the tab is visible and sleeps while it is
- * hidden. At zero the phase has changed — sales opened or registration
- * closed — so it asks the server for the new hero. A phone clock a few
+ * hidden. At zero the phase has changed (sales opened, registration
+ * closed, or the show started), so it asks the server for the new hero or
+ * event page. A phone clock a few
  * seconds fast reaches zero before the server does and gets the same hero
  * back, so it asks again a few times, further apart (with a little jitter,
  * so a room full of phones doesn't ask at the same instant), then stops.
- * A new target (the hero keys this component by it) starts afresh.
+ * The refresh is an RSC request, which the edge never caches (ADR-056), so
+ * a cached page whose target has already passed catches up on its first
+ * tick. A new target (the hero keys this component by it) starts afresh.
  */
 export function Countdown({ label, target }: { label: string; target: string }) {
   const router = useRouter();
@@ -150,7 +165,7 @@ export function Countdown({ label, target }: { label: string; target: string }) 
       role="timer"
       aria-live="off"
       aria-label={parts ? countdownLabel(label, parts, locale) : label}
-      className="flex flex-col gap-2 print:hidden"
+      className="flex flex-col gap-2 print:hidden noscript:hidden"
     >
       <span
         aria-hidden="true"
@@ -164,7 +179,11 @@ export function Countdown({ label, target }: { label: string; target: string }) 
             key={c.key}
             className="flex min-w-0 flex-col gap-1 rounded-[8px] border border-[#33302a] bg-[#1c1a17] p-3"
           >
-            <span className="font-mono text-[24px] leading-none font-medium text-[#fbfaf8] tabular lg:text-[30px]">
+            <span
+              // Joined, not cn(): tailwind-merge would drop the fixed
+              // leading as clashing with the font size.
+              className={`font-mono leading-[24px] font-medium text-[#fbfaf8] tabular lg:leading-[30px] ${cellDigitClass(c.value)}`}
+            >
               {c.value}
             </span>
             <span className="text-xs text-[#a8a29a]">{c.unit}</span>

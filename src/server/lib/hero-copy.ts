@@ -22,6 +22,7 @@ export const HERO_EYEBROW = en.hero.eyebrow;
 export const COUNTDOWN_LABELS = {
   close: en.hero.countdownClose,
   open: en.hero.countdownOpen,
+  start: en.hero.countdownStart,
 } as const;
 
 export interface HeroCopyInput {
@@ -47,7 +48,11 @@ export interface HeroCopy {
   /** Bold lead-in that repeats the chip, e.g. "On sale." (N5: the chip is never alone). */
   phaseWord: string;
   sentence: string;
-  /** What the countdown counts down to; null = no countdown (sold out, closed, past). */
+  /**
+   * The next moment that matters (P7): sales opening, then registration
+   * closing, then the show starting. Null when there is no future moment to
+   * count to (no sale dates yet, or the show has started).
+   */
   countdown: { label: string; target: Date } | null;
   /** "From ৳1,200.00", or "From ৳600.00 · Early Bird" (the type's own name). */
   priceLabel: string | null;
@@ -153,18 +158,20 @@ export function heroCopy({
         ...common,
         phaseWord: t('soldOutWord'),
         sentence: t('soldOut'),
-        countdown: null,
+        // Nothing left to buy, so the next moment is the show itself.
+        countdown: countdown(t('countdownStart'), event.startsAt),
       };
     case 'closed':
       return {
         ...common,
         phaseWord: t('closedWord'),
         sentence: t('closed', { when: inDhaka(event.startsAt) }),
-        countdown: null,
+        countdown: countdown(t('countdownStart'), event.startsAt),
       };
     case 'listed': {
       // ADR-098: sold elsewhere. The price shown is the listed one, for
-      // display only; nothing here can be bought, so no count and no clock.
+      // display only; nothing here can be bought, so no count. We hold no
+      // sale dates for it either, so the clock counts to the show (P7).
       const site = listing?.host ?? '';
       const from = listing?.fromPricePaisa ?? null;
       return {
@@ -174,7 +181,7 @@ export function heroCopy({
         ticketSite: listing ? { url: listing.url, host: listing.host } : null,
         phaseWord: t('listedWord'),
         sentence: t('listed', { site }),
-        countdown: null,
+        countdown: countdown(t('countdownStart'), event.startsAt),
       };
     }
     case 'past':

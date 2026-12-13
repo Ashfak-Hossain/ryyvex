@@ -14,7 +14,7 @@ import { toDhakaIso } from '@/lib/time';
  * private venue is never in the markup: only its public area is.
  */
 
-export const BRAND_NAME = 'ryyvex';
+export const BRAND_NAME = 'Ryyvex';
 
 /** schema.org caps nothing, but a description is a summary, not the page. */
 const EVENT_DESCRIPTION_MAX = 500;
@@ -122,22 +122,22 @@ export function buildEventJsonLd({
         : ticketTypes.length === 0
           ? {}
           : {
-          offers: ticketTypes.map((t) => {
-            const validFrom = t.salesStartsAt ?? event.registrationOpensAt;
-            const validThrough = t.salesEndsAt ?? event.registrationClosesAt;
-            return {
-              '@type': 'Offer',
-              name: t.name,
-              // Through money.ts (Invariant 1): "900.00", never a float.
-              price: formatDecimalBDT(t.pricePaisa),
-              priceCurrency: 'BDT',
-              url,
-              availability: `https://schema.org/${availability(t, event, now)}`,
-              ...(validFrom ? { validFrom: toDhakaIso(validFrom) } : {}),
-              ...(validThrough ? { validThrough: toDhakaIso(validThrough) } : {}),
-            };
-          }),
-        }),
+              offers: ticketTypes.map((t) => {
+                const validFrom = t.salesStartsAt ?? event.registrationOpensAt;
+                const validThrough = t.salesEndsAt ?? event.registrationClosesAt;
+                return {
+                  '@type': 'Offer',
+                  name: t.name,
+                  // Through money.ts (Invariant 1): "900.00", never a float.
+                  price: formatDecimalBDT(t.pricePaisa),
+                  priceCurrency: 'BDT',
+                  url,
+                  availability: `https://schema.org/${availability(t, event, now)}`,
+                  ...(validFrom ? { validFrom: toDhakaIso(validFrom) } : {}),
+                  ...(validThrough ? { validThrough: toDhakaIso(validThrough) } : {}),
+                };
+              }),
+            }),
   };
 }
 
