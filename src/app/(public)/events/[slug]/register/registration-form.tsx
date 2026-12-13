@@ -224,7 +224,7 @@ export function RegistrationForm({
                 disabled
                   ? 'cursor-not-allowed border-border bg-secondary text-muted-foreground'
                   : checked
-                    ? 'border-foreground bg-card ring-1 ring-foreground'
+                    ? 'border-primary bg-card ring-1 ring-primary'
                     : 'border-border-strong bg-card hover:bg-secondary',
               )}
             >
@@ -251,7 +251,7 @@ export function RegistrationForm({
                     !disabled &&
                       o.available !== null &&
                       o.available <= 10 &&
-                      'font-medium text-[#7a4600]',
+                      'font-medium text-warning-ink',
                   )}
                 >
                   {o.id === soldOutId
@@ -392,7 +392,7 @@ export function RegistrationForm({
             className={cn(
               'flex items-center justify-between gap-3 rounded-md border px-3 py-2.5 text-[15px]',
               promoCovers
-                ? 'border-[#bfe0cd] bg-success-tint text-[#17603b]'
+                ? 'border-success-border bg-success-tint text-success-ink'
                 : 'border-border-strong bg-secondary text-muted-foreground',
             )}
             data-testid="promo-applied"
@@ -485,7 +485,7 @@ export function RegistrationForm({
           </div>
           {discount > 0 && applied ? (
             <div
-              className="flex justify-between gap-4 text-[#17603b]"
+              className="flex justify-between gap-4 text-success-ink"
               data-testid="summary-discount"
             >
               <dt>{t('discount', { code: applied.code })}</dt>
@@ -595,7 +595,7 @@ function StepButton({
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="inline-flex size-11 items-center justify-center rounded-md border border-border-strong bg-card text-foreground transition-colors outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-foreground disabled:cursor-not-allowed disabled:border-border disabled:text-[#a8a29a] [&_svg]:size-4"
+      className="inline-flex size-11 items-center justify-center rounded-md border border-border-strong bg-card text-foreground transition-colors outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:border-border disabled:text-muted-foreground [&_svg]:size-4"
     >
       {children}
     </button>

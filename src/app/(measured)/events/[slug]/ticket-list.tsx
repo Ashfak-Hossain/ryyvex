@@ -13,7 +13,7 @@ interface Props {
   now: Date;
   /** Desktop panel rows are denser than the mobile cards (A2 · 1440). */
   compact?: boolean;
-  /** The row to tint marigold: the Early Bird while it sells (`offerSummary().highlightId`). */
+  /** The row to tint with the accent: the Early Bird while it sells (`offerSummary().highlightId`). */
   highlightId?: string | null;
   /** ADR-055: no "N left" — Sold out, Closed and Not yet still show. */
   hideCounts?: boolean;
@@ -63,7 +63,7 @@ export function TicketList({
               inactive
                 ? 'border-border bg-secondary text-muted-foreground'
                 : t.id === highlightId
-                  ? 'border-[#f0d9ac] bg-accent'
+                  ? 'border-accent-border bg-accent'
                   : 'border-border bg-card',
               compact && 'items-center rounded-[10px]',
             )}
@@ -85,7 +85,7 @@ export function TicketList({
                 <div
                   className={cn(
                     'mt-0.5 text-[13px] font-medium',
-                    scarce || t.id === highlightId ? 'text-accent-ink' : 'text-[#17603b]',
+                    scarce || t.id === highlightId ? 'text-accent-ink' : 'text-success-ink',
                   )}
                 >
                   {tr('left', { n: plainDigits(availability.count, locale) })}

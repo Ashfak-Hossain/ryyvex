@@ -115,10 +115,14 @@ export function SponsorMark({
   );
 }
 
-/** N10 tile surface: neutral card, or charcoal for a logo drawn for dark backgrounds. */
+/**
+ * N10 tile surface: every logo sits on the ground it was drawn for. A light
+ * logo gets white even on the dark site (ADR-100); a logo drawn for dark
+ * backgrounds gets the night, outlined so the tile still reads as one.
+ */
 export const SPONSOR_TILE_TONE = {
-  light: 'border-border bg-card',
-  dark: 'border-foreground bg-foreground',
+  light: 'border-white bg-white',
+  dark: 'border-border bg-night',
 } as const;
 
 /** The CSS variables for a box's fixed height at both breakpoints. */
@@ -132,7 +136,7 @@ export function tileHeightVars(boxes: {
 /**
  * A Partner or Supporter tile in "Supported by": fixed height for its
  * level, full width of its grid column, the logo fitted inside. The hover
- * shadow gives way to the ADR-031 focus ring (globals.css) when both apply.
+ * shadow gives way to the focus ring (ADR-100, globals.css) when both apply.
  */
 export function SponsorTile({ sponsor }: { sponsor: PublicSponsor }) {
   const boxes = SPONSOR_LOGO_BOXES[sponsor.level];

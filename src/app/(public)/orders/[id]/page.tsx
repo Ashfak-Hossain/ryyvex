@@ -133,7 +133,7 @@ export default async function OrderPage({ params }: Props) {
             label={ts(frame === 'expired' ? 'expired' : order.status)}
           />
         </div>
-        <p className="text-[15px] text-[#4a4640]">
+        <p className="text-[15px] text-soft">
           <Link href={`/events/${event.slug}`} className="font-medium hover:underline">
             {event.title}
           </Link>
@@ -156,7 +156,7 @@ export default async function OrderPage({ params }: Props) {
                 price: () => money(order.unitPricePaisa),
               })}
               {order.discountPaisa > 0 ? (
-                <span className="text-[#17603b]" data-testid="order-discount">
+                <span className="text-success-ink" data-testid="order-discount">
                   {' · '}
                   {t.rich(promoCode ? 'discountWith' : 'discountPlain', {
                     code: promoCode ?? '',
@@ -249,7 +249,7 @@ export default async function OrderPage({ params }: Props) {
 
           <section className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
             <h2 className="text-[15px] font-semibold">{t('nextTitle')}</h2>
-            <p className="text-sm leading-relaxed text-[#4a4640]">
+            <p className="text-sm leading-relaxed text-soft">
               {t.rich('nextBody', {
                 promise: settings.verificationPromise,
                 email: () => (
@@ -281,7 +281,7 @@ export default async function OrderPage({ params }: Props) {
         <>
           <section className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4 lg:p-5">
             <h2 className="font-heading text-xl font-semibold">{t('expiredTitle')}</h2>
-            <p className="text-sm leading-relaxed text-[#4a4640]">
+            <p className="text-sm leading-relaxed text-soft">
               {t.rich('expiredBody', {
                 qty: n(order.quantity),
                 name: ticketType.name,
@@ -300,13 +300,13 @@ export default async function OrderPage({ params }: Props) {
               </dd>
             </dl>
           </section>
-          <section className="flex flex-col gap-2 rounded-xl border border-[#e8c48a] bg-warning-tint p-4 text-[#7a4600]">
+          <section className="flex flex-col gap-2 rounded-xl border border-warning-border bg-warning-tint p-4 text-warning-ink">
             <p className="text-[15px] font-semibold">{t('alreadySent')}</p>
             <p className="text-sm leading-relaxed">{t.rich('alreadySentBody', contact)}</p>
           </section>
           <Link
             href={`/events/${event.slug}`}
-            className="inline-flex h-13 w-full items-center justify-center rounded-lg border border-foreground bg-foreground px-7 text-[17px] font-semibold text-background hover:bg-[#33302a]"
+            className="inline-flex h-13 w-full items-center justify-center rounded-lg bg-primary px-7 text-[17px] font-semibold text-primary-foreground hover:bg-primary-hover"
           >
             {t('registerAgain')}
           </Link>
@@ -315,7 +315,7 @@ export default async function OrderPage({ params }: Props) {
 
       {frame === 'issued' ? (
         <>
-          <section className="flex flex-col gap-2 rounded-xl border border-[#bfe0cd] bg-success-tint p-4 text-[#17603b] lg:p-5">
+          <section className="flex flex-col gap-2 rounded-xl border border-success-border bg-success-tint p-4 text-success-ink lg:p-5">
             <h2 className="font-heading text-xl font-semibold">{t('youreIn')}</h2>
             <p className="text-sm leading-relaxed" data-testid="issued-line">
               {comp
@@ -375,7 +375,7 @@ export default async function OrderPage({ params }: Props) {
       {frame === 'paid' ? (
         // Never expected to persist (ADR-014): approve moves straight to
         // issued. If it does, say the truth — no ticket rows exist yet.
-        <section className="flex flex-col gap-2 rounded-xl border border-[#bfe0cd] bg-success-tint p-4 text-[#17603b] lg:p-5">
+        <section className="flex flex-col gap-2 rounded-xl border border-success-border bg-success-tint p-4 text-success-ink lg:p-5">
           <h2 className="font-heading text-xl font-semibold">{t('paidTitle')}</h2>
           <p className="text-sm leading-relaxed">
             {t.rich('paidBody', { email: () => <strong>{order.buyerEmail}</strong> })}
@@ -387,12 +387,12 @@ export default async function OrderPage({ params }: Props) {
         <>
           <section className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4 lg:p-5">
             <h2 className="font-heading text-xl font-semibold">{t('rejectedTitle')}</h2>
-            <p className="text-sm leading-relaxed text-[#4a4640]">
+            <p className="text-sm leading-relaxed text-soft">
               {lastRejection
                 ? t('rejectedBodyOn', { when: when(lastRejection.createdAt) })
                 : t('rejectedBody')}
             </p>
-            <div className="mt-1 rounded-lg border border-[#efc4c0] bg-destructive-tint px-3.5 py-3 text-[#8e1e17]">
+            <div className="mt-1 rounded-lg border border-danger-border bg-destructive-tint px-3.5 py-3 text-danger-ink">
               <p className="text-xs font-medium tracking-widest uppercase">{t('reasonLabel')}</p>
               <p className="mt-1 text-[15px] font-semibold" data-testid="rejection-reason">
                 {isRejectionReason(order.rejectionReason)
@@ -409,7 +409,7 @@ export default async function OrderPage({ params }: Props) {
           </section>
           <section className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
             <h2 className="text-[15px] font-semibold">{t('todo')}</h2>
-            <ol className="list-decimal space-y-1 pl-5 text-sm leading-relaxed text-[#4a4640]">
+            <ol className="list-decimal space-y-1 pl-5 text-sm leading-relaxed text-soft">
               <li>{t('todo1')}</li>
               <li>{t.rich('todo2', contact)}</li>
               <li>{t('todo3')}</li>
@@ -419,7 +419,7 @@ export default async function OrderPage({ params }: Props) {
           order.rejectionReason !== 'duplicate_order' ? (
             <Link
               href={`/events/${event.slug}`}
-              className="inline-flex h-13 w-full items-center justify-center rounded-lg border border-foreground bg-card px-7 text-[17px] font-semibold hover:bg-secondary"
+              className="inline-flex h-13 w-full items-center justify-center rounded-lg border border-control bg-transparent px-7 text-[17px] font-semibold hover:border-accent-ink"
             >
               {t('registerAgain')}
             </Link>
@@ -429,7 +429,7 @@ export default async function OrderPage({ params }: Props) {
 
       {frame === 'other' ? (
         <section className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
-          <p className="text-[15px] text-[#4a4640]">{t('cancelled')}</p>
+          <p className="text-[15px] text-soft">{t('cancelled')}</p>
           {contactEmail ? (
             <p className="text-sm text-muted-foreground">{t.rich('questions', contact)}</p>
           ) : null}
@@ -444,7 +444,7 @@ function Step({ n, children }: { n: string; children: React.ReactNode }) {
     <li className="flex gap-3.5">
       <span
         aria-hidden="true"
-        className="flex size-7 shrink-0 items-center justify-center rounded-full bg-foreground text-[13px] font-semibold text-background tabular"
+        className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-[13px] font-semibold text-primary-foreground tabular"
       >
         {n}
       </span>

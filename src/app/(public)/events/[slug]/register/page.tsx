@@ -104,7 +104,7 @@ export default async function RegisterPage({ params }: Props) {
         <h1 className="font-heading text-[26px] leading-tight font-bold tracking-[-0.02em] lg:text-[32px]">
           {open ? t('headingOpen') : t('heading')}
         </h1>
-        <p className="text-[15px] text-[#4a4640] tabular">
+        <p className="text-[15px] text-soft tabular">
           {tc('dhaka', { when: when(event.startsAt) })}
           {publicVenueLine(event) ? ` · ${publicVenueLine(event)}` : ''}
         </p>

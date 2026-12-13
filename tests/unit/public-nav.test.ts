@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PUBLIC_NAV, headerTone, isPublicNavActive } from '@/lib/public-nav';
+import { PUBLIC_NAV, isPublicNavActive } from '@/lib/public-nav';
 
 /** Canvas 6, N1/N2 and plan decision 7. */
 const item = (label: string) => {
@@ -44,14 +44,5 @@ describe('isPublicNavActive', () => {
     expect(active('/')).toEqual([]);
     expect(active('/terms')).toEqual([]);
     expect(active('/orders/find')).toEqual([]);
-  });
-});
-
-describe('headerTone', () => {
-  it('is dark on the home page only', () => {
-    expect(headerTone('/')).toBe('dark');
-    for (const path of ['/events', '/events/x', '/faq', '/archive', '/account']) {
-      expect(headerTone(path)).toBe('light');
-    }
   });
 });

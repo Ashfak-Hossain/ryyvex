@@ -25,7 +25,7 @@ export function SignInForm({
         role="status"
       >
         <p className="text-lg font-semibold">Check your inbox</p>
-        <p className="text-[15px] leading-relaxed text-[#4a4640]">
+        <p className="text-[15px] leading-relaxed text-soft">
           If <strong>{state.sentTo}</strong> has placed an order with us, a sign-in link is on its
           way. It works once and expires in 15 minutes. Nothing arrived? Check spam, or try again.
         </p>

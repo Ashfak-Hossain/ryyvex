@@ -49,10 +49,20 @@ describe('SiteHeader (N1–N3)', () => {
     pathname = '/';
   });
 
-  it('is dark on the home page, light elsewhere, and scoped for the focus ring', () => {
-    expect(header()).toMatch(/<header data-tone="dark" class="site-chrome group /);
+  it('is the same on every page and is glass until JS finds the page at its top (ADR-100)', () => {
+    const home = header();
+    // Glass in the server HTML: a page restored mid-scroll, or one whose JS
+    // never runs, must not show text through a clear header.
+    expect(home).toMatch(/<header class="sticky top-0 [^"]*border-border bg-night\/72 /);
+    expect(home).toMatch(/<header class="[^"]*data-at-top:bg-background /);
+    expect(home).not.toContain('data-at-top=""');
+    expect(home).not.toContain('data-tone');
     pathname = '/faq';
-    expect(header()).toMatch(/<header data-tone="light"/);
+    expect(header().replace(/ aria-current="page"/g, '')).toBe(home);
+  });
+
+  it('drops the logo tile into the dark with screen blending', () => {
+    expect(header()).toMatch(/<img [^>]*class="[^"]*mix-blend-screen/);
   });
 
   it('marks the current section only; nothing on the home page', () => {
@@ -138,11 +148,22 @@ describe('SiteFooter (N12)', () => {
     expect(footerNav(out, 'footer-tickets')).toContain('My orders');
   });
 
+  it('lays the engraved concert under the links, lazy and without alt text', () => {
+    const out = footer();
+    expect(out).toMatch(/data-testid="footer-art" class="[^"]*h-\[max\(300px,47\.84cqi\)\]/);
+    expect(out).toMatch(/<source type="image\/avif" srcSet="\/brand\/footer-art-768\.avif 768w/);
+    expect(out).toMatch(/<img [^>]*alt=""[^>]*loading="lazy"/);
+    // © and the legal links sit over the art's foot.
+    expect(out.indexOf('aria-label="Legal"')).toBeGreaterThan(
+      out.indexOf('data-testid="footer-art"'),
+    );
+  });
+
   it('carries the trust line, the Dhaka line, and the sponsor row when given', () => {
     const out = footer({ sponsorRow: createElement('div', { 'data-testid': 'sponsor-row' }) });
     expect(out).toContain('Payments by bKash · verified by our team · no refunds through the app');
     expect(out).toMatch(/© \d{4} Ryyvex · Dhaka, Bangladesh/);
-    expect(out).toMatch(/class="site-chrome [^"]*print:hidden/);
+    expect(out).toMatch(/<footer class="[^"]*bg-night[^"]*print:hidden/);
     // Between the columns and the legal line.
     expect(out.indexOf('data-testid="sponsor-row"')).toBeGreaterThan(out.indexOf('footer-help'));
     expect(out.indexOf('data-testid="sponsor-row"')).toBeLessThan(

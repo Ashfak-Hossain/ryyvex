@@ -72,7 +72,7 @@ export default async function AboutPage() {
           <div
             role="img"
             aria-label="Ryyvex"
-            className="flex h-55 items-center justify-center border-y border-border bg-foreground lg:h-120"
+            className="flex h-55 items-center justify-center border-y border-border bg-night lg:h-120"
           >
             <BrandMark className="size-32" height={128} />
           </div>
@@ -106,7 +106,7 @@ export default async function AboutPage() {
               >
                 <span
                   aria-hidden
-                  className="flex size-10 items-center justify-center rounded-lg bg-foreground font-heading text-lg font-bold text-marigold"
+                  className="flex size-10 items-center justify-center rounded-lg bg-surface-raised font-heading text-lg font-bold text-accent-ink"
                 >
                   {i + 1}
                 </span>
@@ -166,7 +166,7 @@ export default async function AboutPage() {
                   href={settings.facebookPageUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-11 items-center rounded-lg border border-foreground bg-foreground px-5 text-base font-semibold text-background hover:bg-[#33302a]"
+                  className="inline-flex min-h-11 items-center rounded-lg bg-primary px-5 text-base font-semibold text-primary-foreground hover:bg-primary-hover"
                 >
                   Follow on Facebook
                 </a>

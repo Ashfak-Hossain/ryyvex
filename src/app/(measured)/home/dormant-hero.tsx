@@ -27,16 +27,16 @@ export function DormantHero({
     <section
       aria-labelledby="dormant-title"
       data-testid="home-dormant"
-      className="bg-foreground text-[#e6e1d6]"
+      className="bg-night text-soft"
     >
       <div className="mx-auto grid max-w-360 grid-cols-1 items-center gap-6 px-4 py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16 lg:px-16 lg:py-24">
         <div className="flex min-w-0 flex-col gap-6">
-          <p className="font-mono text-xs font-medium tracking-[0.14em] text-[#a8a29a] uppercase">
+          <p className="font-mono text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
             {t('dormantEyebrow')}
           </p>
           <h1
             id="dormant-title"
-            className="text-[30px] leading-[1.05] font-bold tracking-tight text-balance text-[#fbfaf8] lg:text-[48px]"
+            className="text-[30px] leading-[1.05] font-bold tracking-tight text-balance text-foreground lg:text-[48px]"
           >
             {t('dormantTitle')}
           </h1>
@@ -50,7 +50,7 @@ export function DormantHero({
                   href={facebookUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex h-13 items-center gap-2 rounded-[8px] border border-[#fbfaf8] bg-[#fbfaf8] px-6 text-base font-semibold text-foreground hover:bg-[#e6e1d6]"
+                  className="inline-flex h-13 items-center gap-2 rounded-[10px] bg-primary px-6 text-base font-semibold text-primary-foreground hover:bg-primary-hover"
                 >
                   <FacebookIcon />
                   {t('followFacebook')}
@@ -61,7 +61,7 @@ export function DormantHero({
                 // Alone (no Facebook URL), its text lines up with the blurb.
                 <Link
                   href="/archive"
-                  className="inline-flex h-13 items-center rounded-[8px] px-4 text-base font-semibold text-[#fbfaf8] first:-ml-4 hover:bg-wash"
+                  className="inline-flex h-13 items-center rounded-[8px] px-4 text-base font-semibold text-foreground first:-ml-4 hover:bg-wash"
                 >
                   {t('seePastArrow')}
                 </Link>
@@ -90,10 +90,10 @@ export function DormantHero({
             ) : (
               <CoverPlaceholder />
             )}
-            <span className="text-sm text-[#a8a29a] tabular">
+            <span className="text-sm text-muted-foreground tabular">
               {t('lastShow', { when: monthAndCity(lastShow.event, locale) })}
             </span>
-            <span className="font-heading text-xl font-semibold text-[#fbfaf8] group-hover:underline">
+            <span className="font-heading text-xl font-semibold text-foreground group-hover:underline">
               {lastShow.event.title}
             </span>
           </Link>

@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
-import { Archivo, Geist_Mono, Noto_Sans_Bengali } from 'next/font/google';
+import { Archivo, Geist_Mono, Inter, Noto_Sans_Bengali } from 'next/font/google';
 import { getLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import './globals.css';
 import { SITE_NAME } from '@/lib/seo';
 import { cn } from '@/lib/utils';
 
-// S2: Archivo for display/headings; the UI body is the Helvetica system stack
-// (set in globals.css, no font file); Geist Mono for codes and trxIDs.
+// S2: Archivo for display/headings; Geist Mono for codes and trxIDs. The
+// admin's body is the Helvetica system stack (globals.css, no font file);
+// the public site's is Inter (ADR-100), mapped only under data-theme="dark".
 const archivo = Archivo({
   subsets: ['latin'],
   variable: '--font-archivo-face',
@@ -21,6 +22,14 @@ const bangla = Noto_Sans_Bengali({
   variable: '--font-bangla',
   display: 'swap',
   preload: false,
+});
+// Preloaded, so the public page's first paint is already in Inter and the
+// swap moves nothing. The admin downloads it unused: a small price, since
+// every root shares this module.
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap',
 });
 const geistMono = Geist_Mono({
   subsets: ['latin'],
@@ -37,6 +46,9 @@ export const rootMetadata: Metadata = {
   description: 'Tickets for Ryyvex events in Dhaka.',
   applicationName: SITE_NAME,
 };
+
+/** ADR-100: the roots the public reads are dark; the admin and the door stay light. */
+const DARK_ROOTS = new Set(['measured', 'public', 'global']);
 
 /**
  * ADR-079: the <html> and <body> of every root layout. The app has four
@@ -62,9 +74,11 @@ export async function RootDocument({
     <html
       lang={locale}
       data-root={root}
+      data-theme={DARK_ROOTS.has(root) ? 'dark' : undefined}
       className={cn(
         'h-full font-sans antialiased',
         archivo.variable,
+        inter.variable,
         geistMono.variable,
         bangla.variable,
       )}

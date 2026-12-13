@@ -16,20 +16,22 @@ import {
  * (payment states), a dashed border (Draft), a solid fill (Tickets issued) or
  * a strike-through (Cancelled).
  */
+// Roles, not hex (globals.css): the same tone reads in the admin's light set
+// and the public site's dark one (ADR-100's status pills).
 const TONE: Record<ChipTone, string> = {
-  neutral: 'border-[#ddd8ce] bg-secondary text-[#5c574c]',
-  neutralStrong: 'border-border-strong bg-[#e8e4db] text-[#5c574c]',
-  draft: 'border-dashed border-border-strong bg-secondary text-[#5c574c]',
-  success: 'border-[#bfe0cd] bg-success-tint text-[#17603b]',
-  successSolid: 'border-[#17603b] bg-success text-white',
-  warning: 'border-[#f0d9ac] bg-accent text-[#5c4514]',
-  info: 'border-[#c3d6ec] bg-info-tint text-[#194673]',
-  danger: 'border-[#efc4c0] bg-destructive-tint text-[#8e1e17]',
-  accent: 'border-marigold bg-marigold text-foreground',
+  neutral: 'border-neutral-border bg-secondary text-neutral-ink',
+  neutralStrong: 'border-border-strong bg-(--chip-neutral-strong-bg) text-neutral-ink',
+  draft: 'border-dashed border-border-strong bg-secondary text-neutral-ink',
+  success: 'border-success-border bg-success-tint text-success-ink',
+  successSolid: 'border-success-ink bg-success text-success-foreground',
+  warning: 'border-(--chip-warning-border) bg-(--chip-warning-bg) text-(--chip-warning-ink)',
+  info: 'border-info-border bg-info-tint text-info-ink',
+  danger: 'border-danger-border bg-destructive-tint text-danger-ink',
+  accent: 'border-cta bg-cta text-cta-foreground',
 };
 
 const DOT: Partial<Record<ChipTone, string>> = {
-  warning: 'bg-marigold',
+  warning: 'bg-cta',
   info: 'bg-info',
   success: 'bg-success',
 };
@@ -51,7 +53,7 @@ export function Chip({ tone, children, dot, strike, size = 'default', className 
         'inline-flex shrink-0 items-center gap-[7px] rounded-full border font-semibold whitespace-nowrap',
         size === 'sm' ? 'h-[26px] px-2.5 text-xs' : 'h-7 px-3 text-[13px]',
         TONE[tone],
-        strike && 'line-through decoration-[#5c574c]/60',
+        strike && 'line-through decoration-neutral-ink/60',
         className,
       )}
     >

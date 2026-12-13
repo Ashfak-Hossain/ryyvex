@@ -11,11 +11,11 @@ colours and the motion rules are
 logo reads [src/lib/brand/marks.ts](../src/lib/brand/marks.ts), so a change
 there reaches the site, the icons, the emails and the share image together.
 
-> **Changing over.** ADR-100 was decided on 2026-12-13. The public site is
-> rebuilt to it in V1a–V1d, so until then the site, the share card and
-> `globals.css` still use the old light palette (charcoal `#1C1A17`, paper
-> `#FBFAF8`, marigold `#EDA43C`). Each part below that is not built yet is
-> marked _(from V1)_. New work follows this page, not the old palette.
+> **Changing over.** ADR-100 was decided on 2026-12-13. V1a turned the public
+> site dark: the tokens, Inter, the header, the footer and its art, and Lenis.
+> V1b–V1d rebuild the pages themselves. The share card still uses the old
+> marigold until V1c. Each part below that is not built yet is marked
+> with the slice that builds it. New work follows this page, not the old palette.
 
 ## The logo
 
@@ -39,7 +39,7 @@ are untouched.
 
 Both cuts are black tiles. On the public site's dark ground they are drawn
 with `mix-blend-mode: screen`, so the black adds nothing and the tile
-disappears without an edge _(from V1)_. On a light ground (the admin, the
+disappears without an edge. On a light ground (the admin, the
 emails, the ticket PDF) they keep the tile, with slightly rounded corners
 on the banner.
 
@@ -71,7 +71,7 @@ is for the one main action on a page, not decoration. Marigold is retired.
 ## Event colours
 
 Each event has one colour, picked by the admin from a set of swatches;
-violet is the default _(from V1)_. When a cover is uploaded, the server
+violet is the default _(a later V1 slice)_. When a cover is uploaded, the server
 finds its dominant colour and preselects the nearest swatch. A swatch is
 four shades, set as CSS variables on the hero:
 
@@ -96,24 +96,24 @@ those are brand purple on every event, Get tickets included.
 
 Inter for text, Archivo for display (headings, the hero title, the
 countdown digits), Noto Sans Bengali for Bangla, Geist Mono where code or
-references are shown. All four load through `next/font`, subset _(Inter
-from V1)_. Today Archivo ExtraBold is also the share card's headline face.
+references are shown. All four load through `next/font`, subset. Archivo ExtraBold is also the share card's headline face.
 
 ## Motion
 
 Motion adds a little life and never hides content
-([ADR-100](decisions/100-neon-dark-redesign.md)) _(from V1)_:
+([ADR-100](decisions/100-neon-dark-redesign.md)):
 
 - **Scrolling:** Lenis smooths the mouse wheel only; touch keeps the
   phone's own scroll.
 - **Effects that need JavaScript** (the poster tilting with the pointer,
-  the hero flattening on scroll): Motion, through `LazyMotion`.
+  the hero flattening on scroll): Motion, through `LazyMotion` _(from V1b)_.
 - **Reveals on scroll:** CSS only (`animation-timeline: view()`). Without
-  support, the content is simply there.
-- **Canvases** (the hero's rings, the light on the footer art) stop
+  support, the content is simply there _(from V1b)_.
+- **Canvases** (the light on the footer art; the hero's rings _from V1c_) stop
   drawing off screen and in a hidden tab.
 - **Reduced motion is a still frame.** With `prefers-reduced-motion`, no
-  Lenis, one drawn frame, no animations or transitions. Every new
+  Lenis, no canvas loop (the footer's picture is its own still), no
+  animations or transitions. Every new
   animation needs its still.
 
 ## The footer art
@@ -123,7 +123,7 @@ behind the crowd (generated, then picked by the owner). It is drawn over
 the footer's night with `mix-blend-mode: screen`, and a light runs up its
 beams. Served as AVIF and WebP at several widths, loaded lazily near the
 footer, in a box of fixed height (`max(300px, 47.84cqi)`) so nothing moves
-when it arrives _(from V1)_.
+when it arrives.
 
 ## In code
 
@@ -134,8 +134,8 @@ when it arrives _(from V1)_.
   default: give `title` where the logo is the only label. Shown 36–48 px
   high, where the word is 13–17 px.
 - **Colours:** the tokens live in `src/app/globals.css` as CSS variables
-  and are used through Tailwind's theme, never as hex in a component
-  _(the dark set from V1)_.
+  and are used through Tailwind's theme, never as hex in a component. The public roots carry
+  `data-theme="dark"`; `:root` keeps the light values the admin uses.
 - **App icons:** `src/app/icon.png` (512 px) and `src/app/apple-icon.png`
   (180 px), the badge. The badge's ring runs to the edge, so the manifest's
   maskable icon is a separate file, `public/brand/icon-maskable.png`: the
@@ -146,7 +146,7 @@ when it arrives _(from V1)_.
 - **Share image** (`opengraph-image`, ADR-042): a ticket stub. A surface
   `#15131D` ticket, 44 px inside an **accent `#B47AFF` ground**, with a
   perforation 845 px in: the headline on the main part (Archivo ExtraBold),
-  and the badge, round, with `ryyvex.org` on the stub. _(Until V1 it is a
+  and the badge, round, with `ryyvex.org` on the stub. _(Until V1c it is a
   charcoal ticket on marigold.)_
 - **Email header** (`public/brand/email-logo-ryyvex-neon.png`,
   `EMAIL_LOGO`): the banner, shown 40 px high and drawn at 3x. A hosted PNG

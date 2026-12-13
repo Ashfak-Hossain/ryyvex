@@ -169,7 +169,7 @@ export function Countdown({ label, target }: { label: string; target: string }) 
     >
       <span
         aria-hidden="true"
-        className="text-xs font-medium tracking-[0.14em] text-[#a8a29a] uppercase"
+        className="text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase"
       >
         {label}
       </span>
@@ -177,16 +177,16 @@ export function Countdown({ label, target }: { label: string; target: string }) 
         {cells.map((c) => (
           <div
             key={c.key}
-            className="flex min-w-0 flex-col gap-1 rounded-[8px] border border-[#33302a] bg-[#1c1a17] p-3"
+            className="flex min-w-0 flex-col gap-1 rounded-[8px] border border-border bg-surface p-3"
           >
             <span
               // Joined, not cn(): tailwind-merge would drop the fixed
               // leading as clashing with the font size.
-              className={`font-mono leading-[24px] font-medium text-[#fbfaf8] tabular lg:leading-[30px] ${cellDigitClass(c.value)}`}
+              className={`font-mono leading-[24px] font-medium text-foreground tabular lg:leading-[30px] ${cellDigitClass(c.value)}`}
             >
               {c.value}
             </span>
-            <span className="text-xs text-[#a8a29a]">{c.unit}</span>
+            <span className="text-xs text-muted-foreground">{c.unit}</span>
           </div>
         ))}
       </div>

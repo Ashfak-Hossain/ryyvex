@@ -42,7 +42,6 @@ export async function generateMetadata(): Promise<Metadata> {
 // the dormant band. Then the same order of sections at every width — one
 // column, never a directory. Each light section carries its own 96/64px top
 // padding and the spacer closes the last one.
-// `home-page` scopes the ADR-031 focus ring (globals.css).
 export default async function HomePage() {
   const [home, settings, sponsors] = await Promise.all([
     loadHome(),

@@ -1,24 +1,22 @@
 import { expect, test } from './test';
 
-// Canvas 6, N1–N4 (plan decision 7). No data needed: the tone and the current
-// link depend only on the path. Whether "Get tickets" shows depends on what
+// Canvas 6, N1–N4 (plan decision 7). No data needed: the current link
+// depends only on the path. Whether "Get tickets" shows depends on what
 // other specs have published meanwhile, so only its either/or is asserted.
 
 test.describe('site chrome (N1–N4)', () => {
-  test('the header is charcoal on the home page, light elsewhere, and marks the current page', async ({
+  test('the header marks the current page, following client-side navigation', async ({
     page,
   }) => {
     await page.goto('/');
     const header = page.getByRole('banner');
     const site = page.getByRole('navigation', { name: 'Site', exact: true });
-    await expect(header).toHaveAttribute('data-tone', 'dark');
     await expect(site.locator('[aria-current]')).toHaveCount(0);
 
-    // A client-side navigation: the layout persists, so the tone and the
-    // current link must follow the path without a server render.
+    // A client-side navigation: the layout persists, so the current link
+    // must follow the path without a server render.
     await site.getByRole('link', { name: 'FAQ', exact: true }).click();
     await expect(page).toHaveURL(/\/faq$/);
-    await expect(header).toHaveAttribute('data-tone', 'light');
     await expect(site.getByRole('link', { name: 'FAQ', exact: true })).toHaveAttribute(
       'aria-current',
       'page',
@@ -34,7 +32,6 @@ test.describe('site chrome (N1–N4)', () => {
 
     await header.getByRole('link', { name: 'Ryyvex, home' }).click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(header).toHaveAttribute('data-tone', 'dark');
     await expect(site.locator('[aria-current]')).toHaveCount(0);
   });
 

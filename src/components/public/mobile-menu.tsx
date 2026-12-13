@@ -77,16 +77,18 @@ export function MobileMenu({
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger
         aria-label={t('open')}
-        className={cn(
-          button,
-          'text-foreground group-data-[tone=dark]:text-[#fbfaf8] hover:bg-wash',
-        )}
+        className={cn(button, 'text-foreground hover:bg-wash')}
       >
         <MenuIcon />
       </Dialog.Trigger>
       <Dialog.Portal>
-        {/* Portalled out of the header, so it repeats the chrome's focus-ring scope. */}
-        <Dialog.Popup className="site-chrome fixed inset-0 z-50 flex h-dvh flex-col bg-background text-foreground print:hidden">
+        {/* data-lenis-prevent on the whole sheet: a wheel anywhere over it (a
+            desktop window under lg) must never scroll the page behind, which
+            Lenis would do by script, past the dialog's scroll lock. */}
+        <Dialog.Popup
+          data-lenis-prevent
+          className="fixed inset-0 z-50 flex h-dvh flex-col bg-night text-foreground print:hidden"
+        >
           <Dialog.Title className="sr-only">{t('title')}</Dialog.Title>
           <div className="flex h-15 flex-none items-center justify-between border-b border-border px-4">
             <Link
@@ -95,7 +97,8 @@ export function MobileMenu({
               aria-label={shell('home')}
               className="flex min-h-11 items-center text-foreground"
             >
-              <BrandLogo className="h-9" height={36} />
+              {/* ADR-100: screen drops the logo's black tile into the dark. */}
+              <BrandLogo className="h-9 mix-blend-screen" height={36} />
             </Link>
             <Dialog.Close aria-label={t('close')} className={cn(button, 'hover:bg-secondary')}>
               <CloseIcon />
@@ -112,7 +115,7 @@ export function MobileMenu({
                 href={item.href}
                 onClick={close}
                 aria-current={isPublicNavActive(item, pathname) ? 'page' : undefined}
-                className="flex min-h-16 items-center justify-between gap-4 border-b border-border font-heading text-2xl font-semibold tracking-[-0.01em]"
+                className="flex min-h-16 items-center justify-between gap-4 border-b border-border font-heading text-2xl font-semibold tracking-[-0.01em] aria-[current=page]:text-accent-ink"
               >
                 {nav(item.key)}
                 <span aria-hidden="true" className="text-xl text-muted-foreground">
@@ -133,7 +136,7 @@ export function MobileMenu({
             ) : null}
           </nav>
 
-          <div className="flex flex-none flex-col gap-3 border-t border-border bg-card px-4 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+          <div className="flex flex-none flex-col gap-3 border-t border-border bg-surface px-4 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
             {cta ? (
               <>
                 <p className="text-sm text-muted-foreground">
@@ -142,7 +145,7 @@ export function MobileMenu({
                 <Link
                   href={`/events/${cta.slug}/register`}
                   onClick={close}
-                  className="flex h-13 items-center justify-center rounded-[8px] border border-foreground bg-marigold text-base font-semibold text-foreground hover:bg-[#e2962c]"
+                  className="flex h-13 items-center justify-center rounded-[10px] bg-cta text-base font-semibold text-cta-foreground hover:bg-cta-hover"
                 >
                   {shell('getTickets')}
                 </Link>
@@ -153,7 +156,7 @@ export function MobileMenu({
                 <Link
                   href="/events"
                   onClick={close}
-                  className="flex h-13 items-center justify-center rounded-[8px] border border-border-strong bg-card text-base font-semibold hover:bg-secondary"
+                  className="flex h-13 items-center justify-center rounded-[8px] border border-control bg-transparent text-base font-semibold hover:border-accent-ink"
                 >
                   {t('seeUpcoming')}
                 </Link>
@@ -166,7 +169,7 @@ export function MobileMenu({
                     href={facebook}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex h-13 items-center justify-center rounded-[8px] border border-border-strong bg-card text-base font-semibold hover:bg-secondary"
+                    className="flex h-13 items-center justify-center rounded-[8px] border border-control bg-transparent text-base font-semibold hover:border-accent-ink"
                   >
                     {t('followFacebook')}
                     <span className="sr-only">{t('newTab')}</span>
@@ -175,7 +178,7 @@ export function MobileMenu({
                   <Link
                     href="/archive"
                     onClick={close}
-                    className="flex h-13 items-center justify-center rounded-[8px] border border-border-strong bg-card text-base font-semibold hover:bg-secondary"
+                    className="flex h-13 items-center justify-center rounded-[8px] border border-control bg-transparent text-base font-semibold hover:border-accent-ink"
                   >
                     {t('seePast')}
                   </Link>

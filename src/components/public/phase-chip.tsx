@@ -9,7 +9,7 @@ import { phaseChipLabel } from '@/lib/phase-chip-label';
  * words and tone come from `phaseChipLabel`; this only draws them.
  *
  * The hero's chip always carries an 8px dot in its ink colour (N5 "hero
- * adds 8px dot in fg colour"): on the charcoal band it marks the chip as
+ * adds 8px dot in fg colour"): on the night band it marks the chip as
  * the event's state, not a button. Elsewhere only live phases get a dot.
  */
 export function PhaseChip({

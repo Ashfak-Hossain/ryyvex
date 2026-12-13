@@ -36,7 +36,7 @@ export function PhaseNotice({ phase, registrationOpensAt, registrationClosesAt, 
   switch (phase) {
     case 'not_open':
       return box(
-        'border-[#c3d6ec] bg-info-tint text-[#123456]',
+        'border-info-border bg-info-tint text-info-ink',
         'bg-info',
         registrationOpensAt ? t('opens', { when: inDhaka(registrationOpensAt) }) : t('opensSoon'),
         t('opensBody', { days: groupDigits(REGISTRATION_OPENS_DAYS_BEFORE, locale) }),
@@ -46,7 +46,7 @@ export function PhaseNotice({ phase, registrationOpensAt, registrationClosesAt, 
       const h = Math.floor(ms / 3_600_000);
       const m = Math.floor((ms % 3_600_000) / 60_000);
       return box(
-        'border-[#e8c48a] bg-warning-tint text-[#7a4600]',
+        'border-warning-border bg-warning-tint text-warning-ink',
         'bg-warning',
         <>
           {t('closesIn')}{' '}
@@ -63,15 +63,15 @@ export function PhaseNotice({ phase, registrationOpensAt, registrationClosesAt, 
     }
     case 'sold_out':
       return box(
-        'border-[#ddd8ce] bg-secondary text-foreground',
-        'bg-[#a8a29a]',
+        'border-neutral-border bg-secondary text-foreground',
+        'bg-muted-foreground',
         t('soldOut'),
         t('soldOutBody'),
       );
     case 'closed':
       return box(
-        'border-[#ddd8ce] bg-secondary text-foreground',
-        'bg-[#a8a29a]',
+        'border-neutral-border bg-secondary text-foreground',
+        'bg-muted-foreground',
         registrationClosesAt ? t('closedAt', { when: inDhaka(registrationClosesAt) }) : t('closed'),
         t('closedBody', { days: groupDigits(REGISTRATION_CLOSES_DAYS_BEFORE, locale) }),
       );

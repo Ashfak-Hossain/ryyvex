@@ -19,7 +19,7 @@ export default async function SignInPage() {
         <h1 className="font-heading text-[28px] leading-tight font-bold tracking-[-0.02em]">
           Sign in
         </h1>
-        <p className="text-[15px] leading-relaxed text-[#4a4640]">
+        <p className="text-[15px] leading-relaxed text-soft">
           See every order and ticket you have with us. You never need an account to buy — this is
           just the easy way back.
         </p>

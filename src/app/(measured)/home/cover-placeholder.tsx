@@ -1,8 +1,8 @@
 import { BrandMark } from '@/components/brand';
 import { cn } from '@/lib/utils';
 
-/** The charcoal band's cover frame (N7): 1200×630, radius 12, a hairline on the band. */
-export const bandCover = 'aspect-[1200/630] w-full rounded-lg border border-[#33302a] bg-[#2a2722]';
+/** The night band's cover frame (N7): 1200×630, radius 12, a hairline on the band. */
+export const bandCover = 'aspect-[1200/630] w-full rounded-lg border border-border bg-surface-raised';
 
 /**
  * The band cover's rendered width, for next/image's `sizes` (ADR-033): the
@@ -13,7 +13,7 @@ export const bandCover = 'aspect-[1200/630] w-full rounded-lg border border-[#33
 export const BAND_COVER_SIZES = '(min-width: 1440px) 681px, (min-width: 1024px) 47vw, 100vw';
 
 /**
- * What stands in for a cover on the charcoal band: the hero's event has
+ * What stands in for a cover on the night band: the hero's event has
  * none yet, or the dormant page has no past show to point at. The brand
  * mark keeps the frame from reading as a broken image. Decorative only.
  */
