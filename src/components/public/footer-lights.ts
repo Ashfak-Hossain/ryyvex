@@ -1,4 +1,5 @@
 import { FOOTER_ART, FOOTER_BEAM_ORIGINS, coverBottom } from '@/lib/brand/footer-art';
+import { seededRandom as rng } from '@/lib/brand/seeded-random';
 
 /**
  * The light on the footer's engraving (ADR-100), drawn on a canvas laid over
@@ -36,17 +37,6 @@ const PHONES: readonly (readonly [number, number, number])[] = [
   [0.7291, 0.7309, 0.0033], [0.7398, 0.7316, 0.004], [0.7584, 0.7348, 0.0047], [0.7838, 0.8359, 0.0131],
   [0.7868, 0.7344, 0.0037], [0.7892, 0.7801, 0.0094], [0.8692, 0.7711, 0.009],
 ];
-
-/** A small seeded generator, so the phones twinkle the same way on every visit. */
-function rng(seed: number): () => number {
-  let a = seed;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 /** Starts the lights on `canvas`; returns the function that stops them for good. */
 export function startFooterLights(canvas: HTMLCanvasElement): () => void {

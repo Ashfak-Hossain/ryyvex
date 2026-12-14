@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   formatDhaka,
+  formatDhakaCardDate,
   formatDhakaClock,
   formatDhakaLong,
   formatDhakaShort,
@@ -39,5 +40,32 @@ describe('12-hour Dhaka time (ADR-060)', () => {
     const late = at('2026-10-01T21:15');
     expect(toDhakaInput(late)).toBe('2026-10-01T21:15');
     expect(toDhakaIso(late)).toBe('2026-10-01T21:15:00+06:00');
+  });
+});
+
+describe('formatDhakaCardDate (V1c event cards)', () => {
+  const now = at('2026-12-14T12:00');
+
+  it('weekday, day, month and the 12-hour time; no year in the same Dhaka year', () => {
+    expect(formatDhakaCardDate(at('2026-12-26T18:00'), now)).toBe('Sat 26 Dec · 6:00 PM');
+    expect(formatDhakaCardDate(at('2026-12-26T18:00'), now, 'bn')).toBe(
+      'শনি, ২৬ ডিসেম্বর · সন্ধ্যা ৬:০০',
+    );
+  });
+
+  it('adds the year when the show is in another Dhaka year', () => {
+    expect(formatDhakaCardDate(at('2027-01-08T19:00'), now)).toBe('Fri 8 Jan 2027 · 7:00 PM');
+    expect(formatDhakaCardDate(at('2027-01-08T19:00'), now, 'bn')).toBe(
+      'শুক্র, ৮ জানুয়ারি ২০২৭ · সন্ধ্যা ৭:০০',
+    );
+  });
+
+  it("compares Dhaka's years, not UTC's, on New Year's Eve", () => {
+    // 31 Dec 2026, 20:00 UTC is already 1 Jan 2027, 2:00 AM in Dhaka.
+    const nyeUtc = new Date('2026-12-31T20:00:00Z');
+    const show = at('2027-01-02T19:00');
+    expect(formatDhakaCardDate(show, nyeUtc)).toBe('Sat 2 Jan · 7:00 PM');
+    // And a show still in 2026 (Dhaka) seen from there carries its year.
+    expect(formatDhakaCardDate(at('2026-12-31T23:00'), nyeUtc)).toBe('Thu 31 Dec 2026 · 11:00 PM');
   });
 });

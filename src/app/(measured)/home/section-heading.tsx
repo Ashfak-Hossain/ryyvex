@@ -8,13 +8,17 @@ import type { ReactNode } from 'react';
 export const homeSection = 'px-4 pt-16 lg:px-16 lg:pt-24';
 export const homeColumn = 'mx-auto w-full max-w-328';
 
-/** N9 h2: Archivo 36/24, bold. The base layer's semibold and -0.01em are overridden. */
+/** V1c h2: Archivo 44/30, extra bold (the V0 canvas). The base layer's semibold and -0.01em are overridden. */
 export const sectionTitle =
-  'text-[24px] leading-[1.15] font-bold tracking-[-0.02em] lg:text-[36px]';
+  'font-heading text-[30px] leading-[1.05] font-extrabold tracking-[-0.02em] lg:text-[44px]';
 
-/** A section's text link ("All upcoming events (5) →"): accent ink, underlined, 44px tall. */
+/**
+ * A section's text link ("All upcoming events (5) →"): accent text, 44px
+ * tall. It stands alone at the end of a heading row, never inside a
+ * sentence, so the colour and the arrow mark it; the underline comes on hover.
+ */
 export const sectionLink =
-  'inline-flex min-h-11 items-center text-base font-semibold text-accent-ink underline underline-offset-2 hover:text-foreground';
+  'inline-flex min-h-11 items-center text-base font-semibold text-accent-ink underline-offset-4 hover:underline';
 
 /** Section title with an optional link at the end of the row (wraps under it on phones). */
 export function SectionHeading({
@@ -27,7 +31,7 @@ export function SectionHeading({
   aside?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+    <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
       <h2 id={id} className={sectionTitle}>
         {children}
       </h2>

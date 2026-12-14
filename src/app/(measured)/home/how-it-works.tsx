@@ -49,17 +49,17 @@ export function HowItWorks({ verificationPromise }: { verificationPromise: strin
           {howItWorksSteps(verificationPromise, locale).map((step, i) => (
             <li
               key={step.title}
-              className="flex flex-col gap-3 rounded-lg border border-border bg-card p-6"
+              className="reveal flex flex-col gap-3 rounded-2xl border border-border bg-surface p-6"
             >
               {/* The disc is for the eye; the heading carries "Step N" for a
                   screen reader, whatever the browser does with list numbering. */}
               <span
                 aria-hidden="true"
-                className="flex size-9 items-center justify-center rounded-full bg-primary font-heading text-base font-semibold text-primary-foreground"
+                className="flex size-9 items-center justify-center rounded-full bg-cta font-heading text-base font-bold text-cta-foreground"
               >
                 {groupDigits(i + 1, locale)}
               </span>
-              <h3 className="text-xl leading-[1.25] font-semibold">
+              <h3 className="font-heading text-xl leading-[1.25] font-bold">
                 <span className="sr-only">{t('step', { n: groupDigits(i + 1, locale) })}</span>
                 {step.title}
               </h3>

@@ -448,6 +448,78 @@
     0 0 0 1px rgb(var(--ev-rgb) / 0.25);
 }
 
+/* V1c: the home hero. The band's glow is the picture without JavaScript;
+   the rings (hero-rings.tsx) draw over it. The eyebrow's dot pulses in the
+   event's colour, and the title rises into place once on load: transform
+   only, never a fade, so it is at full contrast at every frame. The
+   reduced-motion block above stops both. */
+.hero-band {
+  background:
+    radial-gradient(50% 70% at 75% 70%, rgb(var(--ev-rgb) / 0.18), transparent 70%), var(--night);
+}
+.hero-dot {
+  background: rgb(var(--ev-rgb));
+  animation: hero-pulse 2.2s ease-out infinite;
+}
+@keyframes hero-pulse {
+  from {
+    box-shadow: 0 0 0 0 rgb(var(--ev-rgb) / 0.7);
+  }
+  to {
+    box-shadow: 0 0 0 12px rgb(var(--ev-rgb) / 0);
+  }
+}
+.hero-rise {
+  display: block;
+  animation: hero-rise 1.1s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+}
+@keyframes hero-rise {
+  from {
+    transform: translateY(40px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* The ticket stub under the hero's poster (ticket-stub.tsx): the price, a
+   dashed tear line with two notches, then the phase. Its edges take the
+   event's colour; the price and phase keep the site's own. */
+.ticket-stub {
+  border: 1px solid rgb(var(--ev-rgb) / 0.4);
+}
+.ticket-stub-price {
+  border-right: 2px dashed rgb(var(--ev-rgb) / 0.4);
+}
+.ticket-stub-price::before,
+.ticket-stub-price::after {
+  content: '';
+  position: absolute;
+  right: -8px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--night);
+  border: 1px solid rgb(var(--ev-rgb) / 0.4);
+}
+.ticket-stub-price::before {
+  top: -8px;
+}
+.ticket-stub-price::after {
+  bottom: -8px;
+}
+
+/* The /events title band: the brand's violet glow (no event, no event colour). */
+.brand-band {
+  background:
+    radial-gradient(
+      55% 90% at 80% 30%,
+      color-mix(in srgb, var(--primary) 14%, transparent),
+      transparent 70%
+    ),
+    var(--night);
+}
+
 /* ADR-100: reveals on scroll are CSS only. Without scroll-driven animations
    the content is simply there, never hidden waiting for a script; the
    reduced-motion block above turns the animation off. The card only rises:

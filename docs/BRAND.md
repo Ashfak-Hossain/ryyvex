@@ -13,9 +13,9 @@ there reaches the site, the icons, the emails and the share image together.
 
 > **Changing over.** ADR-100 was decided on 2026-12-13. V1a turned the public
 > site dark: the tokens, Inter, the header, the footer and its art, and Lenis.
-> V1b–V1d rebuild the pages themselves. The share card still uses the old
-> marigold until V1c. Each part below that is not built yet is marked
-> with the slice that builds it. New work follows this page, not the old palette.
+> V1b–V1d rebuild the pages themselves, and the share card is purple. Each
+> part below that is not built yet is marked with the slice that builds it.
+> New work follows this page, not the old palette.
 
 ## The logo
 
@@ -90,7 +90,8 @@ deep, and `#14081F` on its accent. A unit test checks them all.
 page's title band): the rings and their glow, the poster's ground and
 shadow, the eyebrow and its dot, the chips and the ticket stub's border.
 **It never paints** a button, a link, the nav underline or the focus ring:
-those are brand purple on every event, Get tickets included.
+those are brand purple on every event, Get tickets included. Event cards
+(home, /events) stay in the site's colours too.
 
 ## Type
 
@@ -105,17 +106,21 @@ Motion adds a little life and never hides content
 
 - **Scrolling:** Lenis smooths the mouse wheel only; touch keeps the
   phone's own scroll.
-- **Effects that need JavaScript** (the poster tilting with the pointer,
-  and, from V1c, the hero flattening on scroll): Motion, through `LazyMotion`.
+- **The poster tilting with the pointer:** Motion, through `LazyMotion`,
+  with a mouse only.
+- **The hero flattening on scroll:** drawn by the rings' own canvas (the
+  ellipses squash and spread as the hero leaves), so it needs no Motion.
+- **The home hero's entrance:** the title rises once on load and the
+  eyebrow's dot pulses, in CSS. The title only moves, never fades.
 - **Reveals on scroll:** CSS only (`animation-timeline: view()`). A card
   rises into place and never fades: text at the fold stays at full contrast
   even if the reader never scrolls. Without support, the content is simply
   there.
-- **Canvases** (the light on the footer art; the hero's rings _from V1c_) stop
+- **Canvases** (the light on the footer art; the home hero's rings) stop
   drawing off screen and in a hidden tab.
 - **Reduced motion is a still frame.** With `prefers-reduced-motion`, no
-  Lenis, no canvas loop (the footer's picture is its own still), no
-  animations or transitions. Every new
+  Lenis, no canvas loop (the footer's picture is its own still; the rings
+  draw one frame and stop), no animations or transitions. Every new
   animation needs its still.
 
 ## The footer art
@@ -155,8 +160,7 @@ so it sits under the art instead and the stage stays in view.
 - **Share image** (`opengraph-image`, ADR-042): a ticket stub. A surface
   `#15131D` ticket, 44 px inside an **accent `#B47AFF` ground**, with a
   perforation 845 px in: the headline on the main part (Archivo ExtraBold),
-  and the badge, round, with `ryyvex.org` on the stub. _(Until V1c it is a
-  charcoal ticket on marigold.)_
+  and the badge, round, with `ryyvex.org` on the stub.
 - **Email header** (`public/brand/email-logo-ryyvex-neon.png`,
   `EMAIL_LOGO`): the banner, shown 40 px high and drawn at 3x. A hosted PNG
   because mail apps drop SVG. Its alt text, `Ryyvex`, is what shows with

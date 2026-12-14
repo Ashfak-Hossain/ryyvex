@@ -20,7 +20,7 @@ const DESKTOP_PAST_ITEMS = 4;
 
 /**
  * N9 "Past events": proof the shows are real, even between shows. In full
- * colour; each links to the event's page, which stays live after archiving
+ * colour, as small dark cards (V1c); each links to the event's page, which stays live after archiving
  * (ADR-009). Four columns from lg; on phones a sideways scroll-snap strip
  * of 240px items that runs to the screen's edges, snapping to the gutter.
  */
@@ -53,7 +53,7 @@ export function PastStrip({ events }: { events: HomeEvent[] }) {
             >
               <Link
                 href={`/events/${event.slug}`}
-                className="flex flex-col gap-2 rounded-[8px] text-foreground hover:text-accent-ink"
+                className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface text-foreground transition-[border-color] duration-300 hover:border-control"
               >
                 {coverUrl ? (
                   // 240px items on phones; four columns of the 1440 wrap from lg.
@@ -63,16 +63,18 @@ export function PastStrip({ events }: { events: HomeEvent[] }) {
                     width={1200}
                     height={630}
                     sizes="(min-width: 1440px) 316px, (min-width: 1024px) 22vw, 240px"
-                    className="aspect-1200/630 w-full rounded-[8px] border border-border bg-surface-raised object-cover"
+                    className="aspect-16/10 w-full bg-surface-raised object-cover"
                   />
                 ) : (
-                  <div className="aspect-1200/630 w-full rounded-[8px] border border-border bg-surface-raised" />
+                  <div className="aspect-16/10 w-full bg-surface-raised" />
                 )}
-                <span className="text-base leading-[1.3] font-semibold text-pretty">
-                  {event.title}
-                </span>
-                <span className="text-sm text-muted-foreground tabular">
-                  {monthAndCity(event, locale)}
+                <span className="flex flex-col gap-1 px-4 pt-3 pb-4">
+                  <span className="font-heading text-base leading-[1.3] font-bold text-pretty">
+                    {event.title}
+                  </span>
+                  <span className="text-sm text-muted-foreground tabular">
+                    {monthAndCity(event, locale)}
+                  </span>
                 </span>
               </Link>
             </li>

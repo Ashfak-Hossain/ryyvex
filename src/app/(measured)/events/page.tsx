@@ -24,11 +24,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = 'force-dynamic';
 
 /**
- * /events (Canvas 6, adapted): the header's "Events" link lands here. The
- * archive's title band and grid container, with the home page's N8 cards —
- * the full list the home page's "Also upcoming" strip is capped from.
+ * /events (V1c, ADR-100): the header's "Events" link lands here. A night
+ * title band with the brand's glow, then the home page's event cards in a
+ * grid (one column on a phone, two from md, three from lg) — the full list
+ * the home page's "Also upcoming" strip is capped from.
  */
 export default async function UpcomingEventsPage() {
+  const now = new Date();
   const [events, t, locale] = await Promise.all([
     eventsService.getUpcomingPage(),
     getTranslations('events'),
@@ -39,17 +41,13 @@ export default async function UpcomingEventsPage() {
 
   return (
     <main className="flex flex-1 flex-col">
-      {/* Title band, same family as the archive and the event page */}
-      <section className="relative overflow-hidden bg-night text-foreground">
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_30%,var(--surface-raised)_0%,var(--night)_60%)]"
-        />
-        <div className="relative mx-auto flex w-full max-w-360 flex-col gap-3 px-4 py-10 lg:gap-4 lg:px-16 lg:py-16">
-          <p className="text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase lg:text-xs">
+      {/* Title band: night with the brand's violet glow (no event, so no event colour). */}
+      <section className="brand-band text-foreground">
+        <div className="mx-auto flex w-full max-w-360 flex-col gap-3 px-4 py-10 lg:gap-4 lg:px-16 lg:py-16">
+          <p className="text-[13px] font-semibold tracking-[0.14em] text-accent-ink uppercase">
             {t('eyebrow')}
           </p>
-          <h1 className="font-heading text-[38px] leading-[1.02] font-extrabold tracking-tight lg:text-[56px]">
+          <h1 className="hero-rise font-heading text-[40px] leading-[1.02] font-extrabold tracking-[-0.025em] lg:text-[60px]">
             {t('title')}
           </h1>
           <p className="max-w-130 text-[15px] leading-relaxed text-soft lg:text-[17px]">
@@ -65,8 +63,13 @@ export default async function UpcomingEventsPage() {
             className={cn('grid grid-cols-1 gap-6', !wide && 'md:grid-cols-2 lg:grid-cols-3')}
           >
             {events.map((item) => (
-              <li key={item.event.id}>
-                <EventCard item={item} variant={wide ? 'wide' : 'default'} headingLevel={2} />
+              <li key={item.event.id} className="reveal min-w-0">
+                <EventCard
+                  item={item}
+                  now={now}
+                  variant={wide ? 'wide' : 'default'}
+                  headingLevel={2}
+                />
               </li>
             ))}
           </ul>
