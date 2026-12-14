@@ -11,6 +11,7 @@ import { promoAppliesTo, promoDiscountPaisa, promoDiscountPerTicket } from '@/se
 import { Button } from '@/components/button';
 import { FieldHint } from '@/components/form-field';
 import { Money } from '@/components/money';
+import { Notice } from '@/components/public/notice';
 import { TurnstileWidget } from '@/components/turnstile-widget';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -188,23 +189,21 @@ export function RegistrationForm({
   return (
     <form action={formAction} className="flex flex-col gap-8 pb-24 lg:pb-0" noValidate>
       {state.banner || errorCount > 0 ? (
-        <div
+        <Notice
           ref={summaryRef}
           tabIndex={-1}
           role="alert"
-          className="flex flex-col gap-1 rounded-xl border border-l-4 border-destructive/30 border-l-destructive bg-destructive-tint px-4 py-3.5 outline-none"
-        >
-          <p className="text-[15px] font-semibold">
-            {state.banner
+          tone="danger"
+          title={
+            state.banner
               ? t(`banner.${state.banner.code}.title`, digitsOf(state.banner.values, locale))
-              : t('fixCount', { count: errorCount, n: n(errorCount) })}
-          </p>
-          <p className="text-sm leading-relaxed">
-            {state.banner
-              ? t(`banner.${state.banner.code}.body`, digitsOf(state.banner.values, locale))
-              : Object.values(errors).map(errorText).join(' ')}
-          </p>
-        </div>
+              : t('fixCount', { count: errorCount, n: n(errorCount) })
+          }
+        >
+          {state.banner
+            ? t(`banner.${state.banner.code}.body`, digitsOf(state.banner.values, locale))
+            : Object.values(errors).map(errorText).join(' ')}
+        </Notice>
       ) : null}
 
       {/* Ticket type */}
@@ -220,12 +219,12 @@ export function RegistrationForm({
             <label
               key={o.id}
               className={cn(
-                'flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors',
+                'flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors',
                 disabled
                   ? 'cursor-not-allowed border-border bg-secondary text-muted-foreground'
                   : checked
                     ? 'border-primary bg-card ring-1 ring-primary'
-                    : 'border-border-strong bg-card hover:bg-secondary',
+                    : 'border-border-strong bg-card hover:border-accent-ink',
               )}
             >
               <input
@@ -238,7 +237,7 @@ export function RegistrationForm({
                   setTicketTypeId(o.id);
                   setQuantity((q) => Math.min(q, o.maxPerOrder));
                 }}
-                className="mt-1 size-4 accent-foreground"
+                className="mt-1 size-4 accent-primary"
               />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="flex items-baseline justify-between gap-3">
@@ -464,7 +463,7 @@ export function RegistrationForm({
       {/* Summary */}
       <section
         aria-labelledby="summary-heading"
-        className="flex flex-col gap-2.5 rounded-xl border border-border bg-card p-4"
+        className="flex flex-col gap-2.5 rounded-2xl border border-border bg-card p-4 lg:p-5"
       >
         <h2
           id="summary-heading"
@@ -512,17 +511,27 @@ export function RegistrationForm({
             name="terms"
             defaultChecked={str(values.terms) === 'on'}
             aria-invalid={Boolean(errors.terms)}
-            className="mt-1 size-4 shrink-0 accent-foreground"
+            className="mt-1 size-4 shrink-0 accent-primary"
           />
           <span>
             {t.rich('terms', {
               terms: (chunks) => (
-                <Link href="/terms" target="_blank" rel="noreferrer" className="underline">
+                <Link
+                  href="/terms"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-accent-ink underline underline-offset-2"
+                >
                   {chunks}
                 </Link>
               ),
               refund: (chunks) => (
-                <Link href="/refund" target="_blank" rel="noreferrer" className="underline">
+                <Link
+                  href="/refund"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-accent-ink underline underline-offset-2"
+                >
                   {chunks}
                 </Link>
               ),

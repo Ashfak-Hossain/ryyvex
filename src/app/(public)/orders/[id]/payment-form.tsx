@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useActionState, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/button';
 import { FieldHint } from '@/components/form-field';
+import { Notice } from '@/components/public/notice';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formErrorText } from '@/lib/form-error-text';
@@ -47,15 +48,15 @@ export function PaymentForm({ action, initial, submitLabel, onSubmitted }: Props
   return (
     <form action={formAction} className="flex flex-col gap-5" noValidate>
       {state.banner ? (
-        <div
+        <Notice
           ref={bannerRef}
           tabIndex={-1}
           role="alert"
-          className="flex flex-col gap-1 rounded-xl border border-l-4 border-destructive/30 border-l-destructive bg-destructive-tint px-4 py-3.5 outline-none"
+          tone="danger"
+          title={t(`banner.${state.banner.code}.title`)}
         >
-          <p className="text-[15px] font-semibold">{t(`banner.${state.banner.code}.title`)}</p>
-          <p className="text-sm leading-relaxed">{t(`banner.${state.banner.code}.body`)}</p>
-        </div>
+          {t(`banner.${state.banner.code}.body`)}
+        </Notice>
       ) : null}
 
       <div className="flex flex-col gap-2">

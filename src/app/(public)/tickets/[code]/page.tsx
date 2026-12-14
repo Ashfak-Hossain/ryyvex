@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { ticketQrSvg } from '@/server/lib/qr';
+import { buttonVariants } from '@/components/button';
 import { StatusChip } from '@/components/status-chip';
 import { getSiteSettings } from '@/lib/settings';
 import { formatDhakaLong } from '@/lib/time';
@@ -41,23 +42,27 @@ export default async function TicketPage({ params }: Props) {
     <div className="mx-auto flex w-full max-w-120 flex-1 flex-col gap-5 px-4 py-6 lg:py-10">
       <article
         className={cn(
-          'relative flex flex-col gap-5 overflow-hidden rounded-2xl border bg-card p-5 lg:p-6',
+          'relative flex flex-col gap-5 rounded-2xl border bg-card p-5 lg:p-6',
           cancelled ? 'border-border grayscale' : 'border-border-strong',
         )}
         data-testid="ticket"
         data-status={ticket.status}
       >
+        {/* The ribbon is clipped by its own layer, not by the card: the card
+            stays unclipped so the tear's notches can cover its border. */}
         {cancelled ? (
-          <span
+          <div
             aria-hidden="true"
-            className="absolute top-8 -right-10 rotate-[30deg] bg-foreground px-14 py-1.5 font-mono text-sm font-medium tracking-[0.3em] text-background"
+            className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl"
           >
-            CANCELLED
-          </span>
+            <span className="absolute top-8 -right-10 rotate-[30deg] bg-foreground px-14 py-1.5 font-mono text-sm font-medium tracking-[0.3em] text-background">
+              CANCELLED
+            </span>
+          </div>
         ) : null}
 
         <header className="flex flex-col gap-1">
-          <p className="font-sans text-xs font-medium tracking-widest text-muted-foreground uppercase">
+          <p className="text-[13px] font-semibold tracking-[0.14em] text-accent-ink uppercase">
             Admit one
           </p>
           <h1 className="font-heading text-2xl leading-tight font-bold tracking-[-0.02em] text-pretty">
@@ -69,24 +74,30 @@ export default async function TicketPage({ params }: Props) {
           </p>
         </header>
 
-        <dl className="grid grid-cols-2 gap-4 border-t border-border pt-4">
-          <div>
+        {/* min-w-0 + break-words: the card no longer clips, and a buyer can
+            type a long unbroken name. */}
+        <dl className="grid grid-cols-2 gap-4">
+          <div className="min-w-0">
             <dt className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
               Attendee
             </dt>
-            <dd className="mt-1 text-lg font-semibold" data-testid="attendee-name">
+            <dd className="mt-1 text-lg font-semibold break-words" data-testid="attendee-name">
               {ticket.attendeeName}
             </dd>
           </div>
-          <div>
+          <div className="min-w-0">
             <dt className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
               Type
             </dt>
-            <dd className="mt-1 text-lg font-semibold">{ticketType.name}</dd>
+            <dd className="mt-1 text-lg font-semibold break-words">{ticketType.name}</dd>
           </div>
         </dl>
 
-        <div className="flex flex-col items-center gap-3 border-t border-border pt-4">
+        {/* V1d-2: the stub's tear line — the brand's border, never the event's
+            colour (ADR-100). The notches are the page ground showing through. */}
+        <div aria-hidden="true" className="admit-tear -mx-5 lg:-mx-6" />
+
+        <div className="flex flex-col items-center gap-3">
           <div
             className={cn(
               'size-44 rounded-lg bg-white p-2 [&_svg]:size-full',
@@ -125,7 +136,10 @@ export default async function TicketPage({ params }: Props) {
             <>
               {' '}
               — contact{' '}
-              <a href={`mailto:${contact}`} className="underline">
+              <a
+                href={`mailto:${contact}`}
+                className="text-accent-ink underline underline-offset-2"
+              >
                 {contact}
               </a>
             </>
@@ -146,7 +160,10 @@ export default async function TicketPage({ params }: Props) {
             <>
               {' '}
               at{' '}
-              <a href={`mailto:${contact}`} className="underline">
+              <a
+                href={`mailto:${contact}`}
+                className="text-accent-ink underline underline-offset-2"
+              >
                 {contact}
               </a>
             </>
@@ -160,14 +177,14 @@ export default async function TicketPage({ params }: Props) {
           href={`/tickets/${ticket.code}/pdf`}
           target="_blank"
           rel="noreferrer"
-          className="flex h-11 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+          className={buttonVariants({ variant: 'primary' })}
         >
           Download PDF
         </a>
         {!cancelled ? (
           <a
             href={`/tickets/${ticket.code}/calendar.ics`}
-            className="flex h-11 items-center rounded-lg border border-border-strong bg-card px-4 text-sm font-semibold hover:bg-secondary"
+            className={buttonVariants({ variant: 'secondary' })}
           >
             Add to calendar
           </a>
@@ -182,7 +199,7 @@ export default async function TicketPage({ params }: Props) {
       {contact && !cancelled ? (
         <p className="text-[13px] text-muted-foreground">
           Questions at the door?{' '}
-          <a href={`mailto:${contact}`} className="underline">
+          <a href={`mailto:${contact}`} className="text-accent-ink underline underline-offset-2">
             {contact}
           </a>
         </p>

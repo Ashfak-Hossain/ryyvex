@@ -4,7 +4,7 @@ import type { EventPhase } from '@/server/lib/event-phase';
 import { REGISTRATION_OPENS_DAYS_BEFORE } from '@/server/lib/registration-window';
 import { REGISTRATION_CLOSES_DAYS_BEFORE } from '@/content/site';
 import { formatDhakaLong } from '@/lib/time';
-import { cn } from '@/lib/utils';
+import { Notice, type NoticeTone } from './notice';
 
 interface Props {
   phase: EventPhase;
@@ -23,21 +23,16 @@ export function PhaseNotice({ phase, registrationOpensAt, registrationClosesAt, 
   const hero = useTranslations('hero');
   const locale = useLocale();
   const inDhaka = (date: Date) => hero('inDhaka', { when: formatDhakaLong(date, locale) });
-  const box = (tone: string, bar: string, title: React.ReactNode, body: string) => (
-    <div className={cn('flex gap-3 rounded-xl border px-4 py-3.5', tone)} role="status">
-      <div className={cn('w-1.25 shrink-0 self-stretch rounded-[3px]', bar)} />
-      <div>
-        <div className="text-[15px] font-semibold">{title}</div>
-        <div className="mt-0.5 text-sm leading-relaxed opacity-90">{body}</div>
-      </div>
-    </div>
+  const box = (tone: NoticeTone, title: React.ReactNode, body: string) => (
+    <Notice tone={tone} role="status" title={title}>
+      {body}
+    </Notice>
   );
 
   switch (phase) {
     case 'not_open':
       return box(
-        'border-info-border bg-info-tint text-info-ink',
-        'bg-info',
+        'info',
         registrationOpensAt ? t('opens', { when: inDhaka(registrationOpensAt) }) : t('opensSoon'),
         t('opensBody', { days: groupDigits(REGISTRATION_OPENS_DAYS_BEFORE, locale) }),
       );
@@ -46,8 +41,7 @@ export function PhaseNotice({ phase, registrationOpensAt, registrationClosesAt, 
       const h = Math.floor(ms / 3_600_000);
       const m = Math.floor((ms % 3_600_000) / 60_000);
       return box(
-        'border-warning-border bg-warning-tint text-warning-ink',
-        'bg-warning',
+        'warning',
         <>
           {t('closesIn')}{' '}
           <span className="font-mono font-medium tabular">
@@ -62,16 +56,10 @@ export function PhaseNotice({ phase, registrationOpensAt, registrationClosesAt, 
       );
     }
     case 'sold_out':
-      return box(
-        'border-neutral-border bg-secondary text-foreground',
-        'bg-muted-foreground',
-        t('soldOut'),
-        t('soldOutBody'),
-      );
+      return box('neutral', t('soldOut'), t('soldOutBody'));
     case 'closed':
       return box(
-        'border-neutral-border bg-secondary text-foreground',
-        'bg-muted-foreground',
+        'neutral',
         registrationClosesAt ? t('closedAt', { when: inDhaka(registrationClosesAt) }) : t('closed'),
         t('closedBody', { days: groupDigits(REGISTRATION_CLOSES_DAYS_BEFORE, locale) }),
       );

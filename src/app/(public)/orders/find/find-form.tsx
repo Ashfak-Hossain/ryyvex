@@ -3,6 +3,7 @@
 import { useActionState } from 'react';
 import { Button } from '@/components/button';
 import { FieldHint } from '@/components/form-field';
+import { Notice } from '@/components/public/notice';
 import { TurnstileWidget } from '@/components/turnstile-widget';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -18,14 +19,15 @@ export function FindOrderForm({
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   return (
-    <form action={formAction} className="flex flex-col gap-5" noValidate>
+    <form
+      action={formAction}
+      className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 lg:p-6"
+      noValidate
+    >
       {state.error ? (
-        <p
-          role="alert"
-          className="rounded-xl border border-l-4 border-destructive/30 border-l-destructive bg-destructive-tint px-4 py-3 text-sm leading-relaxed"
-        >
+        <Notice tone="danger" role="alert">
           {state.error}
-        </p>
+        </Notice>
       ) : null}
       <div className="flex flex-col gap-2">
         <Label htmlFor="reference">Order reference</Label>

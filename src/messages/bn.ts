@@ -317,6 +317,7 @@ const bn = {
     reference: 'অর্ডার রেফারেন্স দেখতে এমন: RY-7K3M9Q',
   },
   register: {
+    eyebrow: 'টিকিট নিন',
     metaTitle: 'রেজিস্টার — {title}',
     headingOpen: 'আপনার টিকিট বেছে নিন',
     heading: 'রেজিস্ট্রেশন',
@@ -518,6 +519,11 @@ const bn = {
         body: 'কিছুই হারায়নি — একটু পরে আবার চেষ্টা করুন।',
       },
     },
+  },
+  buyerPages: {
+    findEyebrow: 'আপনার অর্ডার',
+    signInEyebrow: 'আমার অর্ডার',
+    accountEyebrow: 'আপনার অ্যাকাউন্ট',
   },
   holdClock: {
     minutesLeft:

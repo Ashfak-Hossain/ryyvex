@@ -45,7 +45,7 @@ export function CheckingPayment({
 
   return (
     <>
-      <section className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4 lg:p-5">
+      <section className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4 lg:p-5">
         <h2 className="font-heading text-xl font-semibold">{t('checkingTitle')}</h2>
         <p className="text-sm leading-relaxed text-soft">
           {t('checkingBody', { name: firstName, promise: slaText })}
@@ -75,7 +75,7 @@ export function CheckingPayment({
       {editing ? (
         <section
           aria-labelledby="edit-heading"
-          className="flex flex-col gap-4 rounded-xl border border-border-strong bg-card p-4 lg:p-5"
+          className="flex flex-col gap-4 rounded-2xl border border-border-strong bg-card p-4 lg:p-5"
         >
           <h2 id="edit-heading" className="font-heading text-lg font-semibold">
             {t('editTrx')}
@@ -88,13 +88,16 @@ export function CheckingPayment({
           />
         </section>
       ) : (
-        <section className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
+        <section className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4">
           <p className="text-sm leading-relaxed text-soft">
             {t.rich('wrongDetails', {
               contact: contactEmail ? 'email' : 'none',
               address: contactEmail ?? '',
               email: (chunks) => (
-                <a href={`mailto:${contactEmail}`} className="underline">
+                <a
+                  href={`mailto:${contactEmail}`}
+                  className="text-accent-ink underline underline-offset-2"
+                >
                   {chunks}
                 </a>
               ),
@@ -103,7 +106,7 @@ export function CheckingPayment({
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="self-start text-sm font-semibold underline underline-offset-2"
+            className="self-start text-sm font-semibold text-accent-ink underline underline-offset-2"
           >
             {t('editTrx')}
           </button>

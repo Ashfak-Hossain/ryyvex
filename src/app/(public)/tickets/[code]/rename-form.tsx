@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react';
 import { Button } from '@/components/button';
 import { FieldHint } from '@/components/form-field';
+import { Notice } from '@/components/public/notice';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { RenameState } from './actions';
@@ -30,14 +31,14 @@ export function RenameForm({ action, currentName, lockedAtText }: Props) {
     return (
       <div className="flex flex-col gap-2">
         {announced ? (
-          <p role="status" className="rounded-md bg-success-tint px-3 py-2 text-sm text-success">
+          <Notice tone="success" role="status">
             Name updated to {announced}.
-          </p>
+          </Notice>
         ) : null}
         <button
           type="button"
           onClick={() => setOpenedAfter(state.savedAt ?? null)}
-          className="self-start text-sm font-semibold underline underline-offset-2"
+          className="self-start text-sm font-semibold text-accent-ink underline underline-offset-2"
         >
           Edit name
         </button>
@@ -48,7 +49,7 @@ export function RenameForm({ action, currentName, lockedAtText }: Props) {
   return (
     <form
       action={formAction}
-      className="flex flex-col gap-3 rounded-xl border border-border-strong bg-card p-4"
+      className="flex flex-col gap-3 rounded-2xl border border-border-strong bg-card p-4 lg:p-5"
       noValidate
     >
       <div className="flex flex-col gap-2">

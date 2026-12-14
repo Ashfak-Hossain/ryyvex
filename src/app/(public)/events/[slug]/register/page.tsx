@@ -12,6 +12,8 @@ import { ButtonLink } from '@/components/button-link';
 import { getPublicSession } from '@/lib/session';
 import { formatDhakaLong } from '@/lib/time';
 import { readTurnstileConfig } from '@/lib/turnstile-config';
+import { Notice } from '@/components/public/notice';
+import { PageBand } from '@/components/public/page-band';
 import { PhaseNotice } from '@/components/public/phase-notice';
 import { checkPromoCodeAction, registerAction } from './actions';
 import { RegistrationForm, type TicketOption } from './registration-form';
@@ -93,56 +95,62 @@ export default async function RegisterPage({ params }: Props) {
   });
 
   return (
-    <div className="mx-auto flex w-full max-w-160 flex-1 flex-col gap-6 px-4 py-6 lg:py-10">
-      <header className="flex flex-col gap-1.5">
-        <Link
-          href={`/events/${event.slug}`}
-          className="text-sm text-muted-foreground hover:text-foreground hover:underline"
-        >
-          ‹ {event.title}
-        </Link>
-        <h1 className="font-heading text-[26px] leading-tight font-bold tracking-[-0.02em] lg:text-[32px]">
-          {open ? t('headingOpen') : t('heading')}
-        </h1>
-        <p className="text-[15px] text-soft tabular">
-          {tc('dhaka', { when: when(event.startsAt) })}
-          {publicVenueLine(event) ? ` · ${publicVenueLine(event)}` : ''}
-        </p>
-      </header>
-
-      {open ? (
-        <RegistrationForm
-          action={registerAction.bind(null, event.slug)}
-          checkPromo={checkPromoCodeAction.bind(null, event.slug)}
-          options={options}
-          registrationClosesAt={
-            event.registrationClosesAt ? when(event.registrationClosesAt) : null
-          }
-          prefill={session?.role === 'buyer' ? { name: session.name, email: session.email } : null}
-          siteKey={readTurnstileConfig().siteKey}
-        />
-      ) : (
-        <div className="flex flex-col gap-4">
-          {phase === 'past' ? (
-            <p
-              role="status"
-              className="rounded-xl border border-border bg-secondary px-4 py-3.5 text-[15px]"
-            >
-              {t('past')}
-            </p>
-          ) : (
-            <PhaseNotice
-              phase={phase}
-              registrationOpensAt={event.registrationOpensAt}
-              registrationClosesAt={event.registrationClosesAt}
-              now={now}
-            />
-          )}
-          <ButtonLink href={`/events/${event.slug}`} variant="secondary" className="self-start">
-            {t('backToEvent')}
-          </ButtonLink>
-        </div>
-      )}
-    </div>
+    <>
+      {/* V1d-2: the brand band, not the event's: the event's colour stays on
+          its own page's band (ADR-100); this is the site's checkout. */}
+      <PageBand
+        width="form"
+        top={
+          <Link
+            href={`/events/${event.slug}`}
+            className="self-start text-sm text-muted-foreground hover:text-foreground hover:underline"
+          >
+            ‹ {event.title}
+          </Link>
+        }
+        eyebrow={t('eyebrow')}
+        title={open ? t('headingOpen') : t('heading')}
+        meta={
+          <p className="text-[15px] text-soft tabular">
+            {tc('dhaka', { when: when(event.startsAt) })}
+            {publicVenueLine(event) ? ` · ${publicVenueLine(event)}` : ''}
+          </p>
+        }
+      />
+      <div className="mx-auto flex w-full max-w-160 flex-1 flex-col gap-6 px-4 py-8 lg:py-10">
+        {open ? (
+          <RegistrationForm
+            action={registerAction.bind(null, event.slug)}
+            checkPromo={checkPromoCodeAction.bind(null, event.slug)}
+            options={options}
+            registrationClosesAt={
+              event.registrationClosesAt ? when(event.registrationClosesAt) : null
+            }
+            prefill={
+              session?.role === 'buyer' ? { name: session.name, email: session.email } : null
+            }
+            siteKey={readTurnstileConfig().siteKey}
+          />
+        ) : (
+          <div className="flex flex-col gap-4">
+            {phase === 'past' ? (
+              <Notice tone="neutral" role="status">
+                {t('past')}
+              </Notice>
+            ) : (
+              <PhaseNotice
+                phase={phase}
+                registrationOpensAt={event.registrationOpensAt}
+                registrationClosesAt={event.registrationClosesAt}
+                now={now}
+              />
+            )}
+            <ButtonLink href={`/events/${event.slug}`} variant="secondary" className="self-start">
+              {t('backToEvent')}
+            </ButtonLink>
+          </div>
+        )}
+      </div>
+    </>
   );
 }

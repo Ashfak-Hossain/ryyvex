@@ -327,6 +327,7 @@ const en = {
     reference: 'An order reference looks like RY-7K3M9Q.',
   },
   register: {
+    eyebrow: 'Get tickets',
     metaTitle: 'Register — {title}',
     headingOpen: 'Choose your ticket',
     heading: 'Registration',
@@ -533,6 +534,13 @@ const en = {
         body: 'Nothing was lost — please try again in a moment.',
       },
     },
+  },
+  // V1d-2: the band eyebrows of the pages still written in English (find,
+  // sign-in, account); the rest of their copy moves here in its own slice.
+  buyerPages: {
+    findEyebrow: 'Your order',
+    signInEyebrow: 'My orders',
+    accountEyebrow: 'Your account',
   },
   holdClock: {
     minutesLeft: '{count, plural, one {{n} minute left to pay} other {{n} minutes left to pay}}',
