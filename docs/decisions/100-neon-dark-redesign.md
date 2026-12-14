@@ -93,6 +93,9 @@ so no slice argues them again.
   - [Motion](https://motion.dev) 15, loaded through `LazyMotion` with
     `domAnimation`, drives the few effects that need JavaScript: the
     poster tilting with the pointer and the hero flattening on scroll.
+    (Amended 2026-12-14, V1c: the flattening is drawn by the rings'
+    canvas, which already reads the scroll each frame, so Motion drives
+    only the tilt.)
   - Reveals on scroll are CSS only (`animation-timeline: view()` behind
     `@supports`). In a browser without it the content shows at once,
     never hidden waiting for a script.

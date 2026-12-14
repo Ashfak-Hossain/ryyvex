@@ -1,22 +1,29 @@
 import { ImageResponse } from 'next/og';
-import { BRAND_DARK, BRAND_LIGHT, brandFonts } from '@/lib/brand/og';
-import { BRAND_COLORS, EMBEDDED } from '@/lib/brand/marks';
+import { brandFonts } from '@/lib/brand/og';
+import { EMBEDDED } from '@/lib/brand/marks';
 import { OG_BADGE } from '@/lib/brand/images.generated';
 import { SITE_NAME } from '@/lib/seo';
 
 // ADR-042: the share card for every page without an event cover (About,
 // FAQ, policies, the home page between events). Static: built once.
-// ADR-092: a ticket stub on a marigold ground, the one place BRAND.md lets
-// marigold be a ground. The main part holds the words; the stub, past the
+// ADR-092: a ticket stub. The main part holds the words; the stub, past the
 // perforation, holds the logo and the address.
+// ADR-100: the stub in the dark design: a surface ticket on an accent ground
+// (marigold is retired). Hex here, not the CSS tokens: next/og has no
+// stylesheet, so the values are copied from globals.css and BRAND.md.
 // ADR-097: the stub's logo is the client's badge, cut to its circle so no
-// black square shows on the charcoal ticket.
+// black square shows on the ticket.
 export const dynamic = 'force-static';
 export const alt = `${SITE_NAME}: a ticket that reads "Don't miss the next one." Live music in Dhaka.`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-const MARIGOLD = BRAND_COLORS.marigold;
+/** ADR-100's tokens: the ground, the ticket and the text on it. */
+const ACCENT = '#B47AFF';
+const SURFACE = '#15131D';
+const TEXT = '#F5F3FA';
+/** Accent text: the eyebrow, readable on the surface ticket. */
+const ACCENT_TEXT = '#C9A3FF';
 /** The ticket sits 44 px inside the card; the perforation is 845 px in. */
 const INSET = 44;
 const PERFORATION = 845;
@@ -30,7 +37,7 @@ export default async function OpengraphImage() {
         height: '100%',
         display: 'flex',
         position: 'relative',
-        background: MARIGOLD,
+        background: ACCENT,
         fontFamily: 'Noto Sans',
       }}
     >
@@ -43,7 +50,7 @@ export default async function OpengraphImage() {
           right: INSET,
           bottom: INSET,
           borderRadius: 28,
-          background: BRAND_DARK,
+          background: SURFACE,
         }}
       />
       {/* The perforation: a notch at each edge and a dashed line between. */}
@@ -57,7 +64,7 @@ export default async function OpengraphImage() {
             width: NOTCH,
             height: NOTCH,
             borderRadius: NOTCH / 2,
-            background: MARIGOLD,
+            background: ACCENT,
           }}
         />
       ))}
@@ -67,7 +74,7 @@ export default async function OpengraphImage() {
           left: PERFORATION - 1,
           top: 96,
           height: 438,
-          borderLeft: '3px dashed rgba(251, 250, 248, 0.3)',
+          borderLeft: '3px dashed rgba(245, 243, 250, 0.3)',
         }}
       />
       {/* The main part. */}
@@ -90,7 +97,7 @@ export default async function OpengraphImage() {
             fontSize: 22,
             fontWeight: 700,
             letterSpacing: '0.14em',
-            color: MARIGOLD,
+            color: ACCENT_TEXT,
           }}
         >
           LIVE MUSIC · DHAKA
@@ -104,7 +111,7 @@ export default async function OpengraphImage() {
             fontSize: 92,
             lineHeight: 1,
             letterSpacing: '-0.03em',
-            color: BRAND_LIGHT,
+            color: TEXT,
           }}
         >
           <span>Don’t miss</span>
@@ -115,7 +122,7 @@ export default async function OpengraphImage() {
             display: 'flex',
             fontSize: 28,
             lineHeight: 1.35,
-            color: BRAND_LIGHT,
+            color: TEXT,
             opacity: 0.75,
           }}
         >
@@ -144,7 +151,7 @@ export default async function OpengraphImage() {
           alt=""
           style={{ borderRadius: '50%' }}
         />
-        <div style={{ display: 'flex', fontSize: 24, fontWeight: 700, color: BRAND_LIGHT }}>
+        <div style={{ display: 'flex', fontSize: 24, fontWeight: 700, color: TEXT }}>
           ryyvex.org
         </div>
       </div>

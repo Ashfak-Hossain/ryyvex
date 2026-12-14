@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
+import { primaryButton } from './hero';
 import { FacebookIcon } from './icons';
 import { homeColumn, homeSection, sectionTitle } from './section-heading';
 
@@ -15,7 +16,7 @@ export function FollowBlock({ facebookUrl }: { facebookUrl: string }) {
       <div
         className={cn(
           homeColumn,
-          'flex flex-col justify-between gap-6 rounded-[16px] border border-border bg-secondary p-6 lg:flex-row lg:items-center lg:p-12',
+          'reveal flex flex-col justify-between gap-6 rounded-2xl border border-border bg-surface p-6 lg:flex-row lg:items-center lg:p-12',
         )}
       >
         <div className="flex max-w-160 flex-col gap-2">
@@ -30,7 +31,7 @@ export function FollowBlock({ facebookUrl }: { facebookUrl: string }) {
           href={facebookUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex h-13 shrink-0 items-center justify-center gap-2 rounded-[8px] bg-primary px-6 text-base font-semibold text-primary-foreground hover:bg-primary-hover"
+          className={cn(primaryButton, 'shrink-0')}
         >
           <FacebookIcon />
           {t('followFacebook')}

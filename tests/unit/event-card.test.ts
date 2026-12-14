@@ -38,65 +38,109 @@ const item = (over: Partial<HomeEvent> = {}): HomeEvent => ({
 
 const html = (el: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(el);
 
-describe('EventCard (N8)', () => {
-  it('is one link to the event page with chip, title, Dhaka time, venue and from-price', () => {
-    const out = html(createElement(EventCard, { item: item() }));
+/** The request's clock: Mon 5 Oct 2026, noon in Dhaka (the card's show is the same year). */
+const NOW = new Date('2026-10-05T06:00:00Z');
+const card = (props: Omit<Parameters<typeof EventCard>[0], 'now'> & { now?: Date }) =>
+  html(createElement(EventCard, { now: NOW, ...props }));
+
+describe('EventCard (V1c)', () => {
+  it('is one link to the event page with date line, title, venue, from-price and phase pill', () => {
+    const out = card({ item: item() });
     expect(out.match(/<a /g)).toHaveLength(1);
     expect(out).toContain('href="/events/late-set-chattogram"');
     expect(out).toContain('On sale');
     expect(out).toMatch(/<h3[^>]*>Late Set — Chattogram<\/h3>/);
-    expect(out).toContain('Fri 6 Nov 2026, 8:00 PM (Dhaka)');
+    // Same year as now: no year on the date line.
+    expect(out).toContain('Fri 6 Nov · 8:00 PM');
     expect(out).toContain('Bayside Hall, Khulshi, Chattogram');
     expect(out).toContain('From ৳600.00');
     expect(out).toMatch(/<img[^>]*loading="lazy"/);
     expect(out).toContain('alt=""');
+    // A fixed 16:10 box, so nothing moves when the cover arrives.
+    expect(out).toContain('aspect-16/10');
     // Through the optimizer (ADR-033): a srcset, and a column-sized pick.
     expect(coverSources(out)).toEqual(['https://cdn.test/events/ev-1/cover-x.png']);
     expect(out).toMatch(/srcSet="\/_next\/image\?url=[^"]*&amp;w=640&amp;q=75 640w/);
     expect(out).toContain('sizes="(min-width: 1440px) 656px, (min-width: 768px) 50vw, 100vw"');
   });
 
+  it('a show in another year carries the year', () => {
+    const out = card({ item: item(), now: new Date('2025-12-31T17:00:00Z') });
+    expect(out).toContain('Fri 6 Nov 2026 · 8:00 PM');
+  });
+
+  it('stays in the site colours: an event colour never reaches a card (ADR-100)', () => {
+    expect(card({ item: item() })).not.toMatch(/event-hue|--ev-/);
+  });
+
+  it('lifts on hover, but not under reduced motion', () => {
+    const out = card({ item: item() });
+    expect(out).toContain('hover:-translate-y-1.5');
+    expect(out).toContain('motion-reduce:hover:translate-y-0');
+  });
+
   it('the wide card asks for its 7fr cover column, not half the page', () => {
-    const out = html(createElement(EventCard, { item: item(), variant: 'wide' }));
+    const out = card({ item: item(), variant: 'wide' });
     expect(out).toContain('sizes="(min-width: 1440px) 764px, (min-width: 1024px) 55vw, 100vw"');
   });
 
   it('says "Early Bird on sale" while the Early Bird sells', () => {
-    const out = html(
-      createElement(EventCard, { item: item({ offer: offer({ earlyBirdOnSale: true }) }) }),
-    );
+    const out = card({ item: item({ offer: offer({ earlyBirdOnSale: true }) }) });
     expect(out).toContain('Early Bird on sale');
   });
 
   it('dates a show that is not on sale yet', () => {
-    const out = html(createElement(EventCard, { item: item({ phase: 'not_open' }) }));
+    const out = card({ item: item({ phase: 'not_open' }) });
     expect(out).toContain('On sale 17 Oct');
+  });
+
+  it('sold out keeps its price, greyed and never struck through', () => {
+    const out = card({ item: item({ phase: 'sold_out', availableTotal: 0 }) });
+    expect(out).toContain('Sold out');
+    expect(out).toMatch(/<span class="[^"]*text-muted-foreground[^"]*">From ৳600\.00<\/span>/);
+    expect(out).not.toContain('line-through');
+  });
+
+  it('a listed-only event shows its listed price and where its tickets are (ADR-098)', () => {
+    const out = card({
+      item: item({
+        phase: 'listed',
+        offer: offer({ fromPricePaisa: null, fromTypeName: null }),
+        listing: { url: 'https://quicket.com/khar-14', host: 'quicket.com', fromPricePaisa: 30_000 },
+      }),
+    });
+    expect(out).toContain('From ৳300.00');
+    expect(out).toContain('Tickets on quicket.com');
+    // Still one link, to the Ryyvex page: the buyer learns it is elsewhere there.
+    expect(out.match(/<a /g)).toHaveLength(1);
+    expect(out).toContain('href="/events/late-set-chattogram"');
   });
 
   it('a private venue shows the area and the note, never the venue (ADR-029)', () => {
     const secret = event({ venue: 'Warehouse 7', venueHidden: true, venueArea: 'Banani, Dhaka' });
-    const out = html(createElement(EventCard, { item: item({ event: forPublic(secret) }) }));
+    const out = card({ item: item({ event: forPublic(secret) }) });
     expect(out).toContain('Banani, Dhaka');
     expect(out).toContain('Exact venue is sent with your tickets');
     expect(out).not.toContain('Warehouse 7');
   });
 
-  it('without a cover draws a tint block, and without ticket types no price', () => {
-    const out = html(
-      createElement(EventCard, {
-        item: item({ coverUrl: null, offer: offer({ fromPricePaisa: null, fromTypeName: null }) }),
-      }),
-    );
+  it('without a cover shows the title in a hidden placeholder, and without ticket types no price', () => {
+    const out = card({
+      item: item({ coverUrl: null, offer: offer({ fromPricePaisa: null, fromTypeName: null }) }),
+    });
     expect(out).not.toContain('<img');
+    expect(out).toMatch(
+      /<div aria-hidden="true" data-testid="card-cover-placeholder"[^>]*>Late Set — Chattogram<\/div>/,
+    );
     expect(out).not.toContain('From ৳');
   });
 
   it('the wide variant lies on its side from lg; the heading level follows the page', () => {
-    const out = html(createElement(EventCard, { item: item(), variant: 'wide', headingLevel: 2 }));
+    const out = card({ item: item(), variant: 'wide', headingLevel: 2 });
     expect(out).toContain('lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]');
     expect(out).toContain('lg:text-[30px]');
     expect(out).toMatch(/<h2[^>]*>Late Set — Chattogram<\/h2>/);
-    expect(html(createElement(EventCard, { item: item() }))).not.toContain('lg:grid-cols-');
+    expect(card({ item: item() })).not.toContain('lg:grid-cols-');
   });
 });
 

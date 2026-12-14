@@ -82,6 +82,26 @@ export function formatDhakaShort(date: Date, locale: Locale = 'en'): string {
   return formatInTimeZone(date, DHAKA_TZ, 'EEE d MMM, h:mm a');
 }
 
+/**
+ * An event card's date line (V1c), e.g. "Sat 26 Dec · 6:00 PM"; Bangla
+ * "শনি, ২৬ ডিসেম্বর · সন্ধ্যা ৬:০০". The year is added only when the show is
+ * in a different Dhaka year from `now` ("Fri 8 Jan 2027 · 7:00 PM"), so a
+ * listing that runs past New Year never leaves a date ambiguous.
+ */
+export function formatDhakaCardDate(date: Date, now: Date, locale: Locale = 'en'): string {
+  const sameYear =
+    formatInTimeZone(date, DHAKA_TZ, 'yyyy') === formatInTimeZone(now, DHAKA_TZ, 'yyyy');
+  if (locale === 'bn') {
+    const d = banglaParts(date);
+    return `${d.weekday}, ${d.day} ${d.month}${sameYear ? '' : ` ${d.year}`} · ${d.time}`;
+  }
+  return formatInTimeZone(
+    date,
+    DHAKA_TZ,
+    sameYear ? 'EEE d MMM · h:mm a' : 'EEE d MMM yyyy · h:mm a',
+  );
+}
+
 /** A Dhaka date without the time, e.g. "Sat 10 Oct 2026"; Bangla "শনিবার, ১০ অক্টোবর ২০২৬". */
 export function formatDhakaDate(date: Date, locale: Locale = 'en'): string {
   if (locale === 'bn') {

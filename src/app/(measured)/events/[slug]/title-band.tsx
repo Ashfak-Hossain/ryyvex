@@ -4,10 +4,10 @@ import Link from '@/i18n/link';
 import type { EventPhase } from '@/server/lib/event-phase';
 import { Countdown } from '@/components/public/countdown';
 import { PhaseChip } from '@/components/public/phase-chip';
+import { PosterTilt } from '@/components/public/poster-tilt';
 import { PresentedBy } from '@/components/public/sponsors/presented-by';
 import { cn } from '@/lib/utils';
 import { CalendarIcon, PinIcon } from '../../home/icons';
-import { PosterTilt } from './poster-tilt';
 
 type Sponsor = Parameters<typeof PresentedBy>[0]['sponsor'];
 

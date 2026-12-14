@@ -92,6 +92,13 @@ test.describe('home page (A1)', () => {
         /^Registration closes in 0 days, 0 hours, \d+ minutes?$/,
       );
       await expect(hero.getByTestId('hero-cover')).toBeVisible();
+      // V1c: the poster box is 16:10 and its size is set before the cover
+      // arrives, so nothing moves; the stub carries the price and the phase.
+      const poster = hero.locator('[data-hero-poster]');
+      const box = await poster.boundingBox();
+      expect((box?.width ?? 0) / (box?.height ?? 1)).toBeCloseTo(1.6, 1);
+      await expect(hero.getByTestId('ticket-stub')).toContainText('From ৳600.00');
+      await expect(hero.getByTestId('ticket-stub')).toContainText('Closing soon');
       await expect(hero.getByRole('link', { name: /get tickets/i })).toHaveAttribute(
         'href',
         `/events/${slug}/register`,
@@ -114,11 +121,126 @@ test.describe('home page (A1)', () => {
       expect(await meta('og:description')).toContain(`Next: ${title}`);
       expect(await meta('og:image')).toMatch(/\/cover-.+\.png$/);
       await expect(page).toHaveTitle(HOME_TITLE);
+
+      // On a phone the poster is on top, the page never scrolls sideways,
+      // and the poster box still has its size before the cover arrives.
+      for (const width of [320, 390]) {
+        await page.setViewportSize({ width, height: 844 });
+        await page.goto('/');
+        const phoneHero = page.getByTestId('home-hero');
+        const posterTop = await phoneHero
+          .locator('[data-hero-poster]')
+          .evaluate((el) => el.getBoundingClientRect().top);
+        const titleTop = await phoneHero
+          .getByRole('heading', { level: 1 })
+          .evaluate((el) => el.getBoundingClientRect().top);
+        expect(posterTop).toBeLessThan(titleTop);
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+          ),
+        ).toBe(true);
+      }
     } finally {
       // Unpublish so a re-run's event (a few minutes later) is the hero next time.
       await page.goto(`${editUrl}?tab=publish`);
       await page.getByRole('button', { name: /^unpublish$/i }).click();
       await expect(page.getByTestId('event-status')).toHaveText('draft');
+    }
+  });
+});
+
+// V1c: the rings behind the home hero (and the dormant band, which has them
+// too, so these hold whatever the shared database holds). Only the rings
+// call ellipse() on a canvas, so counting those calls shows whether their
+// loop runs.
+test.describe('home hero rings (ADR-100)', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __rings: number };
+      w.__rings = 0;
+      const ellipse = CanvasRenderingContext2D.prototype.ellipse;
+      CanvasRenderingContext2D.prototype.ellipse = function (
+        this: CanvasRenderingContext2D,
+        ...args: Parameters<typeof ellipse>
+      ) {
+        w.__rings += 1;
+        return ellipse.apply(this, args);
+      };
+    });
+  });
+  const rings = (page: Page) =>
+    page.evaluate(() => (window as unknown as { __rings: number }).__rings);
+  /** Ellipses drawn over `ms`, after letting a frame already queued finish. */
+  async function ringsOver(page: Page, ms: number) {
+    await page.waitForTimeout(100);
+    const before = await rings(page);
+    await page.waitForTimeout(ms);
+    return (await rings(page)) - before;
+  }
+
+  test('are hidden from the tree, run while seen, stop off screen and in a hidden tab', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const canvas = page.getByTestId('hero-rings');
+    await expect(canvas).toHaveAttribute('aria-hidden', 'true');
+    await expect(canvas).toHaveAttribute('data-rings', 'running');
+    expect(await ringsOver(page, 400)).toBeGreaterThan(0);
+
+    // Scrolled well past the hero: nothing drawn.
+    await page.evaluate(() =>
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }),
+    );
+    expect(await ringsOver(page, 400)).toBe(0);
+
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    expect(await ringsOver(page, 400)).toBeGreaterThan(0);
+
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    expect(await ringsOver(page, 400)).toBe(0);
+  });
+
+  test('under reduced motion they are one still frame, and nothing on the hero moves', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const canvas = page.getByTestId('hero-rings');
+    await expect(canvas).toHaveAttribute('data-rings', 'still');
+    // The still frame was drawn…
+    await expect.poll(() => rings(page)).toBeGreaterThan(0);
+    // …and nothing after it, even while scrolling.
+    await page.mouse.wheel(0, 200);
+    expect(await ringsOver(page, 400)).toBe(0);
+    expect(
+      await page.evaluate(
+        () => document.getAnimations().filter((a) => a.playState === 'running').length,
+      ),
+    ).toBe(0);
+  });
+
+  test('turning reduced motion on mid-visit stops them at once', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByTestId('hero-rings')).toHaveAttribute('data-rings', 'running');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(page.getByTestId('hero-rings')).toHaveAttribute('data-rings', 'still');
+    expect(await ringsOver(page, 400)).toBe(0);
+  });
+
+  test('without JavaScript every word is there and the canvas stays empty', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    try {
+      await page.goto('/');
+      const band = page.getByTestId('home-hero').or(page.getByTestId('home-dormant'));
+      await expect(band.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(page.getByTestId('hero-rings')).not.toHaveAttribute('data-rings');
+    } finally {
+      await context.close();
     }
   });
 });

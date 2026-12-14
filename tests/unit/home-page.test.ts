@@ -206,14 +206,42 @@ describe('Hero (N7)', () => {
     expect(out).not.toContain('>Where<');
   });
 
-  it('no cover: the brand placeholder takes its place', () => {
+  it('no cover: the title on the poster ground, hidden from the tree; no image at all', () => {
     const out = hero(featured({ coverUrl: null }));
-    expect(out).toContain('data-testid="cover-placeholder"');
-    // The only image is the decorative brand badge (ADR-097), never a cover.
-    const images = out.match(/<img[^>]*>/g) ?? [];
-    expect(images).toHaveLength(1);
-    expect(images[0]).toContain('badge.png');
-    expect(images[0]).toContain('alt=""');
+    expect(out).toMatch(
+      /<div aria-hidden="true" data-testid="hero-cover-placeholder"[^>]*>Winter Night — Dhaka<\/div>/,
+    );
+    expect(out).not.toContain('<img');
+  });
+
+  it('V1c: the band is the event colour; rings behind, a ticket stub with price and phase', () => {
+    const out = hero(featured());
+    expect(out).toMatch(/<section [^>]*class="event-hue hero-band /);
+    // The rings are decoration: hidden, and drawn only once the script runs.
+    expect(out).toMatch(/<canvas aria-hidden="true" data-testid="hero-rings"/);
+    expect(out).toContain('data-hero-poster=""');
+    const stub = /<div data-testid="ticket-stub".*?<\/div><\/div>/.exec(out)?.[0] ?? '';
+    expect(text(stub)).toBe('From ৳1,200.00On sale');
+    // The facts are chips, each named for a screen reader.
+    expect(out).toMatch(/<dt class="sr-only">When<\/dt>/);
+    expect(out).toMatch(/<dt class="sr-only">Where<\/dt>/);
+  });
+
+  it('the buttons stay brand purple: the event colour never reaches an action (ADR-100)', () => {
+    const out = hero(featured());
+    for (const [, cls] of out.matchAll(/<a class="([^"]*)"/g)) {
+      expect(cls).not.toMatch(/--ev-|event-/);
+    }
+    expect(out).toMatch(
+      /<a class="[^"]*bg-cta[^"]*" href="\/events\/winter-night-dhaka\/register"/,
+    );
+  });
+
+  it('no price to show: the stub keeps only the phase', () => {
+    const out = hero(featured({ phase: 'sold_out', availableTotal: 0 }));
+    const stub = /<div data-testid="ticket-stub".*?<\/div><\/div>/.exec(out)?.[0] ?? '';
+    expect(stub).not.toContain('ticket-stub-price');
+    expect(text(stub)).toBe('Sold out');
   });
 });
 
@@ -336,6 +364,16 @@ describe('DormantHero', () => {
     expect(bare).toContain('data-testid="cover-placeholder"');
   });
 
+  it('marks one poster for the rings, with or without a last show', () => {
+    // Without the marker the rings' bright core falls behind the body text on a phone.
+    for (const lastShow of [past(), null]) {
+      const out = dormant(lastShow, null);
+      expect(out.match(/data-hero-poster=""/g)).toHaveLength(1);
+    }
+    // The last show's label sits right under its cover: the core goes mid-cover.
+    expect(dormant(past(), null)).toContain('data-hero-anchor="0.5"');
+  });
+
   it('the last show without a city or a cover: just the month, and the brand placeholder', () => {
     const out = html(
       createElement(DormantHero, {
@@ -355,7 +393,7 @@ describe('UpcomingGrid (N8)', () => {
       featured({ event: event({ ...show, id: `ev-${i}`, slug: `show-${i}`, title: `Show ${i}` }) }),
     );
   const grid = (n: number, upcomingTotal = n + 1) =>
-    html(createElement(UpcomingGrid, { events: upcoming(n), upcomingTotal }));
+    html(createElement(UpcomingGrid, { events: upcoming(n), upcomingTotal, now: NOW }));
 
   it('renders nothing without other upcoming shows', () => {
     expect(grid(0)).toBe('');

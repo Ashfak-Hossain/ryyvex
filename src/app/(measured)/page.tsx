@@ -49,6 +49,7 @@ export default async function HomePage() {
     getPublicSponsors(),
   ]);
   const { featured } = home;
+  const now = new Date();
   const facebook = settings.facebookPageUrl;
 
   return (
@@ -64,11 +65,11 @@ export default async function HomePage() {
         })}
       />
       {featured ? (
-        <Hero featured={featured} now={new Date()} />
+        <Hero featured={featured} now={now} />
       ) : (
         <DormantHero lastShow={home.past[0] ?? null} facebookUrl={facebook} />
       )}
-      <UpcomingGrid events={home.alsoUpcoming} upcomingTotal={home.upcomingTotal} />
+      <UpcomingGrid events={home.alsoUpcoming} upcomingTotal={home.upcomingTotal} now={now} />
       <HowItWorks verificationPromise={settings.verificationPromise} />
       <PastStrip events={home.past} />
       <SupportedBy sponsors={sponsors} />

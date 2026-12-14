@@ -10,18 +10,22 @@ import { SectionHeading, homeColumn, homeSection, sectionLink } from './section-
 const HOME_UPCOMING_CARDS = 3;
 
 /**
- * N8 "Also upcoming": the upcoming shows after the hero's, as event cards.
+ * "Also upcoming": the upcoming shows after the hero's, as event cards
+ * that rise into place on scroll (CSS only, ADR-100).
  * One card lies on its side from lg; two or three share a row; phones stack
  * them. Past three, the heading row links to /events with the full count.
  */
 export function UpcomingGrid({
   events,
   upcomingTotal,
+  now,
 }: {
   /** `alsoUpcoming`: every upcoming show except the hero's, soonest first. */
   events: HomeEvent[];
   /** Every upcoming show, the hero's included — what /events will list. */
   upcomingTotal: number;
+  /** The request's clock, for the cards' date lines. */
+  now: Date;
 }) {
   const t = useTranslations('home');
   const locale = useLocale();
@@ -54,8 +58,8 @@ export function UpcomingGrid({
           )}
         >
           {shown.map((item) => (
-            <li key={item.event.id} className="min-w-0">
-              <EventCard item={item} variant={shown.length === 1 ? 'wide' : 'default'} />
+            <li key={item.event.id} className="reveal min-w-0">
+              <EventCard item={item} now={now} variant={shown.length === 1 ? 'wide' : 'default'} />
             </li>
           ))}
         </ul>

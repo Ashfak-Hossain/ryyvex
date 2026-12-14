@@ -69,13 +69,30 @@ test.describe('upcoming events (/events)', () => {
     await expect(card).toHaveAttribute('href', `/events/${slug}`);
     await expect(card.getByRole('heading', { level: 2 })).toHaveText(title);
     await expect(card.getByText('On sale', { exact: true })).toBeVisible();
-    await expect(card).toContainText('1 Nov 2030, 7:00 PM (Dhaka)');
+    // V1c date line: another year than today's, so the year is shown.
+    await expect(card).toContainText('Fri 1 Nov 2030 · 7:00 PM');
     await expect(card).toContainText('Bayside Hall, Khulshi, Chattogram');
     await expect(card).toContainText('From ৳600.00');
     // Through the optimizer (ADR-033): the stored cover, in several widths.
     const cover = card.locator('img');
     await expect(cover).toHaveAttribute('src', /^\/_next\/image\?url=[^&]*cover-.+\.png&w=/);
     await expect(cover).toHaveAttribute('srcset', /640w,.*1080w/);
+
+    // One column on a phone, two from md, three from lg (a lone card lies
+    // on its side instead, so only check the columns when there are more).
+    const grid = page.getByTestId('upcoming-events');
+    if ((await grid.getByTestId('event-card').count()) > 1) {
+      const columns = () =>
+        grid.evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+      for (const [width, n] of [
+        [390, 1],
+        [800, 2],
+        [1280, 3],
+      ] as const) {
+        await page.setViewportSize({ width, height: 900 });
+        expect(await columns()).toBe(n);
+      }
+    }
 
     await card.click();
     await expect(page).toHaveURL(new RegExp(`/events/${slug}$`));
