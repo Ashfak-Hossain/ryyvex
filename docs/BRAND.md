@@ -150,6 +150,15 @@ so it sits under the art instead and the stage stays in view.
 - **Colours:** the tokens live in `src/app/globals.css` as CSS variables
   and are used through Tailwind's theme, never as hex in a component. The public roots carry
   `data-theme="dark"`; `:root` keeps the light values the admin uses.
+  The one exception is where CSS can't reach: the web manifest's splash
+  (ground `#0B0A10`) and the phone's browser bar (night `#07060B`) carry hex
+  copies in `src/lib/brand/site-colors.ts`, which a unit test keeps equal to
+  the tokens.
+- **Title bands:** every public page that is not an event opens with
+  `PageBand` (`src/components/public/page-band.tsx`): night with the
+  brand's violet glow, an accent-text eyebrow, the Archivo title and a
+  muted lead. Never an event's colour: that stays in the hero and the
+  event page's own band. The 404 and the error page sit on the same glow.
 - **App icons:** `src/app/icon.png` (512 px) and `src/app/apple-icon.png`
   (180 px), the badge. The badge's ring runs to the edge, so the manifest's
   maskable icon is a separate file, `public/brand/icon-maskable.png`: the

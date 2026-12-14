@@ -4,6 +4,7 @@ import Link from '@/i18n/link';
 import { formatInTimeZone } from 'date-fns-tz';
 import { BrandMark } from '@/components/brand';
 import { ContactCard } from '@/components/public/help/contact';
+import { PageBand } from '@/components/public/page-band';
 import { overline } from '@/components/public/help/layout';
 import { RelatedPolicies } from '@/components/public/help/policy-page';
 import { siteUrl } from '@/lib/env.public';
@@ -46,17 +47,11 @@ export default async function AboutPage() {
   const withCover = [home.featured, ...home.alsoUpcoming, ...home.past].find((e) => e?.coverUrl);
   return (
     <main id="top" className="help-page flex-1 scroll-mt-24 pb-16">
-      <section className="px-4 pt-8 pb-12 lg:px-16 lg:pt-16">
-        <div className={cn(wrap, 'flex flex-col gap-5')}>
-          <p className={h2Label}>About</p>
-          <h1 className="max-w-220 font-heading text-4xl leading-[1.05] font-bold tracking-tight text-balance lg:text-5xl">
-            Small rooms, real sound.
-          </h1>
-          <p className="max-w-170 text-xl leading-[1.45] text-pretty lg:text-2xl">
-            Ryyvex puts on a handful of live shows a year in Dhaka.
-          </p>
-        </div>
-      </section>
+      <PageBand
+        eyebrow="About"
+        title="Small rooms, real sound."
+        lead="Ryyvex puts on a handful of live shows a year in Dhaka."
+      />
 
       <figure data-testid="about-cover">
         {withCover?.coverUrl ? (
@@ -102,11 +97,11 @@ export default async function AboutPage() {
             {STEPS.map((step, i) => (
               <li
                 key={step.title}
-                className="flex flex-col gap-4 rounded-xl border border-border bg-card p-6"
+                className="reveal flex flex-col gap-4 rounded-2xl border border-border bg-card p-6"
               >
                 <span
                   aria-hidden
-                  className="flex size-10 items-center justify-center rounded-lg bg-surface-raised font-heading text-lg font-bold text-accent-ink"
+                  className="flex size-10 items-center justify-center rounded-lg border border-accent-border bg-accent font-heading text-lg font-bold text-accent-ink"
                 >
                   {i + 1}
                 </span>
@@ -115,7 +110,7 @@ export default async function AboutPage() {
               </li>
             ))}
           </ol>
-          <div className="max-w-220 rounded-xl bg-secondary px-6 py-5">
+          <div className="reveal max-w-220 rounded-2xl border border-border bg-card px-6 py-5">
             <p className="text-base leading-[1.65] text-pretty">
               <strong className="font-semibold">Checked by our team.</strong> Each payment is
               matched against the bKash statement — {settings.verificationPromise} — and only then
@@ -128,7 +123,7 @@ export default async function AboutPage() {
 
       <section
         aria-labelledby="who-runs-it"
-        className="mt-12 border-y border-border bg-secondary px-4 py-12 lg:mt-16 lg:px-16 lg:py-16"
+        className="mt-12 border-y border-border bg-night px-4 py-12 lg:mt-16 lg:px-16 lg:py-16"
       >
         <div
           className={cn(wrap, 'grid gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,280px)_minmax(0,1fr)]')}

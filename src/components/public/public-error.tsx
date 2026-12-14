@@ -33,6 +33,7 @@ export default function PublicError({
   return (
     <ErrorPage
       reference={reference}
+      band
       text={{
         eyebrow: t('eyebrow'),
         title: t('title'),

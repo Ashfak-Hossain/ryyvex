@@ -6,9 +6,6 @@ import { join } from 'node:path';
  * icons. Rendered once at build time (the files are static), with the Noto
  * Sans the ticket PDF already ships, so no font is fetched from the network.
  */
-export const BRAND_DARK = '#1c1a17';
-export const BRAND_LIGHT = '#fbfaf8';
-
 const FONT_DIR = join(process.cwd(), 'src/server/pdf/fonts');
 
 export async function brandFonts() {

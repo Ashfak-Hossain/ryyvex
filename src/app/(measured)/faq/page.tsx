@@ -32,17 +32,20 @@ export default async function FaqPage() {
     items: items.filter((i) => i.topic === t.id),
   }));
   return (
-    <HelpMain>
+    <HelpMain
+      header={
+        <HelpHeader
+          eyebrow="Help & policies"
+          title="Questions people ask"
+          lead={metadata.description}
+        />
+      }
+    >
       {/* ADR-042: the questions and answers as data, for AI assistants and search. */}
       <JsonLd
         data={buildFaqJsonLd(
           items.map((i) => ({ question: i.question, answer: nodeText(i.answer) })),
         )}
-      />
-      <HelpHeader
-        eyebrow="Help & policies"
-        title="Questions people ask"
-        lead={metadata.description}
       />
       <div className="grid items-start pt-6 lg:grid-cols-[240px_minmax(0,680px)] lg:gap-x-16 lg:pt-10">
         {/* data-lenis-prevent: the wheel scrolls this list, not the page (Lenis, ADR-100). */}
@@ -55,7 +58,7 @@ export default async function FaqPage() {
                   <a
                     href={`#${t.id}`}
                     aria-current={i === 0 ? 'true' : 'false'}
-                    className="flex min-h-10 items-center justify-between gap-3 rounded-r-sm border-l-2 border-transparent px-3 py-2 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground aria-current:border-foreground aria-current:font-semibold aria-current:text-foreground"
+                    className="flex min-h-10 items-center justify-between gap-3 rounded-r-sm border-l-2 border-transparent px-3 py-2 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground aria-current:border-primary aria-current:font-semibold aria-current:text-foreground"
                   >
                     <span>{t.label}</span>
                     <span className="font-normal text-muted-foreground tabular">
@@ -102,7 +105,7 @@ export default async function FaqPage() {
                   t.id === 'changes-and-refunds' ? (
                     <Link
                       href="/refund"
-                      className="flex min-h-11 items-center justify-between gap-4 rounded-xl bg-secondary px-5 py-4 text-base text-foreground hover:bg-border"
+                      className="flex min-h-11 items-center justify-between gap-4 rounded-2xl border border-border bg-card px-5 py-4 text-base text-foreground transition-colors hover:border-accent-border"
                     >
                       <span>
                         Refunds, cancelled and postponed events are covered in the refund policy.

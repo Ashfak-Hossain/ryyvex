@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
+import { publicViewport } from '@/lib/brand/site-colors';
 import { PublicShell } from '@/components/public/public-shell';
 import PublicNotFound from '@/components/public/public-not-found';
 import { RootDocument, rootMetadata } from './root-document';
 
 export const metadata: Metadata = { ...rootMetadata, robots: { index: false, follow: false } };
+export const viewport = publicViewport;
 
 /**
  * The 404 for a URL no route matches (a typo, an old link, `/api/nope`).

@@ -519,6 +519,12 @@
     ),
     var(--night);
 }
+/* Unlayered, so Tailwind's print: utilities cannot reach it: drop it here. */
+@media print {
+  .brand-band {
+    background: none;
+  }
+}
 
 /* ADR-100: reveals on scroll are CSS only. Without scroll-driven animations
    the content is simply there, never hidden waiting for a script; the

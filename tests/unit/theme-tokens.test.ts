@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { AA_NON_TEXT, AA_TEXT, contrastRatio } from '@/lib/contrast';
+import manifest from '@/app/manifest';
+import { publicViewport, SITE_GROUND, SITE_NIGHT } from '@/lib/brand/site-colors';
 
 /**
  * ADR-100: the public site's dark tokens. Read from globals.css itself, so a
@@ -237,5 +239,29 @@ describe('the event colour (ADR-100, BRAND.md "Event colours")', () => {
     expect(contrastRatio(shade('ev-text'), tok('night'))).toBeGreaterThanOrEqual(AA_TEXT);
     expect(contrastRatio(shade('ev-ink'), shade('ev-deep'))).toBeGreaterThanOrEqual(AA_TEXT);
     expect(contrastRatio(tok('cta-foreground'), accent())).toBeGreaterThanOrEqual(AA_TEXT);
+  });
+});
+
+describe('the colours outside CSS (V1d)', () => {
+  // The manifest and <meta name="theme-color"> cannot read CSS variables, so
+  // they carry hex copies. These keep the copies equal to the dark set, so a
+  // phone's splash and browser bar never go back to the light site's paper.
+  it('the manifest splash is the ground and its bar the night', () => {
+    expect(SITE_GROUND).toBe(tok('background'));
+    expect(SITE_NIGHT).toBe(tok('night'));
+    expect(manifest()).toMatchObject({ background_color: SITE_GROUND, theme_color: SITE_NIGHT });
+  });
+
+  it('the public roots set the browser bar to the night', () => {
+    expect(publicViewport.themeColor).toBe(tok('night'));
+    // Read as text, not imported: a root layout pulls in fonts and the
+    // session. Deleting the export from any dark root must fail here.
+    for (const root of [
+      'src/app/(measured)/layout.tsx',
+      'src/app/(public)/layout.tsx',
+      'src/app/global-not-found.tsx',
+    ]) {
+      expect(readFileSync(root, 'utf8'), root).toMatch(/export const viewport = publicViewport;/);
+    }
   });
 });

@@ -5,6 +5,7 @@ import { plainDigits, toBanglaDigits } from '@/server/lib/digits';
 import { eventsService } from '@/server/container';
 import { ButtonLink } from '@/components/button-link';
 import { EmptyState } from '@/components/empty-state';
+import { PageBand } from '@/components/public/page-band';
 import { siteUrl } from '@/lib/env.public';
 import { DHAKA_TZ } from '@/lib/time';
 import { formatInTimeZone } from 'date-fns-tz';
@@ -34,30 +35,19 @@ export default async function ArchivePage() {
 
   return (
     <main className="flex flex-1 flex-col">
-      {/* Title band, same family as the hero and the event page */}
-      <section className="relative overflow-hidden bg-night text-foreground">
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_30%,var(--surface-raised)_0%,var(--night)_60%)]"
-        />
-        <div className="relative mx-auto flex w-full max-w-360 flex-col gap-3 px-4 py-10 lg:gap-4 lg:px-16 lg:py-16">
-          <p className="text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase lg:text-xs">
-            {t('eyebrow')}
-          </p>
-          <h1 className="font-heading text-[38px] leading-[1.02] font-extrabold tracking-[-0.025em] lg:text-[56px]">
-            {t('title')}
-          </h1>
-          <p className="max-w-[520px] text-[15px] leading-relaxed text-soft lg:text-[17px]">
-            {events.length > 0
-              ? t('lead', {
-                  count: events.length,
-                  n: plainDigits(events.length, locale),
-                  since: locale === 'bn' && since ? toBanglaDigits(since) : (since ?? ''),
-                })
-              : t('leadEmpty')}
-          </p>
-        </div>
-      </section>
+      <PageBand
+        eyebrow={t('eyebrow')}
+        title={t('title')}
+        lead={
+          events.length > 0
+            ? t('lead', {
+                count: events.length,
+                n: plainDigits(events.length, locale),
+                since: locale === 'bn' && since ? toBanglaDigits(since) : (since ?? ''),
+              })
+            : t('leadEmpty')
+        }
+      />
 
       <div className="mx-auto w-full max-w-360 px-4 py-8 lg:px-16 lg:py-16">
         {events.length > 0 ? (
