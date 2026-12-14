@@ -60,12 +60,15 @@ export default async function ContactPage() {
     },
   ];
   return (
-    <HelpMain>
-      <HelpHeader
-        eyebrow="Contact"
-        title="Message the organizer"
-        lead={`${settings.organizerName} runs everything and ${REPLY_PROMISE}.`}
-      />
+    <HelpMain
+      header={
+        <HelpHeader
+          eyebrow="Contact"
+          title="Message the organizer"
+          lead={`${settings.organizerName} runs everything and ${REPLY_PROMISE}.`}
+        />
+      }
+    >
       <section aria-labelledby="ways" className="flex flex-col gap-4 pt-10">
         <h2 id="ways" className={h2}>
           Ways to reach us
@@ -78,7 +81,7 @@ export default async function ContactPage() {
           <h2 id="check-first" className={h2}>
             Check these first
           </h2>
-          <ul className="divide-y divide-border rounded-xl border border-border bg-card [&_a]:text-accent-ink [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:text-foreground">
+          <ul className="reveal divide-y divide-border rounded-2xl border border-border bg-card [&_a]:text-accent-ink [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:text-foreground">
             {checkFirst.map((c) => (
               <li key={c.q} className="flex flex-col gap-1 px-5 py-4">
                 <span className="text-base font-semibold">{c.q}</span>
@@ -92,7 +95,7 @@ export default async function ContactPage() {
           <h2 id="include" className={h2}>
             What to include
           </h2>
-          <div className="flex flex-col divide-y divide-border rounded-xl border border-border bg-card">
+          <div className="reveal flex flex-col divide-y divide-border rounded-2xl border border-border bg-card">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-4">
               <span className="text-base leading-normal">Your order reference</span>
               <span className="flex items-center gap-2 text-sm text-muted-foreground">

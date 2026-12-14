@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { cn } from '@/lib/utils';
 
 /**
  * A8 "something broke". Reassures about money and tickets first, then
@@ -29,15 +30,18 @@ export function ErrorPage({
   actions,
   copy,
   text = ENGLISH,
+  band = false,
 }: {
   reference: string;
   actions: ReactNode;
   copy?: string;
   /** ADR-061: the public boundary passes the page's language. */
   text?: ErrorPageText;
+  /** V1d (ADR-100): the public site sets the page on its night band; the admin stays plain. */
+  band?: boolean;
 }) {
-  return (
-    <main className="mx-auto flex w-full max-w-160 flex-1 flex-col items-center justify-center gap-4 px-4 py-24 text-center">
+  const body = (
+    <div className="mx-auto flex w-full max-w-160 flex-1 flex-col items-center justify-center gap-4 px-4 py-24 text-center">
       <p className="font-mono text-xs tracking-[0.14em] text-muted-foreground uppercase">
         {text.eyebrow}
       </p>
@@ -58,8 +62,9 @@ export function ErrorPage({
         <dd className="text-sm text-muted-foreground">{text.quote}</dd>
       </dl>
       <div className="mt-2 flex flex-wrap justify-center gap-2">{actions}</div>
-    </main>
+    </div>
   );
+  return <main className={cn('flex flex-1 flex-col', band && 'brand-band')}>{body}</main>;
 }
 
 /**

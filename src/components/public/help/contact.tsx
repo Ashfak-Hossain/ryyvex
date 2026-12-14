@@ -84,7 +84,7 @@ export function ContactCard({
   return (
     <aside
       aria-label="Contact the organizer"
-      className="flex max-w-170 break-inside-avoid flex-col gap-4 rounded-xl border border-border bg-card p-6 shadow-sm print:border-black"
+      className="reveal flex max-w-170 break-inside-avoid flex-col gap-4 rounded-2xl border border-border bg-card p-6 shadow-sm print:border-black"
     >
       <div className="flex flex-col gap-1">
         <h2 className="font-heading text-xl leading-[1.3] font-semibold">{title}</h2>
@@ -128,7 +128,7 @@ export function ContactChannels({ settings }: { settings: ContactSettings }) {
       {list.map((c) => (
         <div
           key={c.label}
-          className="flex flex-col gap-3 rounded-xl border border-border bg-card p-6 shadow-sm"
+          className="reveal flex flex-col gap-3 rounded-2xl border border-border bg-card p-6 shadow-sm"
         >
           <p className={cn(overline, 'text-muted-foreground')}>{c.label}</p>
           <p

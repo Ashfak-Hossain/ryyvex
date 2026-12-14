@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { PublicShell, publicMetadata } from '@/components/public/public-shell';
+import { publicViewport } from '@/lib/brand/site-colors';
 import { WebAnalytics } from '@/components/public/web-analytics';
 import { RootDocument, rootMetadata } from '../root-document';
+
+export const viewport = publicViewport;
 
 export async function generateMetadata(): Promise<Metadata> {
   return { ...rootMetadata, ...(await publicMetadata()) };

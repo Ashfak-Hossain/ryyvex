@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { APP_ICONS } from '@/lib/brand/marks';
-import { BRAND_DARK, BRAND_LIGHT } from '@/lib/brand/og';
+import { SITE_GROUND, SITE_NIGHT } from '@/lib/brand/site-colors';
 import { HOME_TAGLINE, SITE_NAME } from '@/lib/seo';
 
 // ADR-042: name, colours and icon for "Add to Home Screen" and browsers. Not
@@ -13,8 +13,9 @@ export default function manifest(): MetadataRoute.Manifest {
     description: HOME_TAGLINE,
     start_url: '/',
     display: 'browser',
-    background_color: BRAND_LIGHT,
-    theme_color: BRAND_DARK,
+    // ADR-100: the splash and the bar are the dark site's, not a white flash.
+    background_color: SITE_GROUND,
+    theme_color: SITE_NIGHT,
     icons: [
       { src: any.url, sizes: `${any.size}x${any.size}`, type: 'image/png', purpose: 'any' },
       // ADR-097: the badge's ring runs to the edge, so launchers that crop

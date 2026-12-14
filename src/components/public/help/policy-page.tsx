@@ -27,20 +27,25 @@ export function PolicyPage({
   const page = HELP_PAGES[doc.key];
   const toc = doc.sections.map((s, i) => ({ id: s.id, n: i + 1, title: s.title }));
   return (
-    <HelpMain>
-      <p className="mb-6 hidden border-b border-black pb-2 text-xs print:block">
-        Ryyvex · {host}
-        {page.path}
-      </p>
-      <PolicySwitcher current={doc.key} />
-      <HelpHeader
-        eyebrow="Help & policies"
-        title={page.title}
-        lead={page.description}
-        lastUpdated={lastUpdated}
-        className="lg:pt-6"
-      />
-
+    <HelpMain
+      header={
+        <HelpHeader
+          eyebrow="Help & policies"
+          title={page.title}
+          lead={page.description}
+          lastUpdated={lastUpdated}
+          top={
+            <>
+              <p className="mb-2 hidden border-b border-black pb-2 text-xs print:block">
+                Ryyvex · {host}
+                {page.path}
+              </p>
+              <PolicySwitcher current={doc.key} />
+            </>
+          }
+        />
+      }
+    >
       <div className="grid items-start pt-6 lg:grid-cols-[240px_minmax(0,680px)] lg:gap-x-16 lg:pt-10 print:block">
         {/* data-lenis-prevent: the wheel scrolls this list, not the page (Lenis, ADR-100). */}
         <aside data-lenis-prevent className={cn(tocAside, 'print:hidden')}>
@@ -52,7 +57,7 @@ export function PolicyPage({
                   <a
                     href={`#${t.id}`}
                     aria-current={i === 0 ? 'true' : 'false'}
-                    className="flex min-h-10 items-start gap-3 rounded-r-sm border-l-2 border-transparent px-3 py-2.5 text-sm leading-[1.45] text-muted-foreground hover:bg-secondary hover:text-foreground aria-current:border-foreground aria-current:font-semibold aria-current:text-foreground"
+                    className="flex min-h-10 items-start gap-3 rounded-r-sm border-l-2 border-transparent px-3 py-2.5 text-sm leading-[1.45] text-muted-foreground hover:bg-secondary hover:text-foreground aria-current:border-primary aria-current:font-semibold aria-current:text-foreground"
                   >
                     <span className="w-4 shrink-0 font-normal text-muted-foreground tabular">
                       {t.n}
@@ -77,8 +82,8 @@ export function PolicyPage({
         <article className="flex min-w-0 flex-col gap-8">
           <ShortVersion items={doc.shortVersion} />
 
-          <details className="group rounded-xl border border-border bg-card lg:hidden print:hidden">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 group-open:rounded-b-none [&::-webkit-details-marker]:hidden">
+          <details className="group rounded-2xl border border-border bg-card lg:hidden print:hidden">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 group-open:rounded-b-none [&::-webkit-details-marker]:hidden">
               <span className="flex items-baseline gap-2">
                 <span className="text-base font-semibold">On this page</span>
                 <span className="text-sm text-muted-foreground tabular">{toc.length} sections</span>
@@ -148,14 +153,14 @@ export function PolicyPage({
 /** K2 — Terms · Privacy · Refunds, the current one raised; full width on phones. */
 export function PolicySwitcher({ current }: { current: PolicyKey }) {
   return (
-    <nav aria-label="Policies" className="pt-6 lg:pt-12 print:hidden">
-      <div className="flex w-full gap-1 rounded-lg border border-border bg-secondary p-1 lg:inline-flex lg:w-auto">
+    <nav aria-label="Policies" className="pb-3 lg:pb-4 print:hidden">
+      <div className="flex w-full gap-1 rounded-lg border border-border bg-secondary p-1 lg:w-fit">
         {POLICY_KEYS.map((k) => (
           <Link
             key={k}
             href={HELP_PAGES[k].path}
             aria-current={k === current ? 'page' : undefined}
-            className="flex min-h-11 flex-1 items-center justify-center rounded-sm border border-transparent px-4 text-sm font-medium whitespace-nowrap text-muted-foreground hover:text-foreground aria-[current=page]:border-border-strong aria-[current=page]:bg-card aria-[current=page]:font-semibold aria-[current=page]:text-foreground aria-[current=page]:shadow-sm"
+            className="flex min-h-11 flex-1 items-center justify-center rounded-sm border border-transparent px-4 text-sm font-medium whitespace-nowrap text-muted-foreground hover:text-foreground aria-[current=page]:border-accent-border aria-[current=page]:bg-card aria-[current=page]:font-semibold aria-[current=page]:text-foreground aria-[current=page]:shadow-sm"
           >
             {HELP_PAGES[k].tab}
           </Link>
@@ -170,7 +175,7 @@ export function ShortVersion({ items }: { items: React.ReactNode[] }) {
   return (
     <section
       aria-labelledby="short-version"
-      className="flex break-inside-avoid flex-col gap-4 rounded-xl border border-border bg-card p-6 shadow-sm print:border-black print:shadow-none"
+      className="reveal flex break-inside-avoid flex-col gap-4 rounded-2xl border border-border bg-card p-6 shadow-sm print:border-black print:shadow-none"
     >
       <h2 id="short-version" className={cn(overline, 'text-accent-ink')}>
         The short version
@@ -221,7 +226,7 @@ export function RelatedPolicies({
             <Link
               key={k}
               href={HELP_PAGES[k].path}
-              className="flex flex-col gap-2 rounded-xl border border-border bg-card p-5 text-foreground hover:border-border-strong hover:shadow-md"
+              className="reveal flex flex-col gap-2 rounded-2xl border border-border bg-card p-5 text-foreground transition-colors hover:border-accent-border hover:bg-surface-raised/40"
             >
               <span className="font-heading text-lg leading-[1.3] font-semibold">
                 {HELP_PAGES[k].title}

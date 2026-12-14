@@ -5,6 +5,7 @@ import { groupDigits } from '@/server/lib/digits';
 import { eventsService } from '@/server/container';
 import { REGISTRATION_OPENS_DAYS_BEFORE } from '@/server/lib/registration-window';
 import { ButtonLink } from '@/components/button-link';
+import { PageBand } from '@/components/public/page-band';
 import { EmptyState } from '@/components/empty-state';
 import { EventCard } from '@/components/public/event-card';
 import { siteUrl } from '@/lib/env.public';
@@ -41,20 +42,7 @@ export default async function UpcomingEventsPage() {
 
   return (
     <main className="flex flex-1 flex-col">
-      {/* Title band: night with the brand's violet glow (no event, so no event colour). */}
-      <section className="brand-band text-foreground">
-        <div className="mx-auto flex w-full max-w-360 flex-col gap-3 px-4 py-10 lg:gap-4 lg:px-16 lg:py-16">
-          <p className="text-[13px] font-semibold tracking-[0.14em] text-accent-ink uppercase">
-            {t('eyebrow')}
-          </p>
-          <h1 className="hero-rise font-heading text-[40px] leading-[1.02] font-extrabold tracking-[-0.025em] lg:text-[60px]">
-            {t('title')}
-          </h1>
-          <p className="max-w-130 text-[15px] leading-relaxed text-soft lg:text-[17px]">
-            {t('lead')}
-          </p>
-        </div>
-      </section>
+      <PageBand eyebrow={t('eyebrow')} title={t('title')} lead={t('lead')} />
 
       <div className="mx-auto w-full max-w-360 px-4 py-8 lg:px-16 lg:py-16">
         {events.length > 0 ? (
