@@ -509,6 +509,45 @@
   bottom: -8px;
 }
 
+/* The ticket page's tear line (tickets/[code]/page.tsx, V1d-2): a dashed
+   rule across the stub with a notch at each edge. The notches are whole
+   circles of the page ground centred on the card's 1px edge. The card is
+   not clipped (the CANCELLED ribbon clips itself), so they read as cuts only
+   while the ticket sits on plain var(--background): on a glow or a tint
+   they would show as discs. Brand border only: an event's colour never
+   reaches the ticket (ADR-100). */
+.admit-tear {
+  position: relative;
+  border-top: 2px dashed var(--border-strong);
+}
+.admit-tear::before,
+.admit-tear::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--background);
+  /* No ring: a cut, not a circle. Centred on the card's 1px edge (the tear
+     spans the padding box, so -9px less one more), it covers the card's
+     border there, so the edge turns into the notch instead of running past
+     it, and a cancelled card's lighter border can't mismatch a ring. */
+  border: 0;
+}
+.admit-tear::before {
+  left: -10px;
+}
+.admit-tear::after {
+  right: -10px;
+}
+@media print {
+  .admit-tear::before,
+  .admit-tear::after {
+    display: none;
+  }
+}
+
 /* The /events title band: the brand's violet glow (no event, no event colour). */
 .brand-band {
   background:

@@ -105,6 +105,8 @@ test.describe('registration (A3 → A4)', () => {
     await expect(summary).toContainText('Enter a complete email address.');
     await expect(summary).toContainText('A bKash number is 10 digits after +880.');
     await expect(summary).toContainText('Accept the terms to continue.');
+    // Focus lands on the summary (A3), through Notice's ref and tabIndex.
+    await expect(summary).toBeFocused();
     // Nothing cleared.
     await expect(page.getByLabel('Full name')).toHaveValue('Nusrat Jahan');
     await expect(page.getByLabel('Email address')).toHaveValue('nusrat.jahan@');
@@ -206,9 +208,9 @@ test.describe('registration (A3 → A4)', () => {
     await page.getByLabel(/transaction id \(trxid\)/i).fill(edited);
     await page.getByLabel('Number you sent from').fill('1712345678');
     await page.getByRole('button', { name: /i have sent the money/i }).click();
-    await expect(page.getByRole('alert').first()).toContainText(
-      /transaction id has already been used/i,
-    );
+    const banner = page.getByRole('alert').first();
+    await expect(banner).toContainText(/transaction id has already been used/i);
+    await expect(banner).toBeFocused();
     await expect(page.getByText('Awaiting payment')).toBeVisible();
     await expect(page.getByLabel(/transaction id \(trxid\)/i)).toHaveValue(edited);
   });

@@ -159,6 +159,18 @@ so it sits under the art instead and the stage stays in view.
   brand's violet glow, an accent-text eyebrow, the Archivo title and a
   muted lead. Never an event's colour: that stays in the hero and the
   event page's own band. The 404 and the error page sit on the same glow.
+  The buyer's pages (register, order, find my order, sign-in, My orders)
+  use it too, at the `form` width that lines up with their 640 px column.
+- **Status messages:** every callout in the buyer flow is a `Notice`
+  (`src/components/public/notice.tsx`): a tone (info, success, warning,
+  danger or neutral) in the status colours, with a bar on its leading edge.
+  Phase notices, "You're in", a rejection reason and a form's error banner
+  all use it. Never the accent: a message must not look like a button.
+- **The ticket page** is a stub: the event and the attendee above a dashed
+  tear line with a notch cut into each edge (the page ground, no ring), the
+  QR below. The QR stays black on white, whatever the theme, so every
+  scanner reads it. The stub takes the
+  brand's border, never the event's colour.
 - **App icons:** `src/app/icon.png` (512 px) and `src/app/apple-icon.png`
   (180 px), the badge. The badge's ring runs to the edge, so the manifest's
   maskable icon is a separate file, `public/brand/icon-maskable.png`: the
@@ -203,7 +215,9 @@ and that nothing on the maskable icon falls outside its safe circle.
   ground use `screen`, not a cut-out.
 - Set "RYYVEX" in live text in place of the logo.
 - Use marigold, or any colour outside the tables above.
-- Let an event's colour reach a button, a link or the focus ring.
+- Let an event's colour reach a button, a link, the focus ring, a
+  `Notice` or the ticket page.
+- Put the ticket's QR on anything but white.
 - Add an event colour by hand: add a swatch, with its four shades, and let
   the test check it.
 - Ship an animation without its reduced-motion still.

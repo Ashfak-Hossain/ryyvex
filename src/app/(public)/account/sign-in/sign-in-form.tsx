@@ -3,6 +3,7 @@
 import { useActionState } from 'react';
 import { Button } from '@/components/button';
 import { FieldHint } from '@/components/form-field';
+import { Notice } from '@/components/public/notice';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { TurnstileWidget } from '@/components/turnstile-widget';
@@ -20,37 +21,34 @@ export function SignInForm({
 
   if (state.sentTo) {
     return (
-      <div
-        className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5"
-        role="status"
-      >
-        <p className="text-lg font-semibold">Check your inbox</p>
-        <p className="text-[15px] leading-relaxed text-soft">
+      <Notice tone="success" role="status" title="Check your inbox">
+        <p>
           If <strong>{state.sentTo}</strong> has placed an order with us, a sign-in link is on its
           way. It works once and expires in 15 minutes. Nothing arrived? Check spam, or try again.
         </p>
         {state.exposedLink ? (
           <a
             href={state.exposedLink}
-            className="text-sm underline"
+            className="mt-2 inline-block underline underline-offset-2"
             data-testid="exposed-magic-link"
           >
             Open the sign-in link (development only)
           </a>
         ) : null}
-      </div>
+      </Notice>
     );
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-5" noValidate>
+    <form
+      action={formAction}
+      className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 lg:p-6"
+      noValidate
+    >
       {state.error ? (
-        <p
-          role="alert"
-          className="rounded-xl border border-l-4 border-destructive/30 border-l-destructive bg-destructive-tint px-4 py-3 text-sm leading-relaxed"
-        >
+        <Notice tone="danger" role="alert">
           {state.error}
-        </p>
+        </Notice>
       ) : null}
       <div className="flex flex-col gap-2">
         <Label htmlFor="email">Email address</Label>
