@@ -9,9 +9,13 @@ import {
   useRef,
   useState,
 } from 'react';
-import { sponsorLevel, sponsorTileTone } from '@/db/schema';
+import { sponsorLevel, sponsorScope, sponsorTileTone } from '@/db/schema';
 import { inspectLogo } from '@/server/lib/sponsor-logo';
-import type { SponsorLevel, SponsorTileTone } from '@/server/repositories/sponsors.repository';
+import type {
+  SponsorLevel,
+  SponsorScope,
+  SponsorTileTone,
+} from '@/server/repositories/sponsors.repository';
 import { Button } from '@/components/button';
 import { ButtonLink } from '@/components/button-link';
 import { FieldHint, FormAlert } from '@/components/form-field';
@@ -19,7 +23,11 @@ import { SegmentedControl } from '@/components/segmented-control';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { SPONSOR_LEVEL_LABELS, SPONSOR_TILE_LABELS } from '@/lib/sponsor-levels';
+import {
+  SPONSOR_LEVEL_LABELS,
+  SPONSOR_SCOPE_LABELS,
+  SPONSOR_TILE_LABELS,
+} from '@/lib/sponsor-levels';
 import { cn } from '@/lib/utils';
 import {
   LOGO_FILE_ERRORS,
@@ -36,6 +44,7 @@ export interface SponsorFormInitial {
   websiteUrl: string;
   level: SponsorLevel;
   tileTone: SponsorTileTone;
+  scope: SponsorScope;
   active: boolean;
   /** The sponsor's place in its level; '' for a new sponsor (the form picks the end). */
   position: string;
@@ -53,6 +62,10 @@ interface Props {
 }
 
 const LEVEL_OPTIONS = sponsorLevel.enumValues.map((l) => [l, SPONSOR_LEVEL_LABELS[l]] as const);
+// ADR-101: the presenting level is the site's headline slot, so an
+// event-only sponsor is offered Partner and Supporter only.
+const EVENT_LEVEL_OPTIONS = LEVEL_OPTIONS.filter(([l]) => l !== 'presenting');
+const SCOPE_OPTIONS = sponsorScope.enumValues.map((v) => [v, SPONSOR_SCOPE_LABELS[v]] as const);
 const TONE_OPTIONS = sponsorTileTone.enumValues.map((t) => [t, SPONSOR_TILE_LABELS[t]] as const);
 
 // Fields that show their own error; anything else goes in the banner, so no
@@ -61,6 +74,7 @@ const INLINE = new Set<SponsorFormField | undefined>([
   'name',
   'websiteUrl',
   'level',
+  'scope',
   'position',
   'logo',
 ]);
@@ -77,6 +91,10 @@ export function SponsorForm({ action, initial, sponsor, presenting, levelCounts 
   const [state, dispatch, pending] = useActionState(action, {});
   const [level, setLevel] = useState<SponsorLevel>(initial.level);
   const [tone, setTone] = useState<SponsorTileTone>(initial.tileTone);
+  const [scope, setScope] = useState<SponsorScope>(initial.scope);
+  // Set when choosing "Its events only" moved the level off Presenting, so
+  // the form says why the level changed under the admin's hand.
+  const [levelMoved, setLevelMoved] = useState(false);
   const [active, setActive] = useState(initial.active);
   const [position, setPosition] = useState(() => initial.position || endOf(initial.level));
   const [positionTouched, setPositionTouched] = useState(false);
@@ -105,7 +123,16 @@ export function SponsorForm({ action, initial, sponsor, presenting, levelCounts 
 
   function pickLevel(next: SponsorLevel) {
     setLevel(next);
+    setLevelMoved(false);
     if (!positionTouched) setPosition(endOf(next));
+  }
+
+  function pickScope(next: SponsorScope) {
+    setScope(next);
+    if (next === 'event' && level === 'presenting') {
+      pickLevel('partner');
+      setLevelMoved(true);
+    }
   }
 
   async function pickFile(input: HTMLInputElement) {
@@ -202,18 +229,45 @@ export function SponsorForm({ action, initial, sponsor, presenting, levelCounts 
           )}
         </div>
 
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 text-sm font-medium">Shown on</legend>
+          <SegmentedControl
+            name="scope"
+            value={scope}
+            options={SCOPE_OPTIONS}
+            onChange={pickScope}
+            describedBy={err('scope') ? 'sponsor-scope-error' : 'sponsor-scope-hint'}
+            invalid={Boolean(err('scope'))}
+          />
+          {err('scope') ? (
+            <InlineError id="sponsor-scope-error">{err('scope')}</InlineError>
+          ) : (
+            <Hint id="sponsor-scope-hint">
+              {scope === 'site'
+                ? 'On the home page’s “Supported by” and in the footer of every page.'
+                : 'Only on the events you add it to, in their Sponsors card. Never in the footer.'}
+            </Hint>
+          )}
+        </fieldset>
+
         <fieldset className="flex flex-col">
           <legend className="mb-2 text-sm font-medium">Level</legend>
           <SegmentedControl
             name="level"
             value={level}
-            options={LEVEL_OPTIONS}
+            options={scope === 'event' ? EVENT_LEVEL_OPTIONS : LEVEL_OPTIONS}
             onChange={pickLevel}
             describedBy={err('level') ? 'sponsor-level-error' : undefined}
             invalid={Boolean(err('level'))}
           />
           {/* Always in the page, so the warning is read out when it appears. */}
           <div aria-live="polite" className="not-empty:mt-2">
+            {levelMoved ? (
+              <p className="text-sm leading-snug text-muted-foreground" data-testid="level-moved">
+                Presenting partner is for sponsors on the whole site, so this one is a Partner now.
+                It can still present an event: pick it there.
+              </p>
+            ) : null}
             {demotes ? (
               <p
                 className="rounded-lg border border-accent-border bg-accent px-3.5 py-2.5 text-sm leading-normal text-[#5c4514]"

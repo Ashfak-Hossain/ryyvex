@@ -465,3 +465,15 @@ export class SponsorPresentingConflictError extends DomainError {
     super('Another sponsor is already the presenting partner');
   }
 }
+
+/**
+ * ADR-101: an event-only sponsor can't be at the presenting level (the
+ * site's headline slot). The service refuses it before any upload; the
+ * CHECK `sponsors_event_scope_not_presenting` is mapped here too, as the
+ * backstop for a writer that skipped the service.
+ */
+export class SponsorScopeLevelError extends DomainError {
+  constructor() {
+    super('An event-only sponsor cannot be the presenting partner');
+  }
+}

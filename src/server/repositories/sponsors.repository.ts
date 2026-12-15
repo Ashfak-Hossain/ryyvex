@@ -1,9 +1,9 @@
 import { and, asc, eq, ne, sql } from 'drizzle-orm';
 import { db } from '@/db/client';
 import type { DbExecutor } from '@/db/executor';
-import { sponsors } from '@/db/schema';
-import { SponsorPresentingConflictError } from '@/server/lib/errors';
-import { isUniqueViolation } from '@/server/lib/pg-errors';
+import { eventSponsors, sponsors } from '@/db/schema';
+import { SponsorPresentingConflictError, SponsorScopeLevelError } from '@/server/lib/errors';
+import { isCheckViolation, isUniqueViolation } from '@/server/lib/pg-errors';
 
 /**
  * The only module that touches Drizzle for `sponsors` (B15). Positions are
@@ -14,6 +14,7 @@ import { isUniqueViolation } from '@/server/lib/pg-errors';
 export type SponsorRecord = typeof sponsors.$inferSelect;
 export type SponsorLevel = SponsorRecord['level'];
 export type SponsorTileTone = SponsorRecord['tileTone'];
+export type SponsorScope = SponsorRecord['scope'];
 
 export interface NewSponsor {
   id: string;
@@ -24,6 +25,7 @@ export interface NewSponsor {
   logoWidth: number;
   logoHeight: number;
   tileTone: SponsorTileTone;
+  scope: SponsorScope;
   active: boolean;
   position: number;
   createdAt: Date;
@@ -43,13 +45,17 @@ export interface SponsorsRepository {
   findById(id: string, tx?: DbExecutor): Promise<SponsorRecord | null>;
   /** Every sponsor in display order: level, position, created_at, id. */
   listAll(): Promise<SponsorRecord[]>;
-  /** Active sponsors only, same order. */
-  listActive(): Promise<SponsorRecord[]>;
+  /** Active sponsors only, same order; with `scope`, only that scope's (ADR-101). */
+  listActive(scope?: SponsorScope): Promise<SponsorRecord[]>;
+  /** The active sponsors linked to an event (`event_sponsors`), in display order. */
+  listActiveForEvent(eventId: string): Promise<SponsorRecord[]>;
+  /** Every sponsor id linked to an event, hidden ones too: the admin form's ticks. */
+  listIdsForEvent(eventId: string): Promise<string[]>;
   /** One level's ids in display order. */
   listIdsByLevel(level: SponsorLevel, tx: DbExecutor): Promise<string[]>;
-  /** @throws SponsorPresentingConflictError */
+  /** @throws SponsorPresentingConflictError, SponsorScopeLevelError */
   insert(values: NewSponsor, tx: DbExecutor): Promise<SponsorRecord>;
-  /** Null when no row has this id. @throws SponsorPresentingConflictError */
+  /** Null when no row has this id. @throws SponsorPresentingConflictError, SponsorScopeLevelError */
   update(id: string, patch: SponsorPatch, tx: DbExecutor): Promise<SponsorRecord | null>;
   /** The deleted row, or null when there was none. */
   delete(id: string, tx: DbExecutor): Promise<SponsorRecord | null>;
@@ -65,6 +71,8 @@ export interface SponsorsRepository {
 
 // Constraint names as generated in drizzle/0020_*.sql.
 const ONE_PRESENTING = 'sponsors_one_presenting';
+// drizzle/0029_event_sponsors.sql (ADR-101).
+const EVENT_SCOPE_NOT_PRESENTING = 'sponsors_event_scope_not_presenting';
 
 // pg_advisory_xact_lock key for sponsor writes. Any fixed bigint works as
 // long as nothing else in the app uses it; this one is "SPON" in ASCII.
@@ -80,6 +88,7 @@ const DISPLAY_ORDER = [
 
 function rethrowPresenting(err: unknown): never {
   if (isUniqueViolation(err, ONE_PRESENTING)) throw new SponsorPresentingConflictError();
+  if (isCheckViolation(err, EVENT_SCOPE_NOT_PRESENTING)) throw new SponsorScopeLevelError();
   throw err;
 }
 
@@ -100,12 +109,32 @@ export const sponsorsRepository: SponsorsRepository = {
       .orderBy(...DISPLAY_ORDER);
   },
 
-  listActive() {
+  listActive(scope) {
     return db
       .select()
       .from(sponsors)
-      .where(eq(sponsors.active, true))
+      .where(
+        and(eq(sponsors.active, true), scope === undefined ? undefined : eq(sponsors.scope, scope)),
+      )
       .orderBy(...DISPLAY_ORDER);
+  },
+
+  async listActiveForEvent(eventId) {
+    const rows = await db
+      .select({ sponsor: sponsors })
+      .from(eventSponsors)
+      .innerJoin(sponsors, eq(sponsors.id, eventSponsors.sponsorId))
+      .where(and(eq(eventSponsors.eventId, eventId), eq(sponsors.active, true)))
+      .orderBy(...DISPLAY_ORDER);
+    return rows.map((r) => r.sponsor);
+  },
+
+  async listIdsForEvent(eventId) {
+    const rows = await db
+      .select({ id: eventSponsors.sponsorId })
+      .from(eventSponsors)
+      .where(eq(eventSponsors.eventId, eventId));
+    return rows.map((r) => r.id);
   },
 
   async listIdsByLevel(level, tx) {

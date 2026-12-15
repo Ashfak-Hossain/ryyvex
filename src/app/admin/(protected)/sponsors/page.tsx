@@ -63,7 +63,7 @@ export default async function SponsorsPage({ searchParams }: Props) {
         {groups.length === 0 ? (
           <EmptyState
             title="No sponsors yet"
-            description="Sponsors you add here appear in a “Supported by” section on the home page and in the footer. The section stays hidden until at least one sponsor is active."
+            description="Sponsors shown on the whole site appear in a “Supported by” section on the home page and in the footer. The section stays hidden until at least one is active. A sponsor shown on its events only appears on the events you add it to."
             action={addButton}
           />
         ) : (
@@ -124,6 +124,12 @@ function SponsorRow({ sponsor: s, count }: { sponsor: AdminSponsor; count: numbe
         >
           {s.name}
         </span>
+        {s.scope === 'event' ? (
+          // ADR-101: not in the footer or "Supported by"; only where an event links it.
+          <span className="text-[13px] text-muted-foreground" data-testid="sponsor-scope">
+            Events only · not in the footer
+          </span>
+        ) : null}
         <span className="truncate font-mono text-[13px] text-muted-foreground">
           {s.websiteUrl ?? 'No website'}
         </span>

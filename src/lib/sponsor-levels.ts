@@ -1,4 +1,8 @@
-import type { SponsorLevel, SponsorTileTone } from '@/server/repositories/sponsors.repository';
+import type {
+  SponsorLevel,
+  SponsorScope,
+  SponsorTileTone,
+} from '@/server/repositories/sponsors.repository';
 
 /**
  * Sponsor level and tile words (Canvas 6 / B15). One sponsor is "a
@@ -21,4 +25,10 @@ export const SPONSOR_GROUP_LABELS: Record<SponsorLevel, string> = {
 export const SPONSOR_TILE_LABELS: Record<SponsorTileTone, string> = {
   light: 'Light',
   dark: 'Dark',
+};
+
+/** ADR-101: where a sponsor is shown. */
+export const SPONSOR_SCOPE_LABELS: Record<SponsorScope, string> = {
+  site: 'Whole site',
+  event: 'Its events only',
 };

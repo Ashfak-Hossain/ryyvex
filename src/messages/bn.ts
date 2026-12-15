@@ -252,6 +252,10 @@ const bn = {
     presentingPartner: 'প্রধান পৃষ্ঠপোষক',
     presentedBy: 'পরিবেশনায়',
     newTab: ' (নতুন ট্যাবে খুলবে)',
+    // ADR-101: the event page's Sponsors card. Draft Bangla: owner to check.
+    eventCard: 'স্পনসর',
+    partners: 'অংশীদার',
+    supporters: 'সহযোগী',
   },
   errors: {
     notFoundTitle: 'পেজটা এখানে নেই',

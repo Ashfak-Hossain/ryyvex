@@ -204,6 +204,13 @@
       "when": 1797130095772,
       "tag": "0028_listed_events",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797318781339,
+      "tag": "0029_event_sponsors",
+      "breakpoints": true
     }
   ]
 }

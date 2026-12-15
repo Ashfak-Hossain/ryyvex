@@ -22,6 +22,7 @@ export default async function NewSponsorPage() {
           websiteUrl: '',
           level: 'supporter',
           tileTone: 'light',
+          scope: 'site',
           active: true,
           position: '',
         }}

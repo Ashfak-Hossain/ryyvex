@@ -258,6 +258,10 @@ const en = {
     presentingPartner: 'Presenting partner',
     presentedBy: 'Presented by',
     newTab: ' (opens in a new tab)',
+    // ADR-101: the event page's Sponsors card.
+    eventCard: 'Sponsors',
+    partners: 'Partners',
+    supporters: 'Supporters',
   },
   errors: {
     notFoundTitle: "That page isn't here",

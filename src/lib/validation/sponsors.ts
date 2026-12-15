@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { sponsorLevel, sponsorTileTone } from '@/db/schema';
+import { sponsorLevel, sponsorScope, sponsorTileTone } from '@/db/schema';
 import {
   SPONSOR_LOGO_MAX_BYTES,
   SPONSOR_LOGO_TYPES,
@@ -28,32 +28,45 @@ const position = z
   .min(1, { error: `The display order is 1 to ${SPONSOR_POSITION_MAX}.` })
   .max(SPONSOR_POSITION_MAX, { error: `The display order is 1 to ${SPONSOR_POSITION_MAX}.` });
 
-export const sponsorFormSchema = z.object({
-  name: z
-    .string({ error: 'Enter the sponsor’s name. It is read out by screen readers.' })
-    .trim()
-    .min(1, { error: 'Enter the sponsor’s name. It is read out by screen readers.' })
-    .max(SPONSOR_NAME_MAX, { error: `Keep the name to ${SPONSOR_NAME_MAX} characters.` }),
-  websiteUrl: blankToNull(
-    z
-      .string()
+/** ADR-101: the presenting level is the site's headline slot; an event-only sponsor can't hold it. */
+export const EVENT_SCOPE_PRESENTING_ERROR =
+  'A sponsor shown on its events only can’t be the presenting partner. Choose Partner or Supporter, or show it on the whole site.';
+
+export const sponsorFormSchema = z
+  .object({
+    name: z
+      .string({ error: 'Enter the sponsor’s name. It is read out by screen readers.' })
       .trim()
-      .max(SPONSOR_WEBSITE_MAX, { error: 'That link is too long.' })
-      .pipe(
-        z.url({ protocol: /^https$/, error: 'Enter the full https:// link to their website.' }),
-      ),
-  ),
-  level: z.enum(sponsorLevel.enumValues, {
-    error: 'Choose Presenting partner, Partner or Supporter.',
-  }),
-  tileTone: z.enum(sponsorTileTone.enumValues, { error: 'Choose a Light or Dark tile.' }),
-  active: z.boolean().default(false),
-  // A blank field means "where it is now" (or the end, for a new sponsor).
-  position: z.preprocess(
-    (v) => (typeof v === 'string' ? (v.trim() === '' ? undefined : Number(v.trim())) : v),
-    position.optional(),
-  ),
-});
+      .min(1, { error: 'Enter the sponsor’s name. It is read out by screen readers.' })
+      .max(SPONSOR_NAME_MAX, { error: `Keep the name to ${SPONSOR_NAME_MAX} characters.` }),
+    websiteUrl: blankToNull(
+      z
+        .string()
+        .trim()
+        .max(SPONSOR_WEBSITE_MAX, { error: 'That link is too long.' })
+        .pipe(
+          z.url({ protocol: /^https$/, error: 'Enter the full https:// link to their website.' }),
+        ),
+    ),
+    level: z.enum(sponsorLevel.enumValues, {
+      error: 'Choose Presenting partner, Partner or Supporter.',
+    }),
+    tileTone: z.enum(sponsorTileTone.enumValues, { error: 'Choose a Light or Dark tile.' }),
+    scope: z.enum(sponsorScope.enumValues, {
+      error: 'Choose where it is shown: the whole site or its events only.',
+    }),
+    active: z.boolean().default(false),
+    // A blank field means "where it is now" (or the end, for a new sponsor).
+    position: z.preprocess(
+      (v) => (typeof v === 'string' ? (v.trim() === '' ? undefined : Number(v.trim())) : v),
+      position.optional(),
+    ),
+  })
+  // The DB CHECK sponsors_event_scope_not_presenting backstops this.
+  .refine((v) => !(v.scope === 'event' && v.level === 'presenting'), {
+    path: ['level'],
+    error: EVENT_SCOPE_PRESENTING_ERROR,
+  });
 
 export type SponsorFormInput = z.infer<typeof sponsorFormSchema>;
 
@@ -68,6 +81,7 @@ export function sponsorFormValues(formData: FormData): Record<string, unknown> {
     websiteUrl: str('websiteUrl'),
     level: str('level'),
     tileTone: str('tileTone'),
+    scope: str('scope'),
     active: formData.get('active') === 'on',
     position: str('position'),
   };

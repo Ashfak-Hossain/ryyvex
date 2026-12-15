@@ -9,7 +9,10 @@ import PublicNotFound from '@/components/public/public-not-found';
  */
 export default function AdminNotFound() {
   return (
-    <div data-theme="dark" className="flex min-h-full flex-1 flex-col bg-background font-sans text-foreground">
+    <div
+      data-theme="dark"
+      className="flex min-h-full flex-1 flex-col bg-background font-sans text-foreground"
+    >
       <PublicShell>
         <PublicNotFound />
       </PublicShell>

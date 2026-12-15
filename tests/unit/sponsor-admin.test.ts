@@ -25,6 +25,7 @@ function sponsor(id: string, level: SponsorLevel, over: Partial<AdminSponsor> = 
     logoWidth: 300,
     logoHeight: 100,
     tileTone: 'light',
+    scope: 'site',
     active: true,
     position: 1,
     createdAt: T0,

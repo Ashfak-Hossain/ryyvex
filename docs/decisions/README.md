@@ -290,6 +290,9 @@ flowchart LR
         a097 --> a100
         a007 -.-> a100
         a042 -.-> a100
+        a101["`**ADR-101**
+        Sponsors per event`"]
+        a032 -.-> a101
     end
 
     subgraph door ["The door scanner"]
@@ -396,6 +399,7 @@ flowchart LR
 | 098 | [Listed-only events: shown here, tickets sold elsewhere](098-listed-only-events.md)                                                                   | Accepted                                                                                              | 2026-12-13 |
 | 099 | [The name is written "Ryyvex" wherever a person reads it](099-ryyvex-capitalised.md)                                                                  | Accepted                                                                                              | 2026-12-13 |
 | 100 | [The public site goes dark: the logo's purple, one colour per event, motion that stops when asked](100-neon-dark-redesign.md)                         | Accepted                                                                                              | 2026-12-13 |
+| 101 | [Sponsors per event: a scope on the sponsor, links on the event](101-sponsors-per-event.md)                                                           | Accepted                                                                                              | 2026-12-15 |
 
 ### Localisation
 

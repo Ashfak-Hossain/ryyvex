@@ -4,7 +4,11 @@ import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { db, queryClient } from '@/db/client';
 import * as schema from '@/db/schema';
-import { SponsorNotFoundError, SponsorPresentingConflictError } from '@/server/lib/errors';
+import {
+  SponsorNotFoundError,
+  SponsorPresentingConflictError,
+  SponsorScopeLevelError,
+} from '@/server/lib/errors';
 import { isCheckViolation } from '@/server/lib/pg-errors';
 import { eventsRepository } from '@/server/repositories/events.repository';
 import {
@@ -49,6 +53,7 @@ function sponsor(
     logoWidth: 300,
     logoHeight: 100,
     tileTone: 'light',
+    scope: 'site',
     active: true,
     position,
     createdAt: T0,
@@ -81,19 +86,30 @@ const service = createSponsorsService({
   },
   runInTransaction: (fn) => db.transaction(fn),
 });
-const add = (name: string, which: SponsorLevel, position?: number) =>
+const add = (
+  name: string,
+  which: SponsorLevel,
+  position?: number,
+  over: { scope?: 'site' | 'event'; active?: boolean } = {},
+) =>
   service.create(
     {
       name,
       websiteUrl: null,
       level: which,
       tileTone: 'light',
-      active: true,
+      scope: over.scope ?? 'site',
+      active: over.active ?? true,
       position,
       logo: { bytes: SVG, contentType: 'image/svg+xml' },
     },
     'admin@example.com',
   );
+
+// One client for both blocks below: closed once, after the last of them.
+afterAll(async () => {
+  await queryClient.end();
+});
 
 describe('sponsorsRepository (Postgres)', () => {
   beforeAll(async () => {
@@ -123,7 +139,6 @@ describe('sponsorsRepository (Postgres)', () => {
       await db.delete(schema.events).where(inArray(schema.events.id, eventIds));
     }
     await db.delete(schema.sponsors);
-    await queryClient.end();
   });
 
   it('allows one presenting partner: a second is refused by the index and mapped', async () => {
@@ -229,6 +244,7 @@ describe('sponsorsRepository (Postgres)', () => {
         websiteUrl: 'https://b.example',
         level: 'partner',
         tileTone: 'dark',
+        scope: 'site',
         active: true,
         position: 1,
       },
@@ -296,5 +312,138 @@ describe('sponsorsRepository (Postgres)', () => {
     expect(
       (await eventsRepository.update(event.id, { presentingSponsorId: null }))?.presentingSponsorId,
     ).toBeNull();
+  });
+});
+
+/**
+ * ADR-101 against real Postgres: a sponsor's scope keeps event-only ones out
+ * of the site-wide list, a CHECK keeps them off the presenting level, and an
+ * event's links are written with the event, all or nothing. In this file,
+ * not one of its own, because the describe above empties `sponsors` before
+ * every test and files run in parallel.
+ */
+describe('sponsors per event (Postgres, ADR-101)', () => {
+  const eventIds: string[] = [];
+  const newEvent = async (sponsorIds?: string[], presentingSponsorId: string | null = null) => {
+    const row = await eventsRepository.insert(
+      {
+        slug: `linked-${randomUUID()}`,
+        title: 'Sponsors per event test',
+        startsAt: new Date('2026-10-01T13:00:00Z'),
+        presentingSponsorId,
+      },
+      sponsorIds,
+    );
+    eventIds.push(row.id);
+    return row;
+  };
+  const names = (rows: { name: string }[]) => rows.map((r) => r.name);
+
+  beforeAll(async () => {
+    await migrate(db, { migrationsFolder: './drizzle' });
+  });
+
+  beforeEach(async () => {
+    await db.delete(schema.sponsors);
+    objects.clear();
+  });
+
+  afterAll(async () => {
+    if (eventIds.length > 0) {
+      await db.delete(schema.events).where(inArray(schema.events.id, eventIds));
+    }
+    await db.delete(schema.sponsors);
+  });
+
+  it('listActive with a scope leaves the other scope out; without one, lists both', async () => {
+    await add('Site', 'partner');
+    await add('Event only', 'partner', undefined, { scope: 'event' });
+    await add('Event hidden', 'supporter', undefined, { scope: 'event', active: false });
+
+    expect(names(await repo.listActive('site'))).toEqual(['Site']);
+    expect(names(await repo.listActive('event'))).toEqual(['Event only']);
+    expect(names(await repo.listActive())).toEqual(['Site', 'Event only']);
+    expect(names(await service.listPublic())).toEqual(['Site']);
+  });
+
+  it('the CHECK refuses an event-only sponsor at the presenting level, as a typed error', async () => {
+    await expect(
+      insert(sponsor('Headline', 'presenting', 1, { scope: 'event' })),
+    ).rejects.toBeInstanceOf(SponsorScopeLevelError);
+
+    const p = await add('Headline', 'presenting');
+    await expect(
+      db.transaction((tx) => repo.update(p.id, { scope: 'event' }, tx)),
+    ).rejects.toBeInstanceOf(SponsorScopeLevelError);
+  });
+
+  it('insert and update write the links with the event; reads give active ones in display order', async () => {
+    const sup = await add('Sup', 'supporter');
+    const b = await add('Partner B', 'partner', undefined, { scope: 'event' });
+    const a = await add('Partner A', 'partner', 1);
+    const hidden = await add('Hidden', 'partner', undefined, { active: false });
+
+    const event = await newEvent([sup.id, b.id, hidden.id]);
+    expect(names(await repo.listActiveForEvent(event.id))).toEqual(['Partner B', 'Sup']);
+    expect(new Set(await repo.listIdsForEvent(event.id))).toEqual(
+      new Set([sup.id, b.id, hidden.id]),
+    );
+
+    // A full replace: the set becomes exactly this.
+    await eventsRepository.update(event.id, { title: 'Renamed' }, undefined, [a.id, b.id]);
+    expect(names(await repo.listActiveForEvent(event.id))).toEqual(['Partner A', 'Partner B']);
+
+    // Omitted: the links are left alone. Empty: cleared.
+    await eventsRepository.update(event.id, { title: 'Again' });
+    expect(await repo.listIdsForEvent(event.id)).toHaveLength(2);
+    await eventsRepository.update(event.id, { title: 'Cleared' }, undefined, []);
+    expect(await repo.listIdsForEvent(event.id)).toEqual([]);
+  });
+
+  it('a missing sponsor rolls the whole save back and names the missing one', async () => {
+    const kept = await add('Kept', 'partner');
+    const event = await newEvent([kept.id]);
+    const gone = randomUUID();
+
+    await expect(
+      eventsRepository.update(event.id, { title: 'Must not stick' }, undefined, [kept.id, gone]),
+    ).rejects.toMatchObject({ sponsorId: gone });
+    expect((await eventsRepository.findById(event.id))?.title).toBe('Sponsors per event test');
+    expect(await repo.listIdsForEvent(event.id)).toEqual([kept.id]);
+
+    // On create too: no event is left behind.
+    const slug = `linked-${randomUUID()}`;
+    await expect(
+      eventsRepository.insert(
+        { slug, title: 'Never', startsAt: new Date('2026-10-01T13:00:00Z') },
+        [gone],
+      ),
+    ).rejects.toBeInstanceOf(SponsorNotFoundError);
+    expect(await eventsRepository.findBySlug(slug)).toBeNull();
+  });
+
+  it('deleting a sponsor or an event drops only their links', async () => {
+    const a = await add('A', 'partner');
+    const b = await add('B', 'partner');
+    const event = await newEvent([a.id, b.id]);
+
+    await service.delete(a.id, 'admin@example.com');
+    expect(await repo.listIdsForEvent(event.id)).toEqual([b.id]);
+    expect(await eventsRepository.findById(event.id)).not.toBeNull();
+
+    await db.delete(schema.events).where(inArray(schema.events.id, [event.id]));
+    const left = await db
+      .select()
+      .from(schema.eventSponsors)
+      .where(inArray(schema.eventSponsors.sponsorId, [b.id]));
+    expect(left).toEqual([]);
+    expect(await repo.findById(b.id)).not.toBeNull();
+  });
+
+  it('the guarded update (the event form) writes links inside its row lock too', async () => {
+    const a = await add('A', 'partner');
+    const event = await newEvent();
+    await eventsRepository.update(event.id, { title: 'Guarded' }, () => undefined, [a.id]);
+    expect(await repo.listIdsForEvent(event.id)).toEqual([a.id]);
   });
 });

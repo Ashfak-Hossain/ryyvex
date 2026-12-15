@@ -8,6 +8,7 @@ import {
   integer,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -43,6 +44,9 @@ export const bkashAccountType = pgEnum('bkash_account_type', ['personal', 'merch
 export const sponsorLevel = pgEnum('sponsor_level', ['presenting', 'partner', 'supporter']);
 // The tile behind the logo: dark for white or light-coloured marks.
 export const sponsorTileTone = pgEnum('sponsor_tile_tone', ['light', 'dark']);
+// ADR-101: where a sponsor is shown. `site`: the home page's "Supported by"
+// and the footer, as before. `event`: only on the events it is linked to.
+export const sponsorScope = pgEnum('sponsor_scope', ['site', 'event']);
 // ADR-061: the public site's languages. An order remembers the one it was
 // placed in so every email about it (L4) speaks the buyer's language.
 export const locale = pgEnum('locale', LOCALES);
@@ -578,6 +582,9 @@ export const sponsors = pgTable(
     logoWidth: doublePrecision('logo_width').notNull(),
     logoHeight: doublePrecision('logo_height').notNull(),
     tileTone: sponsorTileTone('tile_tone').notNull().default('light'),
+    // ADR-101: site-wide (the default, every sponsor before it) or shown only
+    // on the events that link it (`event_sponsors`, `events.presenting_sponsor_id`).
+    scope: sponsorScope('scope').notNull().default('site'),
     // Hidden sponsors are kept (and keep their place) but never shown.
     active: boolean('active').notNull().default(true),
     // 1…n within the level, kept dense by the service on every write.
@@ -596,6 +603,36 @@ export const sponsors = pgTable(
     check('sponsors_logo_width_positive', sql`${t.logoWidth} > 0`),
     check('sponsors_logo_height_positive', sql`${t.logoHeight} > 0`),
     check('sponsors_position_positive', sql`${t.position} >= 1`),
+    // ADR-101: the presenting level is the site's one headline slot. An
+    // event-only sponsor there would take it and show nowhere site-wide.
+    // (It can still present an event, through events.presenting_sponsor_id.)
+    check(
+      'sponsors_event_scope_not_presenting',
+      sql`${t.scope} = 'site' OR ${t.level} <> 'presenting'`,
+    ),
+  ],
+);
+
+// ADR-101: the sponsors an event shows in its Sponsors card, besides its
+// presenter (events.presenting_sponsor_id, kept as the presenting slot).
+// No role and no position: the card groups by the sponsor's own level and
+// orders by its own position. Deleting either side drops the link only.
+export const eventSponsors = pgTable(
+  'event_sponsors',
+  {
+    eventId: uuid('event_id')
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    sponsorId: uuid('sponsor_id')
+      .notNull()
+      .references(() => sponsors.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.eventId, t.sponsorId] }),
+    // The FK's ON DELETE CASCADE scans by sponsor on every sponsor delete;
+    // the primary key leads with event_id, so it can't serve that.
+    index('event_sponsors_sponsor_id_idx').on(t.sponsorId),
   ],
 );
 

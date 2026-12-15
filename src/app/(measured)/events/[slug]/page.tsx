@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { groupDigits } from '@/server/lib/digits';
 import { notFound } from 'next/navigation';
-import { eventsService } from '@/server/container';
+import { eventsService, sponsorsService } from '@/server/container';
 import { EventNotFoundError } from '@/server/lib/errors';
 import { eventListing } from '@/server/lib/event-listing';
 import { offerSummary } from '@/server/lib/event-offer';
@@ -13,11 +13,11 @@ import { JsonLd } from '@/components/json-ld';
 import { RichText } from '@/components/rich-text';
 import { REGISTRATION_CLOSES_DAYS_BEFORE } from '@/content/site';
 import { getSiteSettings } from '@/lib/settings';
-import { getPublicSponsors } from '@/lib/sponsors';
 import { buildEventMetadata, siteUrl } from '@/lib/seo';
 import { buildEventJsonLd } from '@/lib/structured-data';
 import { formatDhakaLong, formatDhakaShort } from '@/lib/time';
 import { EventCta } from './cta';
+import { EventSponsors } from './event-sponsors';
 import { PhaseNotice } from '@/components/public/phase-notice';
 import { SectionCard, TickList } from './section-card';
 import { ShareRow } from './share-row';
@@ -76,21 +76,18 @@ export default async function PublicEventPage({ params }: Props) {
   const phase = eventPhase({ event, availableTotal, now });
   const coverUrl = eventsService.coverImageUrl(event);
   const pageUrl = `${siteUrl()}/events/${event.slug}`;
-  const [settings, sponsors, locale, t, hero, venueText] = await Promise.all([
+  const [settings, { presenter, sponsors }, locale, t, hero, venueText] = await Promise.all([
     getSiteSettings(),
-    getPublicSponsors(),
+    // ADR-101: this event's own sponsors. The presenter is read by id, so an
+    // event-only one (never in the footer's site-wide list) still shows; a
+    // hidden one shows nothing; a deleted one is already null (ON DELETE SET NULL).
+    sponsorsService.listForEvent(event.id, event.presentingSponsorId),
     getLocale(),
     getTranslations('event'),
     getTranslations('hero'),
     getTranslations('venue'),
   ]);
   const facebook = settings.facebookPageUrl;
-  // Looked up in the active list the footer already loaded (React-cached, no
-  // extra query): a hidden presenter shows nothing; a deleted one is already
-  // null (ON DELETE SET NULL).
-  const presenter = event.presentingSponsorId
-    ? (sponsors.find((s) => s.id === event.presentingSponsorId) ?? null)
-    : null;
   const past = phase === 'past';
   // P7: every upcoming event counts down to its start; at zero the clock
   // refreshes the page, which then renders as past, without it.
@@ -262,6 +259,8 @@ export default async function PublicEventPage({ params }: Props) {
               />
             </SectionCard>
           ) : null}
+
+          <EventSponsors sponsors={sponsors} />
 
           {!past ? <ShareRow url={pageUrl} title={event.title} /> : null}
         </div>

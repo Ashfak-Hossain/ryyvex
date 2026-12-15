@@ -1,9 +1,14 @@
 import { and, asc, count, desc, eq, inArray, isNotNull, isNull } from 'drizzle-orm';
 import { db } from '@/db/client';
-import { events, listedTicketTypes, ticketTypes } from '@/db/schema';
+import type { DbExecutor } from '@/db/executor';
+import { eventSponsors, events, listedTicketTypes, ticketTypes } from '@/db/schema';
 import { EventSlugTakenError, SponsorNotFoundError } from '@/server/lib/errors';
 import type { EventStatus } from '@/server/lib/event-status';
-import { isForeignKeyViolation, isUniqueViolation } from '@/server/lib/pg-errors';
+import {
+  findPostgresError,
+  isForeignKeyViolation,
+  isUniqueViolation,
+} from '@/server/lib/pg-errors';
 
 /**
  * The only module that touches Drizzle for `events` (architecture rule:
@@ -50,10 +55,13 @@ export interface EventsRepository {
   findById(id: string): Promise<EventRecord | null>;
   findBySlug(slug: string): Promise<EventRecord | null>;
   /**
+   * With `sponsorIds`, the event's Sponsors-card links (ADR-101) are written
+   * in the same transaction.
    * @throws EventSlugTakenError when the slug is already in use,
-   *   SponsorNotFoundError when the presenting sponsor does not exist.
+   *   SponsorNotFoundError when the presenting sponsor or a linked one does
+   *   not exist.
    */
-  insert(values: NewEvent): Promise<EventRecord>;
+  insert(values: NewEvent, sponsorIds?: readonly string[]): Promise<EventRecord>;
   /**
    * Resolves null when no row has this id.
    *
@@ -61,12 +69,17 @@ export interface EventsRepository {
    * listing snapshot before the write, inside the same transaction: it
    * throws to refuse. Ticket-type inserts lock the same row (FOR SHARE), so
    * a listing change and a new ticket type can never both slip through.
+   *
+   * With `sponsorIds`, the event's sponsor links are replaced by exactly
+   * that set in the same transaction (ADR-101): all of it or none of it.
+   * Omitted: the links are left as they are.
    * @throws EventSlugTakenError, SponsorNotFoundError, or whatever `guard` throws
    */
   update(
     id: string,
     patch: EventPatch,
     guard?: (current: ListingSnapshot) => void,
+    sponsorIds?: readonly string[],
   ): Promise<EventRecord | null>;
   /**
    * Conditional status change: succeeds only if the row is still in `from`.
@@ -89,6 +102,9 @@ export interface EventsRepository {
 // Constraint names as generated in drizzle/0000_*.sql and 0021_*.sql.
 const SLUG_UNIQUE = 'events_slug_unique';
 const PRESENTING_SPONSOR_FK = 'events_presenting_sponsor_id_sponsors_id_fk';
+// drizzle/0029_*.sql (ADR-101).
+const LINKED_SPONSOR_FK = 'event_sponsors_sponsor_id_sponsors_id_fk';
+const UUID_IN_DETAIL = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
 // Slug uniqueness and the presenting sponsor's existence are enforced by
 // the DB, never by a read-then-write check: a sponsor deleted while the
@@ -100,7 +116,28 @@ function rethrowWriteConflict(err: unknown, values: EventPatch): never {
   if (values.presentingSponsorId && isForeignKeyViolation(err, PRESENTING_SPONSOR_FK)) {
     throw new SponsorNotFoundError(values.presentingSponsorId);
   }
+  if (isForeignKeyViolation(err, LINKED_SPONSOR_FK)) {
+    // Postgres names the missing key in the detail: "Key (sponsor_id)=(…) is not present".
+    const detail = findPostgresError(err)?.detail ?? '';
+    throw new SponsorNotFoundError(UUID_IN_DETAIL.exec(detail)?.[0] ?? 'unknown');
+  }
   throw err;
+}
+
+/**
+ * Replaces an event's sponsor links with exactly `sponsorIds` (ADR-101).
+ * Delete-then-insert inside the caller's transaction: the set is small (the
+ * form caps it), and a missing sponsor fails the insert's foreign key, which
+ * rolls the whole save back.
+ */
+async function replaceSponsorLinks(
+  tx: DbExecutor,
+  eventId: string,
+  sponsorIds: readonly string[],
+): Promise<void> {
+  await tx.delete(eventSponsors).where(eq(eventSponsors.eventId, eventId));
+  if (sponsorIds.length === 0) return;
+  await tx.insert(eventSponsors).values(sponsorIds.map((sponsorId) => ({ eventId, sponsorId })));
 }
 
 export const eventsRepository: EventsRepository = {
@@ -127,25 +164,46 @@ export const eventsRepository: EventsRepository = {
     return row ?? null;
   },
 
-  async insert(values) {
+  async insert(values, sponsorIds) {
     try {
-      const [row] = await db.insert(events).values(values).returning();
-      if (!row) throw new Error('insert returned no row');
-      return row;
+      // A new event has no links to replace: with none ticked, one statement.
+      if (!sponsorIds?.length) {
+        const [row] = await db.insert(events).values(values).returning();
+        if (!row) throw new Error('insert returned no row');
+        return row;
+      }
+      return await db.transaction(async (tx) => {
+        const [row] = await tx.insert(events).values(values).returning();
+        if (!row) throw new Error('insert returned no row');
+        if (sponsorIds) await replaceSponsorLinks(tx, row.id, sponsorIds);
+        return row;
+      });
     } catch (err: unknown) {
       rethrowWriteConflict(err, values);
     }
   },
 
-  async update(id, patch, guard) {
+  async update(id, patch, guard, sponsorIds) {
     try {
-      if (!guard) {
+      if (!guard && !sponsorIds) {
         const [row] = await db
           .update(events)
           .set({ ...patch, updatedAt: new Date() })
           .where(eq(events.id, id))
           .returning();
         return row ?? null;
+      }
+      if (!guard) {
+        return await db.transaction(async (tx) => {
+          const [row] = await tx
+            .update(events)
+            .set({ ...patch, updatedAt: new Date() })
+            .where(eq(events.id, id))
+            .returning();
+          if (!row) return null;
+          if (sponsorIds) await replaceSponsorLinks(tx, id, sponsorIds);
+          return row;
+        });
       }
       return await db.transaction(async (tx) => {
         const [locked] = await tx
@@ -176,7 +234,9 @@ export const eventsRepository: EventsRepository = {
           .set({ ...patch, updatedAt: new Date() })
           .where(eq(events.id, id))
           .returning();
-        return row ?? null;
+        if (!row) return null;
+        if (sponsorIds) await replaceSponsorLinks(tx, id, sponsorIds);
+        return row;
       });
     } catch (err: unknown) {
       rethrowWriteConflict(err, patch);

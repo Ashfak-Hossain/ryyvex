@@ -181,6 +181,8 @@ describe('seed sponsors', () => {
         websiteUrl: s.websiteUrl ?? '',
         level: s.level,
         tileTone: s.tileTone,
+        // The seed creates every sponsor site-wide (scripts/seed/run.ts).
+        scope: 'site',
         active: s.active,
       });
       expect(parsed.success, s.key).toBe(true);
