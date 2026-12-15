@@ -1,4 +1,5 @@
 import path from 'node:path';
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from './test';
 import { signInAsAdmin } from './fixtures/admin';
 
@@ -21,6 +22,8 @@ const C = `Megh Stage ${RUN}`;
 const P1 = `Kolorob Audio ${RUN}`;
 const P2 = `Bhor FM ${RUN}`;
 const D = `Shonar Tori ${RUN}`;
+const E = `X Force ${RUN}`;
+const F = `Tin Tala ${RUN}`;
 
 type Level = 'presenting' | 'partner' | 'supporter';
 const LEVEL_LABEL = {
@@ -44,12 +47,21 @@ async function choose(page: Page, group: string, option: string) {
 
 async function addSponsor(
   page: Page,
-  s: { name: string; level: Level; logo: string; website?: string; dark?: boolean },
+  s: {
+    name: string;
+    level: Level;
+    logo: string;
+    website?: string;
+    dark?: boolean;
+    /** ADR-101: shown on its events only. */
+    eventOnly?: boolean;
+  },
 ) {
   await page.goto('/admin/sponsors/new');
   await page.waitForLoadState('networkidle');
   await page.getByLabel('Name', { exact: true }).fill(s.name);
   if (s.website) await page.getByLabel('Website').fill(s.website);
+  if (s.eventOnly) await choose(page, 'Shown on', 'Its events only');
   await choose(page, 'Level', LEVEL_LABEL[s.level]);
   await page.getByTestId('logo-file').setInputFiles(s.logo);
   // The file passed the in-browser check and is held for the submit.
@@ -368,6 +380,120 @@ test.describe('sponsors (B15)', () => {
       );
     } finally {
       // Unpublished, so /events and the home page never pick it up again.
+      await page.goto(`${editUrl}?tab=publish`);
+      await page.getByRole('button', { name: /^unpublish$/i }).click();
+      await expect(page.getByTestId('event-status')).toHaveText('draft');
+    }
+  });
+
+  // ADR-101: an event-only sponsor shows on the events that link it, in their
+  // Sponsors card, and never in the footer or "Supported by".
+  test('an event shows its own sponsors in a card; an event-only one stays off the footer', async ({
+    page,
+  }) => {
+    test.slow();
+    await signInAsAdmin(page);
+
+    // Choosing "Its events only" moves a presenting level to Partner, and says why.
+    await page.goto('/admin/sponsors/new');
+    await page.waitForLoadState('networkidle');
+    await choose(page, 'Level', 'Presenting partner');
+    await choose(page, 'Shown on', 'Its events only');
+    await expect(
+      page
+        .getByRole('group', { name: 'Level' })
+        .getByRole('radio', { name: 'Partner', exact: true }),
+    ).toBeChecked();
+    await expect(page.getByTestId('level-moved')).toBeVisible();
+    await expect(
+      page.getByRole('group', { name: 'Level' }).getByRole('radio', { name: 'Presenting partner' }),
+    ).toHaveCount(0);
+
+    await addSponsor(page, {
+      name: E,
+      level: 'partner',
+      logo: LOGO_SVG,
+      website: 'https://xforce.example',
+      eventOnly: true,
+    });
+    await expect(row(page, E).getByTestId('sponsor-scope')).toHaveText(
+      'Events only · not in the footer',
+    );
+    await addSponsor(page, { name: F, level: 'supporter', logo: LOGO_PNG });
+
+    await page.goto('/admin/events/new');
+    await page.getByLabel('Title', { exact: true }).fill(`Sponsored ${RUN}`);
+    await page.getByLabel(/^Starts at/).fill('2030-12-06T19:00');
+    const ticks = page.getByRole('group', { name: 'Sponsors on this event' });
+    await ticks.getByRole('checkbox', { name: new RegExp(`^${E}`) }).check();
+    await ticks.getByRole('checkbox', { name: new RegExp(`^${F}`) }).check();
+    await page.getByRole('button', { name: /create event/i }).click();
+    await expect(page).toHaveURL(/\/admin\/events\/[0-9a-f-]{36}\/edit$/);
+    const slug = await page.getByLabel(/^URL slug/).inputValue();
+    const editUrl = page.url();
+    // The ticks come back from the database.
+    await expect(ticks.getByRole('checkbox', { name: new RegExp(`^${E}`) })).toBeChecked();
+    await expect(ticks.getByRole('checkbox', { name: new RegExp(`^${F}`) })).toBeChecked();
+
+    await openTab(page, 'Ticket types');
+    await page
+      .getByRole('link', { name: /add ticket type/i })
+      .first()
+      .click();
+    await page.getByLabel('Name', { exact: true }).fill('General');
+    await page.getByLabel(/^Price/).fill('600');
+    await page.getByLabel('Quantity', { exact: true }).fill('50');
+    await page.getByRole('button', { name: /add ticket type/i }).click();
+    await expect(page).toHaveURL(/tab=ticket-types$/);
+    await openTab(page, 'Cover image');
+    await page.getByTestId('cover-file').setInputFiles(COVER);
+    await expect(page.getByTestId('cover-image')).toBeVisible();
+    await openTab(page, 'Publish');
+    await page.getByRole('button', { name: /^publish$/i }).click();
+    await expect(page.getByTestId('event-status')).toHaveText('published');
+
+    try {
+      await page.goto(`/events/${slug}`);
+      const card = page.getByRole('region', { name: 'Sponsors' });
+      await expect(card).toBeVisible();
+      await expect(card.getByRole('link', { name: newTab(E), exact: true })).toHaveAttribute(
+        'href',
+        'https://xforce.example',
+      );
+      await expect(card.getByRole('img', { name: F, exact: true })).toBeVisible();
+      // Fixed tile heights: the logos load without moving anything.
+      await expect
+        .poll(() =>
+          card
+            .getByRole('img', { name: F, exact: true })
+            .evaluate((el: HTMLImageElement) => el.naturalWidth),
+        )
+        .toBeGreaterThan(0);
+
+      const footer = page.getByRole('contentinfo');
+      await expect(footer.getByRole('img', { name: F, exact: true })).toBeVisible();
+      await expect(footer.getByText(E)).toHaveCount(0);
+      await expect(footer.getByRole('img', { name: E })).toHaveCount(0);
+
+      const axe = await new AxeBuilder({ page })
+        .include('section[aria-labelledby="sponsors-heading"]')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze();
+      expect(axe.violations).toEqual([]);
+
+      await page.goto('/');
+      await expect(page.getByRole('img', { name: E })).toHaveCount(0);
+
+      // Unticked: the card goes with its last sponsor.
+      await page.goto(editUrl);
+      await ticks.getByRole('checkbox', { name: new RegExp(`^${E}`) }).uncheck();
+      await ticks.getByRole('checkbox', { name: new RegExp(`^${F}`) }).uncheck();
+      await page.getByRole('button', { name: /save/i }).click();
+      await expect(page).toHaveURL(/saved=1/);
+      await page.goto(`/events/${slug}`);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Sponsored ${RUN}`);
+      await expect(page.getByRole('region', { name: 'Sponsors' })).toHaveCount(0);
+    } finally {
       await page.goto(`${editUrl}?tab=publish`);
       await page.getByRole('button', { name: /^unpublish$/i }).click();
       await expect(page.getByTestId('event-status')).toHaveText('draft');

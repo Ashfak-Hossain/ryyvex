@@ -1,7 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import type { DbExecutor } from '@/db/executor';
 import { sponsorLevel } from '@/db/schema';
-import { SponsorLogoInvalidError, SponsorNotFoundError } from '@/server/lib/errors';
+import {
+  SponsorLogoInvalidError,
+  SponsorNotFoundError,
+  SponsorScopeLevelError,
+} from '@/server/lib/errors';
 import { logger as defaultLogger } from '@/server/lib/logger';
 import {
   type SponsorLogoContentType,
@@ -12,6 +16,7 @@ import { sponsorLogoKey } from '@/server/lib/sponsor-logo-key';
 import type {
   SponsorLevel,
   SponsorRecord,
+  SponsorScope,
   SponsorsRepository,
   SponsorTileTone,
 } from '@/server/repositories/sponsors.repository';
@@ -45,6 +50,12 @@ export interface SponsorInput {
   websiteUrl: string | null;
   level: SponsorLevel;
   tileTone: SponsorTileTone;
+  /**
+   * ADR-101: `site` shows it in "Supported by" and the footer; `event` only
+   * on the events that link it. An event-only sponsor is never at the
+   * presenting level (the form refuses it; a CHECK backstops it).
+   */
+  scope: SponsorScope;
   active: boolean;
   /**
    * 1-based place within the level, clamped to 1…n+1. Omitted: the end of
@@ -70,6 +81,14 @@ export interface AdminSponsor extends SponsorRecord {
 export interface AdminSponsorGroup {
   level: SponsorLevel;
   sponsors: AdminSponsor[];
+}
+
+/** An event page's sponsors (ADR-101): its presenter, and the rest for its Sponsors card. */
+export interface EventSponsors {
+  /** "Presented by" in the title band; null when none is set or it is hidden. */
+  presenter: PublicSponsor | null;
+  /** The Sponsors card, in display order, the presenter left out. Empty: no card. */
+  sponsors: PublicSponsor[];
 }
 
 /** What the public pages need to draw a tile — nothing about ordering or visibility. */
@@ -140,12 +159,24 @@ function placeIn(order: string[], id: string, requested: number | undefined): nu
   return position;
 }
 
+/**
+ * ADR-101: the presenting level is the site's headline slot, so an
+ * event-only sponsor can't hold it: it would take the slot and show
+ * nowhere. The form refuses it too; this keeps every caller honest, and
+ * runs before the upload so a refused save leaves no logo behind.
+ * @throws SponsorScopeLevelError
+ */
+function checkScopeLevel(input: SponsorInput): void {
+  if (input.scope === 'event' && input.level === 'presenting') throw new SponsorScopeLevelError();
+}
+
 function fields(input: SponsorInput) {
   return {
     name: input.name,
     websiteUrl: input.websiteUrl,
     level: input.level,
     tileTone: input.tileTone,
+    scope: input.scope,
     active: input.active,
   };
 }
@@ -193,6 +224,19 @@ export function createSponsorsService({
     return storage.publicUrl(row.logoKey);
   }
 
+  function toPublic(r: SponsorRecord): PublicSponsor {
+    return {
+      id: r.id,
+      name: r.name,
+      websiteUrl: r.websiteUrl,
+      level: r.level,
+      tileTone: r.tileTone,
+      logoUrl: logoUrl(r),
+      logoWidth: r.logoWidth,
+      logoHeight: r.logoHeight,
+    };
+  }
+
   function logDemoted(demoted: SponsorRecord | null, actor: string): void {
     if (!demoted) return;
     logger.info(
@@ -213,28 +257,51 @@ export function createSponsorsService({
       }));
     },
 
-    /** Active sponsors, presenting → partner → supporter, each level in its order. */
+    /**
+     * Active site-wide sponsors, presenting → partner → supporter, each level
+     * in its order: "Supported by" and the footer. Event-only ones never
+     * appear here (ADR-101).
+     */
     async listPublic(): Promise<PublicSponsor[]> {
-      const rows = await sponsors.listActive();
-      return rows.map((r) => ({
-        id: r.id,
-        name: r.name,
-        websiteUrl: r.websiteUrl,
-        level: r.level,
-        tileTone: r.tileTone,
-        logoUrl: logoUrl(r),
-        logoWidth: r.logoWidth,
-        logoHeight: r.logoHeight,
-      }));
+      const rows = await sponsors.listActive('site');
+      return rows.map(toPublic);
+    },
+
+    /**
+     * One event's sponsors (ADR-101). The presenter is read by id, whatever
+     * its scope: an event-only presenter is not in `listPublic`. Hidden
+     * sponsors show nowhere, so hiding one never needs every event edited.
+     */
+    async listForEvent(
+      eventId: string,
+      presentingSponsorId: string | null,
+    ): Promise<EventSponsors> {
+      const [presenterRow, linked] = await Promise.all([
+        presentingSponsorId ? sponsors.findById(presentingSponsorId) : Promise.resolve(null),
+        sponsors.listActiveForEvent(eventId),
+      ]);
+      const presenter = presenterRow?.active ? toPublic(presenterRow) : null;
+      return {
+        presenter,
+        // The service drops the presenter when links are written; this
+        // covers a presenter chosen later without the links being saved again.
+        sponsors: linked.filter((r) => r.id !== presentingSponsorId).map(toPublic),
+      };
+    },
+
+    /** The event form's ticked sponsors: every linked id, hidden ones too. */
+    listIdsForEvent(eventId: string): Promise<string[]> {
+      return sponsors.listIdsForEvent(eventId);
     },
 
     /**
      * Saving a presenting partner moves the current one to Partner #1 in
      * the same transaction.
-     * @throws SponsorLogoInvalidError, SponsorPresentingConflictError
+     * @throws SponsorScopeLevelError, SponsorLogoInvalidError, SponsorPresentingConflictError
      */
     async create(input: CreateSponsorInput, actor: string): Promise<SponsorRecord> {
-      // Checked before anything is stored: a refused logo never reaches storage.
+      // Checked before anything is stored: a refused save never reaches storage.
+      checkScopeLevel(input);
       const logo = checkLogo(input.logo);
       const id = newId();
       const logoKey = await storeLogo(id, logo);
@@ -280,9 +347,11 @@ export function createSponsorsService({
     /**
      * Moving to another level closes the gap left behind; a new logo
      * replaces the old one, which is deleted after commit.
-     * @throws SponsorNotFoundError, SponsorLogoInvalidError, SponsorPresentingConflictError
+     * @throws SponsorNotFoundError, SponsorScopeLevelError, SponsorLogoInvalidError,
+     *   SponsorPresentingConflictError
      */
     async update(id: string, input: UpdateSponsorInput, actor: string): Promise<SponsorRecord> {
+      checkScopeLevel(input);
       const logo = input.logo ? checkLogo(input.logo) : null;
       // Before uploading: an unknown id must not leave an object behind.
       await get(id);

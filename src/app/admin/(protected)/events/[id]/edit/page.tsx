@@ -2,7 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
-import { eventsService, listedTicketTypesService, ticketTypesService } from '@/server/container';
+import {
+  eventsService,
+  listedTicketTypesService,
+  sponsorsService,
+  ticketTypesService,
+} from '@/server/container';
 import { ticketSiteHost } from '@/server/lib/event-listing';
 import { descriptionToHtml } from '@/server/lib/description';
 import { EventNotFoundError } from '@/server/lib/errors';
@@ -63,6 +68,12 @@ export default async function EditEventPage({ params, searchParams }: Props) {
   const compPreselect = ticketTypes.some((t) => t.id === comp) ? comp! : null;
   const compedOrder = comped && z.uuid().safeParse(comped).success ? comped : null;
 
+  // Only the Details tab has the form; the other tabs skip the queries.
+  const [sponsors, linkedSponsorIds] =
+    tab === 'details'
+      ? await Promise.all([presentingSponsorOptions(), sponsorsService.listIdsForEvent(event.id)])
+      : [[], []];
+
   const defaultValues: EventFormValues = {
     title: event.title,
     slug: event.slug,
@@ -79,11 +90,10 @@ export default async function EditEventPage({ params, searchParams }: Props) {
       ? toDhakaInput(event.registrationClosesAt)
       : '',
     presentingSponsorId: event.presentingSponsorId ?? '',
+    sponsorIds: linkedSponsorIds,
     ticketsElsewhere: site !== null,
     externalTicketUrl: event.externalTicketUrl ?? '',
   };
-  // Only the Details tab has the form; the other tabs skip the query.
-  const sponsors = tab === 'details' ? await presentingSponsorOptions() : [];
 
   return (
     <div className="flex flex-col gap-6">

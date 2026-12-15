@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SPONSOR_LOGO_MAX_BYTES } from '@/server/lib/sponsor-logo';
 import {
+  EVENT_SCOPE_PRESENTING_ERROR,
   LOGO_FILE_ERRORS,
   checkLogoFile,
   sponsorActiveSchema,
@@ -20,6 +21,7 @@ function form(over: Record<string, unknown> = {}) {
     websiteUrl: '',
     level: 'partner',
     tileTone: 'light',
+    scope: 'site',
     active: true,
     position: '',
     ...over,
@@ -38,6 +40,7 @@ describe('sponsorFormSchema', () => {
       websiteUrl: null,
       level: 'partner',
       tileTone: 'light',
+      scope: 'site',
       active: true,
       position: undefined,
     });
@@ -97,6 +100,7 @@ describe('sponsorFormSchema', () => {
     fd.set('websiteUrl', 'https://nodi.example');
     fd.set('level', 'supporter');
     fd.set('tileTone', 'dark');
+    fd.set('scope', 'event');
     fd.set('position', '2');
     fd.set('logo', new File(['<svg/>'], 'logo.svg', { type: 'image/svg+xml' }));
     expect(sponsorFormValues(fd)).toEqual({
@@ -104,12 +108,35 @@ describe('sponsorFormSchema', () => {
       websiteUrl: 'https://nodi.example',
       level: 'supporter',
       tileTone: 'dark',
+      scope: 'event',
       active: false,
       position: '2',
     });
     fd.set('active', 'on');
     const r = sponsorFormSchema.safeParse(sponsorFormValues(fd));
     expect(r.success && r.data).toMatchObject({ active: true, position: 2, tileTone: 'dark' });
+  });
+});
+
+describe('sponsorFormSchema — scope (ADR-101)', () => {
+  it('takes the whole site or its events only, and nothing else', () => {
+    expect(form({ scope: 'event' }).success).toBe(true);
+    expect(form({ scope: 'site', level: 'presenting' }).success).toBe(true);
+    expect(firstError(form({ scope: 'everywhere' }))).toBe(
+      'Choose where it is shown: the whole site or its events only.',
+    );
+    expect(firstError(form({ scope: undefined }))).toBe(
+      'Choose where it is shown: the whole site or its events only.',
+    );
+  });
+
+  it('refuses an event-only sponsor at the presenting level, beside the level', () => {
+    const r = form({ scope: 'event', level: 'presenting' });
+    expect(r.success).toBe(false);
+    expect(r.success ? null : r.error.issues[0]).toMatchObject({
+      message: EVENT_SCOPE_PRESENTING_ERROR,
+      path: ['level'],
+    });
   });
 });
 

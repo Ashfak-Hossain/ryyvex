@@ -7,12 +7,14 @@ import {
   SponsorLogoInvalidError,
   SponsorNotFoundError,
   SponsorPresentingConflictError,
+  SponsorScopeLevelError,
 } from '@/server/lib/errors';
 import { logger } from '@/server/lib/logger';
 import type { SponsorRecord } from '@/server/repositories/sponsors.repository';
 import type { SponsorLogoUpload } from '@/server/services/sponsors.service';
 import { requireAdmin } from '@/lib/session';
 import {
+  EVENT_SCOPE_PRESENTING_ERROR,
   LOGO_FILE_ERRORS,
   checkLogoFile,
   sponsorActiveSchema,
@@ -33,11 +35,13 @@ export interface SponsorFormValues {
   websiteUrl: string;
   level: string;
   tileTone: string;
+  scope: string;
   active: boolean;
   position: string;
 }
 
-export type SponsorFormField = 'name' | 'websiteUrl' | 'level' | 'tileTone' | 'position' | 'logo';
+export type SponsorFormField =
+  'name' | 'websiteUrl' | 'level' | 'tileTone' | 'scope' | 'position' | 'logo';
 
 export interface SponsorFormState {
   /**
@@ -51,7 +55,7 @@ export interface SponsorFormState {
   values?: SponsorFormValues;
 }
 
-const FIELDS = ['name', 'websiteUrl', 'level', 'tileTone', 'position'] as const;
+const FIELDS = ['name', 'websiteUrl', 'level', 'tileTone', 'scope', 'position'] as const;
 
 function fail(state: Omit<SponsorFormState, 'nonce'>): SponsorFormState {
   return { ...state, nonce: crypto.randomUUID() };
@@ -67,6 +71,7 @@ function submitted(formData: FormData): SponsorFormValues {
     websiteUrl: str('websiteUrl'),
     level: str('level'),
     tileTone: str('tileTone'),
+    scope: str('scope'),
     active: formData.get('active') === 'on',
     position: str('position'),
   };
@@ -74,7 +79,8 @@ function submitted(formData: FormData): SponsorFormValues {
 
 /**
  * Sponsors show in the footer of every public page, not only on the home
- * page, so the whole tree drops its cached payload (the admin list included).
+ * page, and on every event page that links them (ADR-101), so the whole tree
+ * drops its cached payload (the admin list included).
  */
 function revalidateSponsors(): void {
   revalidatePath('/', 'layout');
@@ -124,6 +130,9 @@ export async function saveSponsorAction(
     // The screen's own sentence says what to change in the export.
     if (err instanceof SponsorLogoInvalidError) {
       return fail({ error: err.reason, field: 'logo', values });
+    }
+    if (err instanceof SponsorScopeLevelError) {
+      return fail({ error: EVENT_SCOPE_PRESENTING_ERROR, field: 'level', values });
     }
     if (err instanceof SponsorPresentingConflictError) {
       return fail({ error: PRESENTING_CONFLICT, field: 'level', values });

@@ -43,6 +43,9 @@ const optionalDhakaDateTime = z
   .optional()
   .pipe(dhakaDateTime.optional());
 
+/** ADR-101: the most sponsors one event's card shows; a guard on the form's array. */
+export const EVENT_SPONSORS_MAX = 24;
+
 export const eventFormSchema = z
   .object({
     title: z
@@ -94,6 +97,16 @@ export const eventFormSchema = z
       .optional()
       .pipe(z.uuid({ error: 'Choose a presenting sponsor from the list' }).optional())
       .transform((v) => v ?? null),
+    // ADR-101: the Sponsors card's ticks (`formData.getAll`). The full set:
+    // none ticked clears them. The service drops duplicates and the presenter.
+    sponsorIds: z
+      .array(z.uuid({ error: 'Choose sponsors from the list' }), {
+        error: 'Choose sponsors from the list',
+      })
+      .max(EVENT_SPONSORS_MAX, {
+        error: `An event can show at most ${EVENT_SPONSORS_MAX} sponsors`,
+      })
+      .default([]),
     // Checkbox (ADR-098): "Tickets sold elsewhere" — a listed-only event.
     ticketsElsewhere: z
       .literal('on')

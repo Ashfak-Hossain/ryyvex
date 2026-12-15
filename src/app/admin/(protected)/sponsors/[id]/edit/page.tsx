@@ -38,6 +38,7 @@ export default async function EditSponsorPage({ params }: Props) {
           websiteUrl: sponsor.websiteUrl ?? '',
           level: sponsor.level,
           tileTone: sponsor.tileTone,
+          scope: sponsor.scope,
           active: sponsor.active,
           position: String(sponsor.position),
         }}

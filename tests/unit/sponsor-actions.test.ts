@@ -3,7 +3,9 @@ import {
   SponsorLogoInvalidError,
   SponsorNotFoundError,
   SponsorPresentingConflictError,
+  SponsorScopeLevelError,
 } from '@/server/lib/errors';
+import { EVENT_SCOPE_PRESENTING_ERROR } from '@/lib/validation/sponsors';
 
 /**
  * B15 action wiring: the admin check comes first, bad input never reaches
@@ -45,6 +47,7 @@ function form(extra: Record<string, string> = {}, logo: Blob | null = svgFile())
     websiteUrl: 'https://bhor.example',
     level: 'supporter',
     tileTone: 'dark',
+    scope: 'site',
     active: 'on',
     position: '',
     actor: 'someone-else@example.com',
@@ -66,6 +69,20 @@ beforeEach(() => {
 });
 
 describe('saveSponsorAction', () => {
+  it('an event-only sponsor reaches the service; at the presenting level it is refused on the level', async () => {
+    create.mockResolvedValue({ id: ID, name: 'Bhor FM' });
+    await expect(saveSponsorAction(null, {}, form({ scope: 'event' }))).rejects.toThrow('REDIRECT');
+    expect(create.mock.calls[0]?.[0]).toMatchObject({ scope: 'event', level: 'supporter' });
+
+    create.mockReset();
+    const state = await saveSponsorAction(null, {}, form({ scope: 'event', level: 'presenting' }));
+    expect(state).toMatchObject({
+      field: 'level',
+      values: { scope: 'event', level: 'presenting' },
+    });
+    expect(create).not.toHaveBeenCalled();
+  });
+
   it('a non-admin is sent away before anything is read or saved', async () => {
     requireAdmin.mockRejectedValue(new Error('REDIRECT /'));
     await expect(saveSponsorAction(null, {}, form())).rejects.toThrow('REDIRECT /');
@@ -85,6 +102,7 @@ describe('saveSponsorAction', () => {
       websiteUrl: 'https://bhor.example',
       level: 'supporter',
       tileTone: 'dark',
+      scope: 'site',
       active: true,
       position: undefined,
       logo: { contentType: 'image/svg+xml' },
@@ -147,6 +165,17 @@ describe('saveSponsorAction', () => {
       field: 'level',
       error: 'Someone else just changed the presenting partner — reload.',
     });
+  });
+
+  it('the service refusing an event-only presenting sponsor lands on the level', async () => {
+    update.mockRejectedValue(new SponsorScopeLevelError());
+    const state = await saveSponsorAction(
+      '00000000-0000-4000-8000-000000000001',
+      {},
+      form({ level: 'partner' }),
+    );
+    expect(state).toMatchObject({ field: 'level', error: EVENT_SCOPE_PRESENTING_ERROR });
+    expect(revalidatePath).not.toHaveBeenCalled();
   });
 
   it('a sponsor deleted meanwhile says so', async () => {

@@ -162,6 +162,7 @@ async function main(): Promise<void> {
         websiteUrl: s.websiteUrl,
         level: s.level,
         tileTone: s.tileTone,
+        scope: 'site',
         active: s.active,
         logo: logoUpload(s),
       },

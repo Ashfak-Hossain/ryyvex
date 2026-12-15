@@ -435,6 +435,64 @@ describe('eventsService — presenting sponsor', () => {
   });
 });
 
+describe('eventsService — sponsor links (ADR-101)', () => {
+  const KOLOROB = '5f0c7a8e-2b4d-4e61-9a3f-8c1d2e3f4a5b';
+  const MEGH = '9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d';
+  const NODI = '1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e';
+
+  /** The repository as the service calls it, recording the sponsor ids it was given. */
+  function recording() {
+    const { repo } = fakeRepo();
+    const calls: { op: 'insert' | 'update'; sponsorIds: readonly string[] | undefined }[] = [];
+    const spy: EventsRepository = {
+      ...repo,
+      insert: (values, sponsorIds) => {
+        calls.push({ op: 'insert', sponsorIds });
+        return repo.insert(values);
+      },
+      update: (id, patch, guard, sponsorIds) => {
+        calls.push({ op: 'update', sponsorIds });
+        return repo.update(id, patch, guard);
+      },
+    };
+    const svc = createEventsService(spy, fakeTicketTypes(), noListed, fakeStorage().storage, clock);
+    return { svc, calls };
+  }
+
+  it('passes each linked id once, the presenter left out, on create and update', async () => {
+    const { svc, calls } = recording();
+    const created = await svc.createEvent({
+      title: 'A',
+      startsAt,
+      presentingSponsorId: KOLOROB,
+      sponsorIds: [MEGH, KOLOROB, NODI, MEGH],
+    });
+    await svc.updateEvent(created.id, {
+      title: 'A',
+      startsAt,
+      presentingSponsorId: null,
+      sponsorIds: [KOLOROB],
+    });
+
+    expect(calls).toEqual([
+      { op: 'insert', sponsorIds: [MEGH, NODI] },
+      // No presenter now: the former one may sit in the card.
+      { op: 'update', sponsorIds: [KOLOROB] },
+    ]);
+  });
+
+  it('an empty set clears the links; no set leaves them alone', async () => {
+    const { svc, calls } = recording();
+    const created = await svc.createEvent({ title: 'A', startsAt });
+    await svc.updateEvent(created.id, { title: 'A', startsAt, sponsorIds: [] });
+
+    expect(calls).toEqual([
+      { op: 'insert', sponsorIds: undefined },
+      { op: 'update', sponsorIds: [] },
+    ]);
+  });
+});
+
 describe('eventsService.changeEventStatus', () => {
   async function draftEvent(ticketTypeCount: number) {
     const { repo, rows } = fakeRepo();

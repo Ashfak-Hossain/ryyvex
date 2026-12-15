@@ -3,9 +3,9 @@ import { cn } from '@/lib/utils';
 
 /**
  * V1b: one titled card in the event page's main column (About, Good to know,
- * Event details). A card is rendered only when it has something to say: the
- * page decides, and the empty ones (Gallery, Schedule, What's included,
- * Sponsors) wait for the slices that fill them (P1–P5). `reveal` rises it in
+ * Event details, Sponsors). A card is rendered only when it has something to
+ * say: the page decides, and the empty ones (Gallery, Schedule, What's
+ * included) wait for the slices that fill them (P1–P4). `reveal` rises it in
  * on scroll where the browser can do that in CSS; elsewhere it is simply there.
  */
 export function SectionCard({

@@ -26,6 +26,7 @@ const getPublicEvent = vi.fn();
 vi.mock('@/server/container', () => ({
   eventsService: { getPublicEvent, coverImageUrl: () => null },
   ordersService: { createOrder: vi.fn(), checkPromo: vi.fn() },
+  sponsorsService: { listForEvent: async () => ({ presenter: null, sponsors: [] }) },
 }));
 vi.mock('@/lib/session', () => ({ getPublicSession: async () => null }));
 vi.mock('@/lib/settings', () => ({

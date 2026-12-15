@@ -89,6 +89,13 @@ export interface CreateEventInput {
    */
   presentingSponsorId?: string | null;
   /**
+   * ADR-101: the sponsors in the event page's Sponsors card. The full set:
+   * an update replaces the links with exactly these. Omitted: left as they
+   * are. Any sponsor may be linked, hidden or event-only ones too; the
+   * presenter is dropped from the set, since the title band shows it.
+   */
+  sponsorIds?: readonly string[];
+  /**
    * ADR-098: set for a listed-only event (tickets sold on this https page).
    * Such an event stores no registration window: it never opens one here.
    */
@@ -229,22 +236,26 @@ export function createEventsService(
 
     /**
      * @throws EventSlugTakenError on a duplicate slug, SponsorNotFoundError
-     *   when the presenting sponsor no longer exists (both from the repository).
+     *   when the presenting or a linked sponsor no longer exists (both from
+     *   the repository).
      */
     createEvent(input: CreateEventInput): Promise<EventRecord> {
       // A new event is a draft with no ticket types of either kind, so it
       // may start out listed without the guard `updateEvent` needs.
-      return repo.insert({
-        title: input.title,
-        slug: input.slug ?? slugify(input.title),
-        description: cleanDescription(input.description),
-        ...venueFields(input),
-        hideAvailability: input.hideAvailability ?? false,
-        startsAt: input.startsAt,
-        endsAt: input.endsAt ?? null,
-        ...listingFields(input),
-        presentingSponsorId: input.presentingSponsorId ?? null,
-      });
+      return repo.insert(
+        {
+          title: input.title,
+          slug: input.slug ?? slugify(input.title),
+          description: cleanDescription(input.description),
+          ...venueFields(input),
+          hideAvailability: input.hideAvailability ?? false,
+          startsAt: input.startsAt,
+          endsAt: input.endsAt ?? null,
+          ...listingFields(input),
+          presentingSponsorId: input.presentingSponsorId ?? null,
+        },
+        linkedSponsors(input),
+      );
     },
 
     /**
@@ -270,8 +281,11 @@ export function createEventsService(
       const wantListed = isListed(listing);
       // Checked under the event's row lock (see the repository), so a
       // ticket type added at the same moment can't slip past it.
-      const updated = await repo.update(id, patch, (current) =>
-        assertListingChangeAllowed(id, current, wantListed),
+      const updated = await repo.update(
+        id,
+        patch,
+        (current) => assertListingChangeAllowed(id, current, wantListed),
+        linkedSponsors(input),
       );
       if (!updated) throw new EventNotFoundError(id);
       return updated;
@@ -476,4 +490,15 @@ function venueFields(input: CreateEventInput) {
     venueHidden,
     venueArea: venueHidden ? (input.venueArea ?? null) : null,
   };
+}
+
+/**
+ * The Sponsors-card links to write (ADR-101): each id once, the presenter
+ * left out (the title band already shows it, and one sponsor twice on a page
+ * reads as a mistake). Undefined when the input carries none: leave them.
+ */
+function linkedSponsors(input: CreateEventInput): string[] | undefined {
+  if (input.sponsorIds === undefined) return undefined;
+  const presenter = input.presentingSponsorId ?? null;
+  return [...new Set(input.sponsorIds)].filter((id) => id !== presenter);
 }

@@ -9,5 +9,7 @@ import type { PresentingSponsorOption } from './event-form';
  */
 export async function presentingSponsorOptions(): Promise<PresentingSponsorOption[]> {
   const groups = await sponsorsService.listForAdmin();
-  return groups.flatMap((g) => g.sponsors.map(({ id, name, active }) => ({ id, name, active })));
+  return groups.flatMap((g) =>
+    g.sponsors.map(({ id, name, active, scope }) => ({ id, name, active, scope })),
+  );
 }

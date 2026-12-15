@@ -4,6 +4,7 @@ import {
   SponsorLogoInvalidError,
   SponsorNotFoundError,
   SponsorPresentingConflictError,
+  SponsorScopeLevelError,
 } from '@/server/lib/errors';
 import type {
   SponsorLevel,
@@ -60,6 +61,8 @@ afterEach(() => {
 
 function build() {
   const rows = new Map<string, SponsorRecord>();
+  /** event id → linked sponsor ids (event_sponsors). */
+  const links = new Map<string, string[]>();
   const objects = new Map<string, PutObjectInput>();
   const deletes: string[] = [];
   const storageInTx: string[] = [];
@@ -96,7 +99,13 @@ function build() {
       return r ? { ...r } : null;
     },
     listAll: async () => sorted(),
-    listActive: async () => sorted().filter((r) => r.active),
+    listActive: async (scope) =>
+      sorted().filter((r) => r.active && (scope === undefined || r.scope === scope)),
+    listActiveForEvent: async (eventId) => {
+      const linked = new Set(links.get(eventId) ?? []);
+      return sorted().filter((r) => r.active && linked.has(r.id));
+    },
+    listIdsForEvent: async (eventId) => [...(links.get(eventId) ?? [])],
     listIdsByLevel: async (level) =>
       sorted()
         .filter((r) => r.level === level)
@@ -187,6 +196,7 @@ function build() {
   const harness = {
     svc,
     rows,
+    links,
     objects,
     deletes,
     storageInTx,
@@ -212,6 +222,7 @@ function build() {
           websiteUrl: null,
           level,
           tileTone: 'light',
+          scope: 'site',
           active: true,
           logo: svgLogo(),
           ...over,
@@ -231,6 +242,7 @@ describe('sponsorsService.create', () => {
     const row = await h.add('Parabaas Printing', 'partner', {
       websiteUrl: 'https://parabaas.example',
       tileTone: 'dark',
+      scope: 'site',
       logo: svgLogo(700, 100),
     });
 
@@ -239,6 +251,7 @@ describe('sponsorsService.create', () => {
       websiteUrl: 'https://parabaas.example',
       level: 'partner',
       tileTone: 'dark',
+      scope: 'site',
       active: true,
       position: 2,
       logoWidth: 700,
@@ -343,6 +356,7 @@ describe('presenting partner', () => {
         websiteUrl: null,
         level: 'presenting',
         tileTone: 'light',
+        scope: 'site',
         active: true,
       },
       ACTOR,
@@ -356,7 +370,14 @@ describe('presenting partner', () => {
     const kolorob = await h.add('Kolorob Audio', 'presenting');
     await h.svc.update(
       kolorob.id,
-      { name: 'Kolorob', websiteUrl: null, level: 'presenting', tileTone: 'dark', active: true },
+      {
+        name: 'Kolorob',
+        websiteUrl: null,
+        level: 'presenting',
+        tileTone: 'dark',
+        scope: 'site',
+        active: true,
+      },
       ACTOR,
     );
     expect(h.level('presenting')).toEqual(['1:Kolorob']);
@@ -413,7 +434,7 @@ describe('ordering', () => {
     const b = await h.add('B', 'supporter');
     const c = await h.add('C', 'supporter');
     await h.add('P', 'partner');
-    const edit = { websiteUrl: null, tileTone: 'light', active: true } as const;
+    const edit = { websiteUrl: null, tileTone: 'light', scope: 'site', active: true } as const;
 
     await h.svc.update(b.id, { ...edit, name: 'B', level: 'partner' }, ACTOR);
     expect(h.level('partner')).toEqual(['1:P', '2:B']);
@@ -429,7 +450,12 @@ describe('ordering', () => {
     await h.add('A', 'partner');
     const b = await h.add('B', 'partner');
     await h.add('C', 'partner');
-    const edit = { websiteUrl: 'https://b.example', level: 'partner', tileTone: 'dark' } as const;
+    const edit = {
+      websiteUrl: 'https://b.example',
+      level: 'partner',
+      tileTone: 'dark',
+      scope: 'site',
+    } as const;
 
     const row = await h.svc.update(b.id, { ...edit, name: 'Bee', active: false }, ACTOR);
     expect(row).toMatchObject({ position: 2, active: false, tileTone: 'dark' });
@@ -451,6 +477,7 @@ describe('sponsorsService.update', () => {
         websiteUrl: null,
         level: 'partner',
         tileTone: 'light',
+        scope: 'site',
         active: true,
         logo: pngLogo(64, 64),
       },
@@ -467,7 +494,14 @@ describe('sponsorsService.update', () => {
     const row = await h.add('Nodi Coffee', 'partner');
     const updated = await h.svc.update(
       row.id,
-      { name: 'Nodi', websiteUrl: null, level: 'partner', tileTone: 'light', active: true },
+      {
+        name: 'Nodi',
+        websiteUrl: null,
+        level: 'partner',
+        tileTone: 'light',
+        scope: 'site',
+        active: true,
+      },
       ACTOR,
     );
     expect(updated).toMatchObject({ name: 'Nodi', logoKey: row.logoKey, logoWidth: 300 });
@@ -486,6 +520,7 @@ describe('sponsorsService.update', () => {
           websiteUrl: null,
           level: 'partner',
           tileTone: 'light',
+          scope: 'site',
           active: true,
           logo: svgLogo(),
         },
@@ -506,6 +541,7 @@ describe('sponsorsService.update', () => {
           websiteUrl: null,
           level: 'partner',
           tileTone: 'light',
+          scope: 'site',
           active: true,
           logo: svgLogo(),
         },
@@ -584,6 +620,7 @@ describe('read models', () => {
     const p = await h.add('P1', 'partner', {
       websiteUrl: 'https://p1.example',
       tileTone: 'dark',
+      scope: 'site',
       logo: svgLogo(120, 40),
     });
     await h.add('Top', 'presenting');
@@ -600,5 +637,109 @@ describe('read models', () => {
       logoWidth: 120,
       logoHeight: 40,
     });
+  });
+});
+
+describe('scope and event sponsors (ADR-101)', () => {
+  const EVENT = 'e0000000-0000-4000-8000-000000000001';
+
+  it('listPublic leaves out event-only sponsors, active or not', async () => {
+    const h = build();
+    await h.add('Site', 'partner');
+    await h.add('Only here', 'partner', { scope: 'event' });
+    await h.add('Only here, hidden', 'supporter', { scope: 'event', active: false });
+
+    expect((await h.svc.listPublic()).map((s) => s.name)).toEqual(['Site']);
+  });
+
+  it('create and update store the scope', async () => {
+    const h = build();
+    const row = await h.add('X Force', 'partner', { scope: 'event' });
+    expect(row.scope).toBe('event');
+
+    const back = await h.svc.update(
+      row.id,
+      {
+        name: 'X Force',
+        websiteUrl: null,
+        level: 'partner',
+        tileTone: 'light',
+        scope: 'site',
+        active: true,
+      },
+      ACTOR,
+    );
+    expect(back.scope).toBe('site');
+  });
+
+  it('refuses an event-only presenting sponsor: nothing stored, no logo left', async () => {
+    const h = build();
+    await expect(h.add('Headline', 'presenting', { scope: 'event' })).rejects.toBeInstanceOf(
+      SponsorScopeLevelError,
+    );
+    expect(h.objects.size).toBe(0);
+    expect(h.rows.size).toBe(0);
+    expect(h.transactions).toBe(0);
+
+    // An edit too, with a new logo: refused before the upload, the row unchanged.
+    const row = await h.add('Partner', 'partner', { scope: 'event' });
+    const before = h.objects.size;
+    await expect(
+      h.svc.update(
+        row.id,
+        {
+          name: 'Partner',
+          websiteUrl: null,
+          level: 'presenting',
+          tileTone: 'light',
+          scope: 'event',
+          active: true,
+          logo: svgLogo(),
+        },
+        ACTOR,
+      ),
+    ).rejects.toBeInstanceOf(SponsorScopeLevelError);
+    expect(h.objects.size).toBe(before);
+    expect(h.deletes).toEqual([]);
+    expect(h.rows.get(row.id)?.level).toBe('partner');
+  });
+
+  it('listForEvent: active linked sponsors in display order, the presenter apart', async () => {
+    const h = build();
+    const sup = await h.add('Sup', 'supporter');
+    const hidden = await h.add('Hidden', 'partner', { active: false });
+    const part = await h.add('Part', 'partner', { scope: 'event' });
+    const pres = await h.add('Pres', 'partner', { scope: 'event' });
+    await h.add('Unlinked', 'partner');
+    h.links.set(EVENT, [sup.id, hidden.id, part.id, pres.id]);
+
+    const out = await h.svc.listForEvent(EVENT, pres.id);
+    // An event-only presenter is not in listPublic, so it is read by id.
+    expect(out.presenter?.name).toBe('Pres');
+    // The presenter is not drawn twice; the hidden one and the unlinked one never.
+    expect(out.sponsors.map((s) => s.name)).toEqual(['Part', 'Sup']);
+    expect(out.sponsors[0]).not.toHaveProperty('scope');
+  });
+
+  it('listForEvent: a hidden or missing presenter is null, and no links means no card', async () => {
+    const h = build();
+    const hiddenPres = await h.add('Hidden pres', 'partner', { active: false });
+
+    expect(await h.svc.listForEvent(EVENT, hiddenPres.id)).toEqual({
+      presenter: null,
+      sponsors: [],
+    });
+    expect(await h.svc.listForEvent(EVENT, '00000000-0000-4000-8000-0000000000ff')).toEqual({
+      presenter: null,
+      sponsors: [],
+    });
+    expect(await h.svc.listForEvent(EVENT, null)).toEqual({ presenter: null, sponsors: [] });
+  });
+
+  it('listIdsForEvent returns every linked id, hidden ones too', async () => {
+    const h = build();
+    const hidden = await h.add('Hidden', 'partner', { active: false });
+    h.links.set(EVENT, [hidden.id]);
+    expect(await h.svc.listIdsForEvent(EVENT)).toEqual([hidden.id]);
   });
 });

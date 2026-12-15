@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 import { Field, FormAlert, FormSuccess } from '@/components/form-field';
 import { Button } from '@/components/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
@@ -22,16 +22,23 @@ export interface EventFormValues {
   registrationClosesAt: string;
   /** '' is "None". */
   presentingSponsorId: string;
+  /** ADR-101: the ticked sponsors for the event page's Sponsors card. */
+  sponsorIds: string[];
   /** ADR-098: "Tickets sold elsewhere" — a listed-only event. */
   ticketsElsewhere: boolean;
   externalTicketUrl: string;
 }
 
-/** A sponsor the "Presenting sponsor" select offers — hidden ones included, marked. */
+/**
+ * A sponsor the "Presenting sponsor" select and the Sponsors ticks offer —
+ * hidden ones included, marked.
+ */
 export interface PresentingSponsorOption {
   id: string;
   name: string;
   active: boolean;
+  /** ADR-101: 'event' sponsors show nowhere until an event picks them. */
+  scope: 'site' | 'event';
 }
 
 const empty: EventFormValues = {
@@ -47,6 +54,7 @@ const empty: EventFormValues = {
   registrationOpensAt: '',
   registrationClosesAt: '',
   presentingSponsorId: '',
+  sponsorIds: [],
   ticketsElsewhere: false,
   externalTicketUrl: '',
 };
@@ -82,6 +90,11 @@ export function EventForm({
   // seeding from the last submission keeps the organizer's input on error.
   const values = state.values ?? defaultValues;
   const sponsorError = state.field === 'presentingSponsorId' ? state.error : null;
+  const linksError = state.field === 'sponsorIds' ? state.error : null;
+  const ticked = new Set(values.sponsorIds);
+  // Followed live, so the presenter's tick is disabled as soon as it is
+  // chosen: the card leaves the presenter out (ADR-101), so a tick would do nothing.
+  const [presenterId, setPresenterId] = useState(values.presentingSponsorId);
   const bannerError = state.error && !state.field ? state.error : null;
 
   return (
@@ -181,6 +194,7 @@ export function EventForm({
               id="presentingSponsorId"
               name="presentingSponsorId"
               defaultValue={values.presentingSponsorId}
+              onChange={(e) => setPresenterId(e.target.value)}
               aria-invalid={sponsorError ? true : undefined}
               aria-describedby={sponsorError ? 'presentingSponsorId-error' : undefined}
               className="h-9 w-full rounded-md border border-input bg-card px-2.5 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm"
@@ -188,7 +202,9 @@ export function EventForm({
               <option value="">None</option>
               {sponsors.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.active ? s.name : `${s.name} (hidden)`}
+                  {s.name}
+                  {s.scope === 'event' ? ' (events only)' : ''}
+                  {s.active ? '' : ' (hidden)'}
                 </option>
               ))}
             </select>
@@ -202,6 +218,62 @@ export function EventForm({
               </p>
             ) : null}
           </Field>
+
+          {sponsors.length > 0 ? (
+            <fieldset
+              className="flex flex-col gap-2"
+              aria-describedby={linksError ? 'sponsorIds-error sponsorIds-hint' : 'sponsorIds-hint'}
+            >
+              <legend className="mb-1 text-sm font-medium">Sponsors on this event</legend>
+              <p id="sponsorIds-hint" className="text-sm leading-snug text-muted-foreground">
+                Shown in the event page’s Sponsors card. The presenting sponsor is already in the
+                title band, so it is left out of the card. Hidden sponsors are not shown.
+              </p>
+              <ul className="grid gap-x-6 gap-y-1 sm:grid-cols-2" data-testid="event-sponsor-ticks">
+                {sponsors.map((s) => {
+                  const isPresenter = s.id === presenterId;
+                  return (
+                    <li key={s.id}>
+                      <label className="flex min-h-9 items-center gap-2.5 text-[15px] has-disabled:text-muted-foreground">
+                        <input
+                          type="checkbox"
+                          name="sponsorIds"
+                          value={s.id}
+                          defaultChecked={ticked.has(s.id)}
+                          disabled={isPresenter}
+                          className="size-4 shrink-0 accent-foreground"
+                        />
+                        <span className="min-w-0">
+                          {s.name}
+                          {isPresenter ? (
+                            <span className="text-muted-foreground">
+                              {' '}
+                              · presenting, in the title band
+                            </span>
+                          ) : null}
+                          {s.scope === 'event' ? (
+                            <span className="text-muted-foreground"> · events only</span>
+                          ) : null}
+                          {s.active ? null : (
+                            <span className="text-muted-foreground"> (hidden)</span>
+                          )}
+                        </span>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+              {linksError ? (
+                <p
+                  id="sponsorIds-error"
+                  role="alert"
+                  className="text-sm leading-snug font-medium text-destructive"
+                >
+                  {linksError}
+                </p>
+              ) : null}
+            </fieldset>
+          ) : null}
 
           <div className="grid gap-6 sm:grid-cols-2">
             <Field label="Starts at (Dhaka time)" htmlFor="startsAt">
