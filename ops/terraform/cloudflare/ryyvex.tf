@@ -155,7 +155,6 @@ resource "cloudflare_dns_record" "ryyvex_a_deploy" {
 
   depends_on = [
     cloudflare_zero_trust_access_application.dokploy,
-    cloudflare_zero_trust_access_application.dokploy_certificate,
     cloudflare_ruleset.ryyvex_waf_custom,
     cloudflare_zone_setting.ryyvex_ssl,
     cloudflare_zone_setting.ryyvex_always_use_https,
