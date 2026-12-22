@@ -2,13 +2,18 @@
 id: ADR-093
 title: The certificate check passes Cloudflare Access on the dashboard's address
 date: 2026-12-10
-status: accepted
+status: partly-superseded
 area: Security and auth
 supersedes: []
 extends: [ADR-050]
 ---
 
 # ADR-093 — The certificate check passes Cloudflare Access on the dashboard's address
+
+The second Access application and its `public` policy are replaced by
+[ADR-102](102-certificate-check-path-override.md): the path is opened on the
+`Dokploy` application itself. The open path, plain HTTP only, and the WAF
+rule remain in force.
 
 **Context:** The Dokploy dashboard sits behind Cloudflare Access (ADR-050),
 and Cloudflare accepts the server only with a valid certificate (Full
@@ -22,7 +27,7 @@ due. On the new server the first certificate could never be issued.
 
 **Decision:** A second, narrower Access application covers only
 `deploy.ryyvex.org/.well-known/acme-challenge`, with a policy that lets
-everyone through (`dokploy_certificate` and `public` in
+everyone through (`dokploy_certificate` and `public`, then in
 [access.tf](../../ops/terraform/cloudflare/access.tf)). Access applies the most
 specific path, so the rest of the host keeps its sign-in.
 

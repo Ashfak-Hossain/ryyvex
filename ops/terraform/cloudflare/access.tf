@@ -52,16 +52,6 @@ resource "cloudflare_zero_trust_access_policy" "github_deploy" {
   connection_rules = { rdp = {} }
 }
 
-# No sign-in at all. Only for the certificate check below: never attach it
-# to a whole host (ADR-093).
-resource "cloudflare_zero_trust_access_policy" "public" {
-  account_id       = var.cloudflare_account_id
-  name             = "public"
-  decision         = "bypass"
-  include          = [{ everyone = {} }]
-  connection_rules = { rdp = {} }
-}
-
 # --- Where: the two gates ------------------------------------------------
 
 # Everything under /admin. The web also checks the Access token itself
@@ -99,7 +89,18 @@ resource "cloudflare_zero_trust_access_application" "dokploy" {
   type       = "self_hosted"
   domain     = local.ryyvex_deploy_host
   destinations = [
-    { type = "public", uri = local.ryyvex_deploy_host },
+    {
+      type = "public"
+      uri  = local.ryyvex_deploy_host
+      # Let's Encrypt's check for the dashboard's certificate (ADR-102). The
+      # gate would answer it with the sign-in page, and the certificate
+      # could never be renewed; nothing would say so until it ran out. Open
+      # over plain HTTP, where Traefik answers; a WAF rule in rules.tf
+      # refuses it over HTTPS, where Dokploy would. Never widen it.
+      overrides = [
+        { path_pattern = "/.well-known/acme-challenge/*", behavior = "public" },
+      ]
+    },
   ]
   policies = [
     { id = cloudflare_zero_trust_access_policy.developer.id, precedence = 1 },
@@ -113,34 +114,6 @@ resource "cloudflare_zero_trust_access_application" "dokploy" {
   http_only_cookie_attribute = false
   options_preflight_bypass   = false
 
-  lifecycle {
-    prevent_destroy = true
-  }
-}
-
-# Let's Encrypt's check for the dashboard's certificate (ADR-093). The gate
-# above would answer it with the sign-in page, and the certificate could
-# never be issued or renewed. The longer path wins over the gate, for this
-# path only. It is open over plain HTTP, where Traefik answers; a WAF rule
-# in rules.tf refuses it over HTTPS, where Dokploy would.
-resource "cloudflare_zero_trust_access_application" "dokploy_certificate" {
-  account_id = var.cloudflare_account_id
-  name       = "Dokploy certificate check"
-  type       = "self_hosted"
-  domain     = "${local.ryyvex_deploy_host}/.well-known/acme-challenge"
-  destinations = [
-    { type = "public", uri = "${local.ryyvex_deploy_host}/.well-known/acme-challenge" },
-  ]
-  policies = [
-    { id = cloudflare_zero_trust_access_policy.public.id, precedence = 1 },
-  ]
-  session_duration           = "24h"
-  app_launcher_visible       = false
-  enable_binding_cookie      = false
-  http_only_cookie_attribute = false
-  options_preflight_bypass   = false
-
-  # Deleting it stops renewals, and nothing would say so until they run out.
   lifecycle {
     prevent_destroy = true
   }

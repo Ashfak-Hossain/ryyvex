@@ -33,7 +33,7 @@ resource "cloudflare_ruleset" "ryyvex_waf_custom" {
     },
     # Access leaves this path open for Let's Encrypt, which asks over plain
     # HTTP and is answered by Traefik. Over HTTPS the path would reach
-    # Dokploy itself with no sign-in in front, so it is refused (ADR-093).
+    # Dokploy itself with no sign-in in front, so it is refused (ADR-102).
     {
       ref         = "deploy_certificate_check_http_only"
       description = "deploy - certificate check over http only"

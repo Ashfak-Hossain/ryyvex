@@ -431,7 +431,7 @@ in. GitHub's Deploy workflow calls the same address (`DOKPLOY_URL`).
    `deploy.ryyvex.org`, certificate **Let's Encrypt**, HTTPS on.
    Traefik fetches the certificate and renews it on its own about 30 days
    before expiry. Let's Encrypt's check gets past the Access sign-in on one
-   path only ([ADR-093](../decisions/093-certificate-check-through-access.md)).
+   path only ([ADR-102](../decisions/102-certificate-check-path-override.md)).
    `http://` redirects to `https://`. Back up `traefik.yml` first:
    saving here rewrites it. Then run `pnpm ansible check production`: it
    says if a hand edit is lost (sections 13 and 21). On 2026-12-10 both
