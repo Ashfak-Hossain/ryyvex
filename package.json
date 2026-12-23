@@ -102,7 +102,7 @@
     "@tiptap/react": "3.31.4",
     "@tiptap/starter-kit": "3.31.4",
     "barcode-detector": "3.2.2",
-    "better-auth": "1.7.7",
+    "better-auth": "1.7.16",
     "bullmq": "6.3.11",
     "class-variance-authority": "0.7.1",
     "cn": "0.4.0",
