@@ -16,7 +16,7 @@
     "diagrams": "node scripts/render-diagrams.mjs"
   },
   "dependencies": {
-    "fumadocs-core": "16.16.2",
+    "fumadocs-core": "17.0.5",
     "fumadocs-mdx": "15.4.6",
     "fumadocs-twoslash": "4.0.1",
     "fumadocs-ui": "16.16.2",
